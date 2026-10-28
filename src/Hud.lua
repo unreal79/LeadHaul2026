@@ -1,4 +1,4 @@
-local file = {priority = 11}
+local file = {priority = 11, renderAfter = true}
 
 Hud = { }
 
@@ -12,9 +12,9 @@ function Hud:new( )
 	inst.scaleY = 1
 	inst.w,inst.h = inst.defaultW / inst.scale, inst.defaultH / inst.scale
 
-	local font = lg.newImageFont("assets/fonts/default.png",
+	inst.font = lg.newImageFont("assets/fonts/default.png",
 		"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#.,!?: ]['%/=+ö?", 2)
-	lg.setFont( font )
+	lg.setFont( inst.font )
 
 	return inst
 end
@@ -45,6 +45,7 @@ function Hud.drawScreen( self )
 end
 
 function Hud.applyHudDrawingSettings( self )
+	lg.setFont( self.font )
 	self:scaleCoords(Screen.width / self.defaultW * self.scale,
 			Screen.height / self.defaultH * self.scale)
 end

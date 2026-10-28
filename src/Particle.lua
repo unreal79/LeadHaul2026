@@ -2,15 +2,6 @@ local file = {priority = .1}
 
 Particle = { list = {} }
 
--- local verts = {
--- 	{ -.5, .5, 0, 0,1 },
--- 	{ .5, .5, 0, 1,1 },
--- 	{ .5, -.5, 0, 1,0 },
--- 	{ -.5, .5, 0, 0,1 },
--- 	{ -.5, -.5, 0, 0,0 },
--- 	{ .5, -.5, 0, 1,0 }
--- }
-
 function Particle:new( object, x,y,z, xv,yv,zv, anim )
 	local inst = Class:init( Particle, Entity, { x,y,z } )
 

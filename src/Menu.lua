@@ -1,4 +1,4 @@
-local file = {priority = 14}
+local file = {priority = 14, renderAfter = true}
 
 Menu = { list = {} }
 
@@ -12,6 +12,10 @@ function Menu:new( object )
 
 	inst.updateMenu = inst.updateMenu or function() end
 	table.insert( Menu.list, inst )
+
+	inst.font = lg.newImageFont("assets/fonts/default.png",
+		"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#.,!?: ]['%/=+ö?", 2)
+	lg.setFont( inst.font )
 
 	return inst
 end
@@ -49,6 +53,7 @@ end
 
 
 function Menu.applyDrawaingSettings( self )
+	lg.setFont( self.font )
 	lm.setVisible( false )
 end
 

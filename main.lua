@@ -111,6 +111,9 @@ function love.draw(dt)
 		lg.draw(begotten_canvas, 0, 0)
     lg.setCanvas()
 
+    -- === Draw HUD and overlay elements after the Begotten pass, without applying the shader again ===
+    fileHandler:drawScriptsAfter()
+
 	-- FPS counter
 	lg.setColor( 1, 0, 1 )
 	lg.setFont(font_mplusrounded16)

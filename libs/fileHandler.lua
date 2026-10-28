@@ -64,7 +64,19 @@ function handler:drawScripts()
 	for i = 1, #handler.scriptList do
 		local script = handler.scriptList[i]
 
-		if script.draw then
+		if script.draw and not script.renderAfter then
+			script:draw()
+		end
+	end
+end
+
+function handler:drawScriptsAfter()
+	local flagName = "renderAfter"
+
+	for i = 1, #handler.scriptList do
+		local script = handler.scriptList[i]
+
+		if script and script.draw and script[flagName] == true then
 			script:draw()
 		end
 	end

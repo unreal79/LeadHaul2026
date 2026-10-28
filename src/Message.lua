@@ -1,4 +1,4 @@
-local file = {priority = 10}
+local file = {priority = 10, renderAfter = true}
 
 Message = { list = {} }
 
@@ -33,6 +33,8 @@ end
 
 
 function file:init()
+	Message.font = lg.newImageFont("assets/fonts/default.png",
+		"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#.,!?: ]['%/=+ö?", 2)
 end
 
 local function _updateMessages()
@@ -42,9 +44,7 @@ local function _updateMessages()
 end
 
 function file:update()
-
 	_updateMessages()
-
 end
 
 local function _drawMessages()
@@ -57,8 +57,8 @@ local function _drawMessages()
 		local y = ( i - 1 ) * spacing + 10
 		local alpha = min( 1, m.timer )
 
-		lg.setColor( 1,1,1, alpha )
-
+		lg.setColor( 0,0,1, alpha )
+		lg.setFont( Message.font )
 		lg.printf( m.str, 0, y, w / scaleX, "center", 0, scaleX,scaleY )
 	end
 end

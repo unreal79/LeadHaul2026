@@ -1,4 +1,4 @@
-local file = { priority = .1 }
+local file = {priority = .1}
 
 Door = { list = {} }
 
