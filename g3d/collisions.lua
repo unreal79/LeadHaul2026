@@ -4,7 +4,7 @@
 local g3d = package.loaded[(...):match("^(.*)%.[^.]+$")]
 local vectors = require(g3d.path .. ".vectors")
 local fastSubtract = vectors.subtract
-local vectorAdd = vectors.add
+-- local vectorAdd = vectors.add
 local vectorCrossProduct = vectors.crossProduct
 local vectorDotProduct = vectors.dotProduct
 local vectorNormalize = vectors.normalize

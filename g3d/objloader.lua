@@ -24,12 +24,15 @@ return function (path, uFlip, vFlip)
 
         if firstWord == "v" then
             -- if the first word in this line is a "v", then this defines a vertex's position
-
-            table.insert(positions, {tonumber(words[2]), tonumber(words[3]), tonumber(words[4])})
+            -- negate X and Y to match the old g3d loader's coordinate convention
+            table.insert(positions, {-tonumber(words[2]), -tonumber(words[3]), tonumber(words[4])})
         elseif firstWord == "vt" then
             -- if the first word in this line is a "vt", then this defines a texture coordinate
 
             local u, v = tonumber(words[2]), tonumber(words[3])
+
+            -- always flip V to match Blender OBJ export convention (same as old g3d loader)
+            v = 1 - v
 
             -- optionally flip these texture coordinates
             if uFlip then u = 1 - u end

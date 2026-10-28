@@ -1,6 +1,7 @@
 local file = { priority = .1 }
 
-mod_machinegun = g3d.newModel( "assets/models/machinegun.obj", "assets/textures/machinegun.png", { 2,0,2 }, nil ,{ .001,.001,.001 } )
+mod_machinegun = g3d.newModel( "assets/models/machinegun.obj", "assets/textures/machinegun.png",
+	{ 2,0,2 }, nil ,{ .001,.001,.001 } )
 
 local weapon = {
 	name = "Machinegun",

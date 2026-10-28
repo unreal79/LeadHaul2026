@@ -1,6 +1,7 @@
 local file = { priority = .1 }
 
-mod_chargerifle = g3d.newModel( "assets/models/rocketlauncher.obj", "assets/textures/rocketlauncher.png", { 2,0,2 }, nil ,{ .0006,.0006,.0006 } )
+mod_chargerifle = g3d.newModel( "assets/models/rocketlauncher.obj", "assets/textures/rocketlauncher.png",
+	{ 2,0,2 }, nil ,{ .0006,.0006,.0006 } )
 
 local weapon = {
 	name = "Cannon",

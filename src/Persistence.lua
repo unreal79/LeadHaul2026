@@ -48,7 +48,7 @@ function Persistence.save( self, name, location )
 
 	-- finish
 	saveString = saveString.."end"
-	print("Save string: "..saveString)
+	-- print_log("Save string: "..saveString)
 	lf.write( path, saveString )
 end
 
@@ -64,10 +64,10 @@ function Persistence.load( self, name, location )
 		if ok then
 			loadFunc( )
 		else
-			print( "Error loading file :/" )
+			print_log( "Error loading file : " .. name .. " at " .. location )
 		end
 	else
-		print( "File does not exist" )
+		print_log( "File " .. name .. " at " .. location .. " does not exist" )
 		Player:setToStartState()
 		World:loadLevel( "e1m1" )
 		Persistence:save( name, location )

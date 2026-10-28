@@ -1,6 +1,7 @@
 local file = { priority = .1 }
 
-mod_chargerifle = g3d.newModel( "assets/models/chargerifle.obj", "assets/textures/chargerifle.png", { 2,0,2 }, nil ,{ .00075,.00075,.00075 } )
+mod_chargerifle = g3d.newModel( "assets/models/chargerifle.obj", "assets/textures/chargerifle.png",
+	{ 2,0,2 }, nil ,{ .00075,.00075,.00075 } )
 
 local weapon = {
 	name = "Chargerifle",

@@ -77,14 +77,11 @@ function World.loadLevel( self, level )
 	self.propMap = Canvas.fromImage( lg.newImage( path.."/props.png" ) ):newImageData()
 
 	if lf.getInfo( path.."/onstart.txt" ) then
-		local onStartFunc = load( lf.read( path.."/onstart.txt" ) )
-		if onStartFunc then
-			local ok, err = pcall(function ()
-				onStartFunc()
-			end)
-			if not ok then
-				print_log("Failed to execute " .. tostring(onStartFunc) .. ": " .. tostring(err) )
-			end
+		local ok, onStartFunc = pcall( load( lf.read( path.."/onstart.txt" ) ) )
+		if ok then
+			onStartFunc( )
+		else
+			print_log("Failed to load onstart.txt: " .. tostring(onStartFunc))
 		end
 	end
 

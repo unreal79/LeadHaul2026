@@ -8,11 +8,16 @@
 - Entry point: `g3d = require "g3d"`
 - `g3d.newModel(verts, texture, translation, rotation, scale)` — create a 3D model
 - `model:draw([shader])` — draws model; sends `modelMatrix`, `viewMatrix`, `projectionMatrix`, `isCanvasEnabled`, `fillColor` uniforms
-- `model.fillColor = {r, g, b, a}` — color overlay; `a=0` is normal rendering, `a>0` adds tint (used for hit flash, world tint, etc.)
+- `model.fillColor = {r, g, b, a}` — color overlay; `a=0` means normal rendering, `a>0` adds tint (used for hit flash, world tint, etc.)
 - `g3d.camera` — singleton camera; call `camera.lookInDirection(x,y,z, dir, pitch)` or `camera.lookAt(...)` to move it
-- `camera.updateViewMatrix()` / `camera.updateProjectionMatrix()` — resend matrices to default shader only; per-model matrices sent in `model:draw()`
+- `camera.updateViewMatrix()` / `camera.updateProjectionMatrix()` — resend matrices to default shader only; per-model matrices are sent in `model:draw()`
 - `model:clone()`, `model:setTexture(tex)`, `model:compress()` available
-- Old version archived in `g3d_old/` — do not use
+
+### g3d compatibility notes
+- Keep `g3d/` aligned with the legacy behavior expected by the project assets and runtime code.
+- OBJ import must preserve the old coordinate convention: X/Y positions are negated and V coordinates are flipped to match the legacy loader output.
+- The project relies on `fillColor` being present on every model and sent to the active shader before drawing.
+- Transparent textures must be discarded in the pixel shader (`texcolor.a < 0.001`) to avoid invisible doors, bars, and walls.
 
 ### g3d shader (`g3d/g3d.vert`)
 - Split into `#ifdef VERTEX` / `#ifdef PIXEL` blocks (both in one file)
