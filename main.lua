@@ -32,6 +32,16 @@ require("utils")
 
 fileHandler = require("libs.fileHandler")
 
+local FLICKER_INTENSITY  = 0.03   -- 0 = no flicker,      1 = full flicker
+local WAVE_INTENSITY     = 2.5    -- 0 = no jitter,        1 = big wave distortion
+local CONTRAST_A         = 0.8    -- layer A: semi-contrasty (0=soft, 1=full binary)
+local CONTRAST_B         = 0.0    -- layer B: soft grayscale, blended at 50%/50%
+
+local begotten_canvas = nil
+local prev_canvas     = nil
+local begotten_shader = nil
+local color_drift = 0.0   -- -1 = negative color drift, 0 = no color drift, 1 = color drift
+
 
 function love.load()
 	lg.setDefaultFilter("nearest")
@@ -42,6 +52,14 @@ function love.load()
 	fileHandler:initScripts()
 
 	love.window.setFullscreen( true )
+
+    local w, h = lg.getDimensions()
+    begotten_canvas = lg.newCanvas(w, h)
+    prev_canvas     = lg.newCanvas(w, h)
+    begotten_shader = lg.newShader("assets/shaders/begotten.glsl")
+    lg.setCanvas(prev_canvas)
+        lg.clear(0, 0, 0, 1)
+    lg.setCanvas()
 end
 
 function love.update(dt)
@@ -52,7 +70,49 @@ function love.update(dt)
 end
 
 function love.draw(dt)
-	fileHandler:drawScripts()
+    if not begotten_canvas or not prev_canvas or not begotten_shader then
+        return
+    end
+
+    -- === Render scene to canvas (between CameraMgr.attach / detach) ===
+    lg.setCanvas(begotten_canvas)
+        lg.clear(0, 0, 0, 1)
+        lg.setColor(1, 1, 1, 1)
+
+		fileHandler:drawScripts()
+
+    lg.setCanvas()
+
+    -- === Apply Begotten post-process shader to the full canvas ===
+    begotten_shader:send("time",             love.timer.getTime())
+    begotten_shader:send("resolution",       {lg.getWidth(), lg.getHeight()})
+    begotten_shader:send("prevFrame",        prev_canvas)
+    begotten_shader:send("flickerIntensity", FLICKER_INTENSITY)
+    begotten_shader:send("waveIntensity",    WAVE_INTENSITY)
+    begotten_shader:send("contrastA",        CONTRAST_A)
+    begotten_shader:send("contrastB",        CONTRAST_B)
+    color_drift = math.sin(love.timer.getTime()) * 0.7 -- oscillates between -0.7 and 0.7
+    -- print_log("Color drift: " .. color_drift)
+    begotten_shader:send("colorDrift",       color_drift)
+
+    -- Force the post-process pass to use the real screen size, not any leftover transform/scale
+    -- from previous 2D or UI drawing. This prevents the shader result from appearing zoomed into
+    -- only the top-left corner of the window.
+    lg.push()
+        lg.origin()
+        lg.scale(1, 1)
+        lg.setShader(begotten_shader)
+            lg.setColor(1, 1, 1, 1)
+            lg.draw(begotten_canvas, 0, 0, 0, lg.getWidth() / begotten_canvas:getWidth(), lg.getHeight() / begotten_canvas:getHeight())
+        lg.setShader()
+    lg.pop()
+
+    -- === Copy raw scene to prev_canvas for temporal ghosting next frame ===
+    lg.setCanvas(prev_canvas)
+		lg.clear(0, 0, 0, 1)
+		lg.draw(begotten_canvas, 0, 0)
+    lg.setCanvas()
+
 
 	lg.setColor( 1, 0, 1 )
 	lg.print( "FPS: "..love.timer.getFPS()..", X: "..floor(Player.x)..", Z: "..floor(Player.z), 10,10 )

@@ -27,6 +27,12 @@ end
 
 
 function Screen.applySettings( self )
+	-- Respect an already active render target (used by the full-screen post-process pipeline).
+	-- If main.lua has already set begotten_canvas, we must not swap the draw target here.
+	if lg.getCanvas() ~= nil then
+		return
+	end
+
 	lg.setCanvas( { self.canvas, depth = true } )
 	lg.clear( 0,0,0,0 )
 end

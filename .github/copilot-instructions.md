@@ -4,6 +4,11 @@
 
 ## Project structure
 
+## Lua conventions used here
+- `lg = love.graphics` alias used throughout
+- `math.clamp` is added by `utils.lua`
+- `print_log(msg)` for debug output (defined in `utils.lua`)
+
 ### g3d library (version 1.6.0, in `g3d/`)
 - Entry point: `g3d = require "g3d"`
 - `g3d.newModel(verts, texture, translation, rotation, scale)` — create a 3D model
@@ -32,10 +37,26 @@
 - No `#version` or `#pragma language` needed for constant-bound loops (GLSL 1.20 compat)
 - Canvas can be passed as `Image` uniform via `shader:send("name", canvas)`
 
-## Lua conventions used here
-- `lg = love.graphics` alias used throughout
-- `math.clamp` is added by `utils.lua`
-- `print_log(msg)` for debug output (defined in `utils.lua`)
+## Canvas post-process pipeline
+The Begotten effect is applied as a **full-screen post-process** each frame:
+1. `lg.setCanvas(begotten_canvas)` — render scene into a canvas
+2. `CameraMgr.attach()` … `CameraMgr.detach()` — draw world content
+3. `lg.setCanvas()` — restore default render target
+4. Set shader uniforms (`time`, `resolution`, `prevFrame`) and draw the canvas to screen
+5. Copy raw canvas → `prev_canvas` for next-frame temporal ghosting
+
+New scenes should always be rendered between `CameraMgr.attach()` and `CameraMgr.detach()`
+inside the `lg.setCanvas(begotten_canvas)` block.
+
+## Begotten shader (`assets/shaders/begotten.glsl`)
+Love2D GLSL fragment shader. Entry: `vec4 effect(vec4 color, Image texture, vec2 uv, vec2 screen_coords)`.
+
+### Uniforms
+| name         | type    | description                                    |
+|--------------|---------|------------------------------------------------|
+| `time`       | float   | `love.timer.getTime()` — drives all animation  |
+| `resolution` | vec2    | window pixel size for texel calculations       |
+| `prevFrame`  | Image   | previous raw canvas for temporal ghosting      |
 
 ## Love2D version
 11.5 on Windows 10 x64. Shader language: GLSL 1.20 compatible (Love2D default).

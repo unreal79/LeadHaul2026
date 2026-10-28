@@ -28,6 +28,12 @@ end
 
 
 function Hud.drawScreen( self )
+	-- When the game is rendering to the off-screen post-process canvas, do not
+	-- force the UI layer onto the default destination before the shader pass.
+	if lg.getCanvas() ~= nil then
+		return
+	end
+
 	lg.setCanvas()
 	local w,h = lg.getDimensions()
 	self:scaleCoords( w / Screen.width, h / Screen.height )
