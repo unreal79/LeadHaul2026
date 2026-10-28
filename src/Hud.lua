@@ -23,7 +23,7 @@ end
 function Hud.scaleCoords( self, scaleX,scaleY )
 	self.scaleX = self.scaleX * scaleX
 	self.scaleY = self.scaleY * scaleY
-	lg.scale( scaleX,scaleY )
+	lg.scale( scaleX, scaleY )
 end
 
 
@@ -38,17 +38,15 @@ function Hud.drawScreen( self )
 	local w,h = lg.getDimensions()
 	self:scaleCoords( w / Screen.width, h / Screen.height )
 
-	lg.setColor( 1,1,1 )
 	lg.setShader( shader_screen )
-	lg.draw( Screen.canvas, 0,0 )
+		lg.setColor( 1,1,1 )
+		lg.draw( Screen.canvas, 0,0 )
 	lg.setShader()
 end
 
 function Hud.applyHudDrawingSettings( self )
-	self:scaleCoords(
-	Screen.width / self.defaultW * self.scale,
-	Screen.height / self.defaultH * self.scale
-	)
+	self:scaleCoords(Screen.width / self.defaultW * self.scale,
+			Screen.height / self.defaultH * self.scale)
 end
 
 function Hud.drawCrosshair( self )
@@ -198,9 +196,7 @@ end
 
 function Hud.draw( self )
 	self:resetScale()
-
 	self:drawScreen()
-
 	self:applyHudDrawingSettings()
 
 	if Game.state == "playing" then

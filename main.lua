@@ -63,9 +63,8 @@ function love.load()
 end
 
 function love.update(dt)
-	hdt = min( dt, 1 / 15 )
-
-	time = time + hdt -- TODO del
+	hdt = min( dt, 1 / 30 )
+	-- time = time + hdt -- TODO del
 	fileHandler:updateScripts()
 end
 
@@ -75,12 +74,11 @@ function love.draw(dt)
     end
 
     -- === Render scene to canvas (between CameraMgr.attach / detach) ===
-    lg.setCanvas(begotten_canvas)
+    lg.setCanvas({ begotten_canvas, depth = true })
         lg.clear(0, 0, 0, 1)
         lg.setColor(1, 1, 1, 1)
 
 		fileHandler:drawScripts()
-
     lg.setCanvas()
 
     -- === Apply Begotten post-process shader to the full canvas ===
@@ -113,7 +111,8 @@ function love.draw(dt)
 		lg.draw(begotten_canvas, 0, 0)
     lg.setCanvas()
 
-
+	-- FPS counter
 	lg.setColor( 1, 0, 1 )
+	lg.setFont(font_mplusrounded16)
 	lg.print( "FPS: "..love.timer.getFPS()..", X: "..floor(Player.x)..", Z: "..floor(Player.z), 10,10 )
 end

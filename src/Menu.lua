@@ -4,7 +4,6 @@ Menu = { list = {} }
 
 function Menu:new( object )
 	local inst = Class:init( Menu )
-
 	inst.object = object
 
 	for key, value in pairs( inst.object ) do
@@ -12,7 +11,6 @@ function Menu:new( object )
 	end
 
 	inst.updateMenu = inst.updateMenu or function() end
-
 	table.insert( Menu.list, inst )
 
 	return inst
@@ -69,7 +67,6 @@ function Menu.drawCursor( self )
 	for i, e in pairs( self.elements ) do
 		if e.hover then
 			img = i_cursorHover
-
 			if Controller:isMenuHolding() then
 				img = i_cursorActive
 			end
