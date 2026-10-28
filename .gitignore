@@ -1,0 +1,9 @@
+.git/
+_INFO/
+_scripts/
+_release/
+_makelove-build/
+__pycache__/
+*.pyc
+*.zip
+*.log
