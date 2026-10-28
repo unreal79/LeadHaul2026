@@ -71,16 +71,5 @@ end
 function Prop.update( self )
 	self:handleVis()
 end
-
-
-function file:init()
-end
-
-function file:update()
-end
-
-function file:draw()
-end
-
 -- [[ RETURN ]] --
 return file

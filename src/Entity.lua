@@ -81,16 +81,9 @@ function Entity.updateToParent( self )
 	end
 end
 
-
-
-
-function file:init()
-end
-
-
 local function _updateEntities()
 	for i, e in pairs( Entity.list ) do
-		if e.update and Game.state == "playing" then
+		if e.update and Game and Game.state == "playing" then
 			e:update()
 		end
 		e:updateToParent( )

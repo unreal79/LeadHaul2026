@@ -77,12 +77,5 @@ end
 function file:init()
 	Persistence = Persistence:new()
 end
-
-function file:update()
-end
-
-function file:draw()
-end
-
 -- [[ RETURN ]] --
 return file

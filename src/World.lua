@@ -198,10 +198,6 @@ end
 function file:init()
 	World = World:new()
 end
-
-function file:update()
-end
-
 function file:draw()
 	World.model:draw()
 end

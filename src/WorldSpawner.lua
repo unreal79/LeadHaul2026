@@ -192,12 +192,5 @@ end
 function file:init()
 	WorldSpawner = WorldSpawner:new()
 end
-
-function file:update()
-end
-
-function file:draw()
-end
-
 -- [[ RETURN ]] --
 return file

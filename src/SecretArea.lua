@@ -47,12 +47,5 @@ end
 function file:init()
     sound_secretRevealed = Sound:new( "assets/audio/secretrevealed.wav", 1 )
 end
-
-function file:update()
-end
-
-function file:draw()
-end
-
 -- [[ RETURN ]] --
 return file

@@ -62,13 +62,5 @@ function file:init()
 	i_error = lg.newImage( "assets/error.png" )
 	i_invis = lg.newImage( "assets/invis.png" )
 end
-
-function file:update()
-end
-
-
-function file:draw()
-end
-
 -- [[ RETURN ]] --
 return file

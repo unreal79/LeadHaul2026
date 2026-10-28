@@ -1,3 +1,4 @@
+-- Enemy module handling enemy behavior, spawning, and death effects
 local file = {priority = 0}
 
 Enemy = { list = {}, killed = 0, totalCount = 0, killedBossTimer = 0 }
@@ -300,9 +301,5 @@ end
 function file:update()
 	_endLevelAfterBoss()
 end
-
-function file:draw()
-end
-
 -- [[ RETURN ]] --
 return file

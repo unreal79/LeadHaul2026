@@ -82,16 +82,5 @@ function MenuSlider.draw( self )
 	self:drawSlide()
 	self:drawLabel()
 end
-
-
-function file:init()
-end
-
-function file:update()
-end
-
-function file:draw()
-end
-
 -- [[ RETURN ]] --
 return file

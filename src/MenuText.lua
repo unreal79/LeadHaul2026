@@ -39,16 +39,5 @@ end
 function MenuText.draw( self )
 	self:drawLabel()
 end
-
-
-function file:init()
-end
-
-function file:update()
-end
-
-function file:draw()
-end
-
 -- [[ RETURN ]] --
 return file

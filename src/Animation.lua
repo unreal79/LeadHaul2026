@@ -5,20 +5,18 @@ Animation = { list = {} }
 
 local function buildModels( inst )
 	local models = {}
-	-- local vs = deepcopy( verts )
 
 	for i = 1, inst.frames do
-
 		local u = ( i - 1 ) * inst.frameWidth
 		local nu = i * inst.frameWidth
 
 		local verts = {
-		{ -.5, .5, 0, u,1 },
-		{ .5, .5, 0, nu,1 },
-		{ .5, -.5, 0, nu,0 },
-		{ -.5, -.5, 0, u,0 },
-		{ -.5, .5, 0, u,1 },
-		{ .5, -.5, 0, nu,0 }
+			{ -.5, .5, 0, u,1 },
+			{ .5, .5, 0, nu,1 },
+			{ .5, -.5, 0, nu,0 },
+			{ -.5, -.5, 0, u,0 },
+			{ -.5, .5, 0, u,1 },
+			{ .5, -.5, 0, nu,0 }
 		}
 
 		models[ i ] = g3d.newModel( verts, inst.img )
@@ -68,16 +66,4 @@ function Animation.play( self )
 
 	self.model = self.models[ index ]
 end
-
-
-function file:init()
-end
-
-function file:update()
-end
-
-function file:draw()
-end
-
-
 return file

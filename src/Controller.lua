@@ -187,9 +187,5 @@ end
 function file:update()
 	Controller:update()
 end
-
-function file:draw()
-end
-
 -- [[ RETURN ]] --
 return file

@@ -23,9 +23,5 @@ end
 function file:update()
 	Game:update()
 end
-
-function file:draw()
-end
-
 -- [[ RETURN ]] --
 return file

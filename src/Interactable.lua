@@ -105,12 +105,5 @@ function file:init()
 	mod_endSwitchOn = g3d.newModel( "assets/models/endswitchon.obj", "assets/textures/endswitch.png", nil, nil, { .5,.5,.5 } )
 	mod_endSwitchOff = g3d.newModel( "assets/models/endswitchoff.obj", "assets/textures/endswitch.png", nil, nil, { .5,.5,.5 } )
 end
-
-function file:update()
-end
-
-function file:draw()
-end
-
 -- [[ RETURN ]] --
 return file

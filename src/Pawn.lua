@@ -61,16 +61,5 @@ function Pawn.destroy( self )
 
 	removeFromTable( Pawn.list, self )
 end
-
-
-function file:init()
-end
-
-function file:update()
-end
-
-function file:draw()
-end
-
 -- [[ RETURN ]] --
 return file

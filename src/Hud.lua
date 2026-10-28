@@ -222,9 +222,6 @@ function file:init()
 	Hud = Hud:new()
 end
 
-function file:update()
-end
-
 function file:draw()
 	Hud:draw()
 end

@@ -33,12 +33,6 @@ end
 function Wind.update( self )
     self:pushEntities()
 end
-
-
-function file:init()
-end
-
-
 local function updateWind()
     Wind:update()
 end
@@ -46,9 +40,5 @@ end
 function file:update()
     updateWind()
 end
-
-function file:draw()
-end
-
 -- [[ RETURN ]] --
 return file

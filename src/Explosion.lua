@@ -112,12 +112,5 @@ end
 function file:init()
 	sound_explosion = Sound:new( "assets/audio/explosion.wav", 1, 0,0,0 )
 end
-
-function file:update()
-end
-
-function file:draw()
-end
-
 -- [[ RETURN ]] --
 return file

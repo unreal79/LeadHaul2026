@@ -62,12 +62,5 @@ end
 function file:init()
 	Collision = Collision:new()
 end
-
-function file:update()
-end
-
-function file:draw()
-end
-
 -- [[ RETURN ]] --
 return file

@@ -1,3 +1,4 @@
+-- Juice module for camera effects like shake, tilt, and zoom
 local file = {priority = 0}
 
 Juice = { list = {} }
@@ -90,9 +91,5 @@ end
 function file:update()
 	Juice:update()
 end
-
-function file:draw()
-end
-
 -- [[ RETURN ]] --
 return file

@@ -1,3 +1,4 @@
+-- ViewModel handling for first-person weapon rendering
 local file = {priority = 10}
 
 ViewModel = { }

@@ -6,11 +6,6 @@ shader_screen = lg.newShader[[
       return pixel;
     }
 ]]
-
-
-function file:init()
-end
-
 local function sendToShaderEveryFrame()
   --shader_screen:send( "time", time )
   --shader_screen:send( "health", Player.health )
@@ -20,9 +15,5 @@ end
 function file:update()
   sendToShaderEveryFrame()
 end
-
-function file:draw()
-end
-
 -- [[ RETURN ]] --
 return file

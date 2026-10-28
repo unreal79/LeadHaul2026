@@ -23,16 +23,5 @@ function Trail:new( particle, x,y,z, endX,endY,endZ, step )
 	_createTrail( particle, x,y,z, endX,endY,endZ, step )
 	return inst
 end
-
-
-function file:init()
-end
-
-function file:update()
-end
-
-function file:draw()
-end
-
 -- [[ RETURN ]] --
 return file

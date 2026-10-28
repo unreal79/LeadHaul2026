@@ -196,13 +196,5 @@ function file:init()
 	mod_door = g3d.newModel( "assets/models/door.obj", "assets/textures/doorUnlocked.png", { 2,0,2 }, nil ,{ .5,.5,.5 } )
 	mod_doorNoLock = g3d.newModel( "assets/models/doornolock.obj", "assets/textures/door.png", { 2,0,2 }, nil ,{ .5,.5,.5 } )
 end
-
-
-function file:update()
-end
-
-function file:draw()
-end
-
 -- [[ RETURN ]] --
 return file

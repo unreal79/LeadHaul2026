@@ -107,12 +107,5 @@ function file:init()
 
 	la.setDistanceModel( "linear" )
 end
-
-function file:update()
-end
-
-function file:draw()
-end
-
 -- [[ RETURN ]] --
 return file

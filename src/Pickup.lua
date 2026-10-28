@@ -77,16 +77,5 @@ function Pickup.destroy( self )
 
 	removeFromTable( Pickup.list, self )
 end
-
-
-function file:init()
-end
-
-function file:update()
-end
-
-function file:draw()
-end
-
 -- [[ RETURN ]] --
 return file

@@ -44,11 +44,5 @@ function file:init()
 	mod_Bars = g3d.newModel( "assets/models/bars.obj", "assets/textures/bars.png", { 2,0,2 }, nil ,{ .5,.5,.5 } )
 end
 
-function file:update()
-end
-
-function file:draw()
-end
-
 -- [[ RETURN ]] --
 return file

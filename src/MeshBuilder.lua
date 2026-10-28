@@ -117,12 +117,5 @@ end
 function file:init()
 	MeshBuilder = MeshBuilder:new()
 end
-
-function file:update()
-end
-
-function file:draw()
-end
-
 -- [[ RETURN ]] --
 return file

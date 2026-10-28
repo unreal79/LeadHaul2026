@@ -470,12 +470,5 @@ end
 function file:init()
 	Player = Player:new()
 end
-
-function file:update()
-end
-
-function file:draw()
-end
-
 -- [[ RETURN ]] --
 return file

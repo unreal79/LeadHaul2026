@@ -46,16 +46,5 @@ function Corpse.destroy( self )
 
 	removeFromTable( Corpse.list, self )
 end
-
-
-function file:init()
-end
-
-function file:update()
-end
-
-function file:draw()
-end
-
 -- [[ RETURN ]] --
 return file

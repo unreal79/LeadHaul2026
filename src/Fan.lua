@@ -93,12 +93,5 @@ function file:init()
     i_fanFrame1 = lg.newImage( "assets/textures/fan1.png" )
     i_fanFrame2 = lg.newImage( "assets/textures/fan2.png" )
 end
-
-function file:update()
-end
-
-function file:draw()
-end
-
 -- [[ RETURN ]] --
 return file
