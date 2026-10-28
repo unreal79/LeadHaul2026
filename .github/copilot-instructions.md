@@ -1,0 +1,36 @@
+# Copilot instructions (Love2D / Lua)
+
+## Project goal
+
+## Project structure
+
+### g3d library (version 1.6.0, in `g3d/`)
+- Entry point: `g3d = require "g3d"`
+- `g3d.newModel(verts, texture, translation, rotation, scale)` — create a 3D model
+- `model:draw([shader])` — draws model; sends `modelMatrix`, `viewMatrix`, `projectionMatrix`, `isCanvasEnabled`, `fillColor` uniforms
+- `model.fillColor = {r, g, b, a}` — color overlay; `a=0` is normal rendering, `a>0` adds tint (used for hit flash, world tint, etc.)
+- `g3d.camera` — singleton camera; call `camera.lookInDirection(x,y,z, dir, pitch)` or `camera.lookAt(...)` to move it
+- `camera.updateViewMatrix()` / `camera.updateProjectionMatrix()` — resend matrices to default shader only; per-model matrices sent in `model:draw()`
+- `model:clone()`, `model:setTexture(tex)`, `model:compress()` available
+- Old version archived in `g3d_old/` — do not use
+
+### g3d shader (`g3d/g3d.vert`)
+- Split into `#ifdef VERTEX` / `#ifdef PIXEL` blocks (both in one file)
+- Vertex varyings exported: `worldPosition`, `viewPosition`, `screenPosition`, `vertexNormal`, `vertexColor`
+- Pixel shader discards `texcolor.a < 0.001` and applies `fillColor` overlay
+- `extern vec4 fillColor` — use `shader:hasUniform("fillColor")` before sending in custom shaders
+- `uniform bool isCanvasEnabled` — flips Y when rendering to a canvas
+
+### Love2D GLSL conventions
+- Use `Texel(image, uv)` to sample textures (not `texture2D`)
+- Uniforms declared with `extern`, not `uniform`
+- No `#version` or `#pragma language` needed for constant-bound loops (GLSL 1.20 compat)
+- Canvas can be passed as `Image` uniform via `shader:send("name", canvas)`
+
+## Lua conventions used here
+- `lg = love.graphics` alias used throughout
+- `math.clamp` is added by `utils.lua`
+- `print_log(msg)` for debug output (defined in `utils.lua`)
+
+## Love2D version
+11.5 on Windows 10 x64. Shader language: GLSL 1.20 compatible (Love2D default).

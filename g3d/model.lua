@@ -51,6 +51,7 @@ local function newModel(verts, texture, translation, rotation, scale)
     self.mesh = love.graphics.newMesh(self.vertexFormat, self.verts, "triangles")
     self.mesh:setTexture(self.texture)
     self.matrix = newMatrix()
+    self.fillColor = { 1, 1, 1, 0 } -- alpha=0: normal rendering; alpha>0: additive color overlay
     if type(scale) == "number" then scale = {scale, scale, scale} end
     self:setTransform(translation or {0,0,0}, rotation or {0,0,0}, scale or {1,1,1})
 
@@ -165,13 +166,16 @@ function model:draw(shader)
     if shader:hasUniform "isCanvasEnabled" then
         shader:send("isCanvasEnabled", love.graphics.getCanvas() ~= nil)
     end
+    if shader:hasUniform "fillColor" then
+        shader:send("fillColor", self.fillColor or {1,1,1,0})
+    end
     love.graphics.draw(self.mesh)
     love.graphics.setShader(previousShader)
 end
 
 -- the fallback function if ffi was not loaded
 function model:compress()
-    print("[g3d warning] Compression requires FFI!\n" .. debug.traceback())
+    print_log("[g3d warning] Compression requires FFI!\n" .. debug.traceback())
 end
 
 -- makes models use less memory when loaded in ram
@@ -240,13 +244,13 @@ end
 -- quick and dirty clone function
 function model:clone()
 	local clone = g3d.newModel(
-	self.verts,
-	self.texture,
-	{ self.translation[1],self.translation[2],self.translation[3] },
-	{ self.rotation[1],self.rotation[2],self.rotation[3] },
-	{ self.scale[1],self.scale[2],self.scale[3] }
+        self.verts,
+        self.texture,
+        { self.translation[1],self.translation[2],self.translation[3] },
+        { self.rotation[1],self.rotation[2],self.rotation[3] },
+        { self.scale[1],self.scale[2],self.scale[3] }
 	)
-	
+
 	return clone
 end
 
