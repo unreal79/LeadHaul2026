@@ -4,19 +4,19 @@ Message = { list = {} }
 
 function Message:new( str, timer )
 	local inst = Class:init( Message )
-	
+
 	inst.str = str
 	inst.timer = timer or 4
-	
+
 	table.insert( Message.list, inst )
-	
+
 	return inst
 end
 
 
 function Message.dissapear( self )
 	self.timer = max( 0, self.timer - hdt )
-	
+
 	if self.timer == 0 then
 		self:destroy()
 	end
@@ -27,7 +27,7 @@ function Message.update( self )
 end
 
 
-function Message.destroy( self )		
+function Message.destroy( self )
 	removeFromTable( Message.list, self )
 end
 
@@ -42,9 +42,9 @@ local function _updateMessages()
 end
 
 function file:update()
-	
+
 	_updateMessages()
-	
+
 end
 
 local function _drawMessages()
@@ -52,13 +52,13 @@ local function _drawMessages()
 	local scaleX = Screen.width / Screen.baseWidth * 2
 	local scaleY = Screen.height / Screen.baseHeight * 2
 	local spacing = 14 * scaleY
-	
+
 	for i, m in pairs( Message.list ) do
 		local y = ( i - 1 ) * spacing + 10
 		local alpha = min( 1, m.timer )
-		
+
 		lg.setColor( 1,1,1, alpha )
-		
+
 		lg.printf( m.str, 0, y, w / scaleX, "center", 0, scaleX,scaleY )
 	end
 end

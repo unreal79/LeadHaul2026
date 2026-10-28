@@ -11,10 +11,10 @@ end
 function pickup.pickup( self )
 	local amount = 30
 	local index = 1
-	
+
 	if Player.ammo[ index ].count < Player.ammo[ index ].maxCount then
 		Player.ammo[ index ].count = min( Player.ammo[ index ].maxCount, Player.ammo[ index ].count + amount )
-		
+
 		self:destroy()
 	end
 end

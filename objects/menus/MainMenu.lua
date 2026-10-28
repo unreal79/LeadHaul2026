@@ -34,7 +34,7 @@ end
 
 local menu = {
 	state = "mainmenu",
-	
+
 	elements = {
 	MenuImage:new( lg.newImage( "assets/hud/logo.png" ), 10,10 ),
 

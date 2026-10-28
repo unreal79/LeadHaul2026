@@ -4,15 +4,15 @@ MenuRect = { list = {} }
 
 function MenuRect:new( color, x,y,w,h )
 	local inst = Class:init( MenuRect )
-	
+
 	inst.color = color
 	inst.x = x
 	inst.y = y
 	inst.w = w
 	inst.h = h
-	
+
 	table.insert( MenuRect.list, inst )
-	
+
 	return inst
 end
 

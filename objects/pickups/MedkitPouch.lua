@@ -10,10 +10,10 @@ end
 
 function pickup.pickup( self )
 	local amount = 10
-	
+
 	if Player.health < Player.maxHealth then
 		Player.health = min( Player.maxHealth, Player.health + amount )
-		
+
 		self:destroy()
 	end
 end

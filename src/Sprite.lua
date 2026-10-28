@@ -3,36 +3,36 @@ local file = {priority = .1}
 Sprite = { list = {}, dir = 0, pitch = 0 }
 
 local verts = {
-{ -.5, .5, 0, 0,1 },
-{ .5, .5, 0, 1,1 },
-{ .5, -.5, 0, 1,0 },
-{ -.5, -.5, 0, 0,0 },
-{ -.5, .5, 0, 0,1 },
-{ .5, -.5, 0, 1,0 }
+	{ -.5, .5, 0, 0,1 },
+	{ .5, .5, 0, 1,1 },
+	{ .5, -.5, 0, 1,0 },
+	{ -.5, -.5, 0, 0,0 },
+	{ -.5, .5, 0, 0,1 },
+	{ .5, -.5, 0, 1,0 }
 }
 
 function Sprite:new( img, x,y,z, scale, center )
 	local inst = Class:init( Sprite, Entity, { x,y,z } )
-	
+
 	inst.img = img or i_error
 	inst.hitTimer = 0
-	
+
 	inst.hidden = false
-	
+
 	inst.center = center or false
 	inst.scaleX = scale or 1
 	inst.scaleY = scale or 1
 	inst.scaleZ = scale or 1
-	
+
 	if not inst.center then
 		inst.y = inst.y - .5 * inst.scaleY
 		inst.parentOffset.y = inst.parentOffset.y - .5 * inst.scaleY
 	end
-	
+
 	inst.model = g3d.newModel( verts, inst.img, { inst.x,inst.y,inst.z }, nil, { inst.scaleX,inst.scaleY,inst.scaleZ } )
-	
+
 	table.insert( Sprite.list, inst )
-	
+
 	return inst
 end
 
@@ -50,9 +50,9 @@ function Sprite.applySpriteSheet( self, sheet )
 	self.model:setTranslation( self.x,self.y,self.z )
 	self.model:setScale( self.scaleX,self.scaleY,self.scaleZ )
 	self:setDirection()
-	
+
 	self:setHit( self.hitTimer )
-	
+
 	self.model.fillColor = fillColor
 	self.model.outlineColor = outlineColor
 end
@@ -61,13 +61,13 @@ function Sprite.setScale( self, sx,sy,sz )
 	self.scaleX = sx
 	self.scaleY = sy or sx
 	self.scaleZ = sz or sx
-	
+
 	self.model:setScale( self.scaleX,self.scaleY,self.scaleZ )
 end
 
 function Sprite.setPos( self, x,y,z )
 	Entity.setPos( self, x,y,z )
-	
+
 	self.model:setTranslation( self.x,self.y,self.z )
 end
 
@@ -90,7 +90,7 @@ function Sprite.setDirection( self )
 	if self.center then
 		pitch = Sprite.pitch
 	end
-	
+
 	self.model:setRotation( 0, dir, pitch  )
 end
 

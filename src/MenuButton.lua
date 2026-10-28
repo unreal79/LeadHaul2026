@@ -7,20 +7,20 @@ i_menuButtonHover = lg.newImage( "assets/hud/buttonHover.png" )
 
 function MenuButton:new( func, label, x,y,w,h )
 	local inst = Class:init( MenuButton )
-	
+
 	inst.func = func
 	inst.label = label
 	inst.x = x
 	inst.y = y
 	inst.w = w or 200
 	inst.h = h or 25
-	
+
 	inst.hover = false
-	
+
 	if inst.x == "center" then
 		inst.x = 320 - inst.w * .5
 	end
-	
+
 	inst.texture = i_menuButton
 	inst.textureHover = i_menuButtonHover
 	inst.quadSize = inst.texture:getWidth() / 3
@@ -38,14 +38,14 @@ function MenuButton:new( func, label, x,y,w,h )
 	inst.botRightQuad = lg.newQuad( inst.quadSize * 2,inst.quadSize * 2, inst.quadSize,inst.quadSize, inst.texture )
 
 	table.insert( MenuButton.list, inst )
-	
+
 	return inst
 end
 
 
 function MenuButton.setHover( self )
 	local mx,my = Controller:getCursorPos()
-	
+
 	self.hover = mx > self.x and
 	mx < self.x + self.w and
 	my > self.y and

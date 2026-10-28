@@ -19,7 +19,7 @@ local weapon = {
 	muzzleFlashTime = 1.25,
 	sound = Sound:new( "assets/audio/chargerifle.wav", 1, 0,0,0 ),
 	chargeSound = Sound:new( "assets/audio/charge.wav", 1, 0,0,0 ),
-	
+
 	crosshair = {
 		img = lg.newImage( "assets/hud/crosshairChargerifle.png" ),
 		count = 4,

@@ -6,7 +6,7 @@ local projectile = {
 	speed = 10,
 	size = .25,
 	scale = .5,
-	
+
 	explosion = {
 	radius = 1.2,
 	damage = 50

@@ -4,17 +4,17 @@ CollisionBox = { list = {} }
 
 function CollisionBox:new( x,y,z, w,h,l )
 	local inst = Class:init( CollisionBox, Entity, { x,y,z } )
-	
+
 	inst.w = w * .5
 	inst.h = h or .5
 	inst.l = l or inst.w
 	if inst.l == l then inst.l = l * .5 end
 	if inst.h == h then inst.h = h * .5 end
-	
+
 	inst.collisionFilter = nil
-	
+
 	table.insert( CollisionBox.list, inst )
-	
+
 	return inst
 end
 
@@ -27,7 +27,7 @@ function CollisionBox.inBounds( self, x,y,z )
 	local w = self.w
 	local h = self.h
 	local l = self.l
-	
+
 	return self.x - w < x and
 	self.x + w > x and
 	self.y - h < y and
@@ -47,7 +47,7 @@ function CollisionBox.separate( box1, box2 ) -- box1 is assumed to be moveable u
 	local x2,z2,w2,l2 = box2.x,box2.z, box2.w,box2.l
 	local rx,rz = x1,z1
 	local diff = w2
-		
+
 	if CollisionBox.collides( box1, box2 ) then
 		if ( x1 + w1 ) - ( x2 - w2 ) < diff then
 			diff = ( x1 + w1 ) - ( x2 - w2 )
@@ -65,27 +65,27 @@ function CollisionBox.separate( box1, box2 ) -- box1 is assumed to be moveable u
 			rx,rz = x1, z2 + l1 + l2
 		end
 	end
-	
+
 	return rx,box1.y,rz
 end
 
 function CollisionBox.separateFromWorld( self )
 	local step = .005
 	local angStep = math.pi * 2 / 8
-	
+
 	for i = 1, 10 do
 		for ang = angStep, math.pi * 2, angStep do
-			
+
 			local x = self.x + cos( ang ) * self.w
 			local z = self.z + sin( ang ) * self.l
-			
+
 			if World:isOccluded( x,z ) then
 				self:move( cos( ang + math.pi ) * step, 0, sin( ang + math.pi ) * step )
 			end
-			
+
 		end
 	end
-	
+
 	return self.x,self.y,self.z
 end
 
@@ -107,7 +107,7 @@ end
 
 
 function file:init()
-	
+
 end
 
 function file:update()

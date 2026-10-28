@@ -10,10 +10,10 @@ end
 
 function pickup.pickup( self )
 	local amount = 50
-	
+
 	if Player.armor < Player.maxArmor then
 		Player.armor = min( Player.maxArmor, Player.armor + amount )
-		
+
 		self:destroy()
 	end
 end

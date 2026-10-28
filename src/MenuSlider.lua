@@ -7,7 +7,7 @@ MenuSlider = { list = {} }
 
 function MenuSlider:new( func, label, x,y,w,h, steps, defaultValue )
 	local inst = Class:init( MenuSlider )
-	
+
 	inst.func = func
 	inst.label = label
 	inst.x = x
@@ -15,24 +15,24 @@ function MenuSlider:new( func, label, x,y,w,h, steps, defaultValue )
 	inst.w = w or 200
 	inst.h = h or 25
 	inst.steps = steps or 0.0001
-	
+
 	inst.value = defaultValue or .5
-	
+
 	inst.hover = false
-	
+
 	if inst.x == "center" then
 		inst.x = 320 - inst.w * .5
 	end
-	
+
 	table.insert( MenuSlider.list, inst )
-	
+
 	return inst
 end
 
 
 function MenuSlider.setHover( self )
 	local mx,my = Controller:getCursorPos()
-	
+
 	self.hover = mx > self.x and
 	mx < self.x + self.w and
 	my > self.y and
@@ -44,7 +44,7 @@ function MenuSlider.setValue( self )
 
 	if self.hover and Controller:isMenuHolding() then
 		self.value = floor( ( mx - self.x ) / self.w / self.steps + .5 ) * self.steps
-	
+
 		self.func( self.value )
 	end
 end
@@ -61,10 +61,10 @@ function MenuSlider.drawSlide( self )
 	local img = i_menuSlider
 
 	if self.hover then img = i_menuSliderHover end
-	
+
 	lg.setColor( 1,1,1 )
 	lg.rectangle( "fill", self.x,self.y + self.h * .5 - lineHeight * .5,self.w,lineHeight )
-	
+
 	lg.setColor( 1,1,1 )
 	local slideX = self.x + self.w * self.value - slideWidth * .5
 	lg.draw( img, slideX,self.y, 0, slideWidth / img:getWidth(),1, 0,0 )

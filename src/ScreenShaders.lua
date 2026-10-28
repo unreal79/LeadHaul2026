@@ -2,15 +2,14 @@ local file = {priority = -1}
 
 shader_screen = lg.newShader[[
     vec4 effect( vec4 color, Image texture, vec2 tc, vec2 sc ){
-		
+
 		vec4 pixel = Texel( texture, tc );
 
-    // return 
+    // return
 		return pixel;
 
     }
 ]]
-
 
 
 function file:init()

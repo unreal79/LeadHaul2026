@@ -4,37 +4,37 @@ Controller = {}
 
 function Controller:new( )
 	local inst = Class:init( Controller )
-	
+
 	inst.binds = {
-	moveForward = "w",
-	moveBack = "s",
-	moveLeft = "a",
-	moveRight = "d",
-	jump = "space",
-	interact = "e",
-	toggleFullscreen = "f1",
-	fire = "m1",
-	melee = "q",
-	equipPistol = "1",
-	equipShotgun = "2",
-	equipMachinegun = "3",
-	equipChargerifle = "4",
-	equipRocketLauncher = "5",
-	menuSelect = "m1",
-	pause = "escape",
-	nextWeapon = "wheelDown",
-	previousWeapon = "wheelUp",
+		moveForward = "w",
+		moveBack = "s",
+		moveLeft = "a",
+		moveRight = "d",
+		jump = "space",
+		interact = "e",
+		toggleFullscreen = "f1",
+		fire = "m1",
+		melee = "q",
+		equipPistol = "1",
+		equipShotgun = "2",
+		equipMachinegun = "3",
+		equipChargerifle = "4",
+		equipRocketLauncher = "5",
+		menuSelect = "m1",
+		pause = "escape",
+		nextWeapon = "wheelDown",
+		previousWeapon = "wheelUp",
 	}
-	
+
 	inst.mouse = {
-	moved = false,
-	sensitivity = 1,
-	dx = 0,
-	dy = 0,
-	x = 0,
-	y = 0
+		moved = false,
+		sensitivity = 1,
+		dx = 0,
+		dy = 0,
+		x = 0,
+		y = 0
 	}
-	
+
 	return inst
 end
 
@@ -74,16 +74,16 @@ end
 function Controller.getMoveDir( self )
 	local dx,dz = 0,0
 	local returnDir = false
-	
+
 	if lk.isDown( self.binds.moveForward ) then dz = dz - 1 end
 	if lk.isDown( self.binds.moveBack ) then dz = dz + 1 end
 	if lk.isDown( self.binds.moveLeft ) then dx = dx - 1 end
 	if lk.isDown( self.binds.moveRight ) then dx = dx + 1 end
-	
+
 	if dx ~= 0 or dz ~= 0 then
 		returnDir = math.atan2( dz, dx )
 	end
-	
+
 	return returnDir
 end
 
@@ -131,13 +131,13 @@ function Controller.getSwappedWeapon( self, index )
 	weapon_chargerifle,
 	weapon_rocketlauncher
 	}
-	
+
 	if index then
 		return weapons[ index ]
 	end
-	
+
 	local newWeapon = false
-	
+
 	if Input:isPressed( self.binds.equipPistol ) then
 		newWeapon = weapons[1]
 	end
@@ -168,7 +168,7 @@ function Controller.getSwappedWeapon( self, index )
 			newWeapon = weapons[( index - 1 ) % #weapons]
 		end
 	end
-	
+
 	return newWeapon
 end
 
@@ -180,7 +180,7 @@ end
 
 
 
-function file:init()	
+function file:init()
 	Controller = Controller:new()
 end
 

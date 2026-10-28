@@ -19,7 +19,7 @@ function Persistence.save( self, name, location )
 	local path = location.."/"..name
 
 	local saveString = "return function ()\n\n print('loading...')\n\n"
-	
+
 	-- save level
 	saveString = saveString.."World:loadLevel( '"..World.levelName.."' )\n\n"
 
@@ -29,7 +29,7 @@ function Persistence.save( self, name, location )
 		saveString = saveString.."'"..w.."',"
 	end
 	saveString = saveString.."}\n\n"
-	
+
 	-- save ammo
 	for i, a in pairs( Player.ammo ) do
 		saveString = saveString.."Player.ammo["..i.."].count = "..a.count.."\n"

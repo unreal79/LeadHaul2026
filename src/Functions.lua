@@ -2,17 +2,17 @@ local file = {priority = -1}
 
 -- [ OTHER ] --
 function math.dist(x1,y1,x2,y2)
-	return ((x2-x1)^2+(y2-y1)^2)^0.5 
+	return ((x2-x1)^2+(y2-y1)^2)^0.5
 end
 
 function math.dist3D(x1,y1,z1, x2,y2,z2)
 	return ((x2-x1)^2+(y2-y1)^2+(z2-z1)^2)^0.5
 end
-	
+
 function math.angle(x1,y1, x2,y2)
 	return math.atan2(y2-y1, x2-x1)
 end
-	
+
 function collision(x1,y1,w1,h1, x2,y2,w2,h2)
 	return x1 < x2+w2 and
 	   y1 < y2+h2 and
@@ -28,7 +28,7 @@ function boolToNumb(x, neg)	-- returns 1 if x is true, 0 if x is false, -1 if x 
 	return x and 1 or ( neg and -1 or 0 )
 end
 
-function even(n)	
+function even(n)
 	return n % 2 == 0 and n or n + 1
 end
 
@@ -79,14 +79,14 @@ end
 
 function minDist(x,y, tbl)	--each entry in table needs to include an x and y component
 	local dist = math.dist(x,y, tbl[1].x,tbl[1].y)
-	
+
 	for i = 2, #tbl do
 		local t = tbl[i]
 		local d = math.dist(x,y, t.x,t.y)
-		
+
 		dist = d < dist and d or dist
 	end
-	
+
 	return dist
 end
 
@@ -95,13 +95,15 @@ end
 function findIntersect(l1p1x,l1p1y, l1p2x,l1p2y, l2p1x,l2p1y, l2p2x,l2p2y, seg1, seg2)
 	local a1,b1,a2,b2 = l1p2y-l1p1y, l1p1x-l1p2x, l2p2y-l2p1y, l2p1x-l2p2x
 	local c1,c2 = a1*l1p1x+b1*l1p1y, a2*l2p1x+b2*l2p1y
-	local det,x,y = a1*b2 - a2*b1
+	local det = a1*b2 - a2*b1
 	if det==0 then return false, "The lines are parallel." end
-	x,y = (b2*c1-b1*c2)/det, (a1*c2-a2*c1)/det
+	local x,y = (b2*c1-b1*c2)/det, (a1*c2-a2*c1)/det
 	if seg1 or seg2 then
 		local min,max = math.min, math.max
-		if seg1 and not (min(l1p1x,l1p2x) <= x and x <= max(l1p1x,l1p2x) and min(l1p1y,l1p2y) <= y and y <= max(l1p1y,l1p2y)) or
-		   seg2 and not (min(l2p1x,l2p2x) <= x and x <= max(l2p1x,l2p2x) and min(l2p1y,l2p2y) <= y and y <= max(l2p1y,l2p2y)) then
+		if seg1 and not (min(l1p1x,l1p2x) <= x and x <= max(l1p1x,l1p2x) and
+				min(l1p1y,l1p2y) <= y and y <= max(l1p1y,l1p2y)) or
+		   		seg2 and not (min(l2p1x,l2p2x) <= x and x <= max(l2p1x,l2p2x) and
+				min(l2p1y,l2p2y) <= y and y <= max(l2p1y,l2p2y)) then
 			return false, "The lines don't intersect."
 		end
 	end
@@ -143,7 +145,7 @@ function split( str, split )
 	local list = {}
 	local obj = ""
 	local cha = ""
-	
+
 	for i = 1, #str do
 		cha = str:sub( i, i )
 		if cha == split then
@@ -152,10 +154,10 @@ function split( str, split )
 		else
 			obj = obj..cha
 		end
-		
+
 	end
 	table.insert( list, obj )
-	
+
 	return list
 end
 
@@ -183,9 +185,9 @@ function playSound(sound,volume,pitch,minPitch)
 	s = sound:clone()
 	s:setVolume(volume)
 	s:setPitch(pitch)
-	
+
 	table.insert( audioSources, {sound = s, timer = 0} )
-	
+
 	love.audio.play(s)
 
 end
@@ -193,7 +195,7 @@ end
 function file:update()
 	for i, a in pairs( audioSources ) do
 		a.timer = a.timer + hdt
-		
+
 		if a.timer > 5 then
 			la.stop(a.sound)
 			table.remove( audioSources,i )

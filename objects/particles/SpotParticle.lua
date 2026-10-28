@@ -12,10 +12,10 @@ end
 
 function particle.update( self )
 	self.timer = max( 0, self.timer - self.timerDecrease * hdt )
-	
+
 	self.anim:play()
 	self.sprite:applyAnimation( self.anim )
-	
+
 	if self.timer == 0 then
 		self:destroy()
 	end

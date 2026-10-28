@@ -22,7 +22,7 @@ function particle.init( self )
 end
 
 function particle.update( self )
-	
+
 	if self.timerStart then
 		self.preShrinkTimer = max( 0, self.preShrinkTimer - hdt )
 	end
@@ -30,25 +30,25 @@ function particle.update( self )
 		self.timer = max( 0, self.timer - self.timerDecrease * hdt )
 		self.sprite:setScale( min( 1, self.timer ) * self.scale )
 	end
-	
+
 	self.ySpeed = self.ySpeed + self.gravity * hdt
-	
+
 	self.y = self.y + self.ySpeed * hdt
 	self:move( self.xSpeed * hdt,self.ySpeed * hdt,self.zSpeed * hdt )
-	
+
 	if self.y > 0 then
 		self.y = 0
 		self.ySpeed = -self.ySpeed * .5
 		self.xSpeed = self.zSpeed * .5
 		self.zSpeed = self.xSpeed * .5
-		
+
 		self.timerStart = true
 	end
-	
+
 	if self.timer == 0 then
 		self:destroy()
 	end
-	
+
 	self.anim:play()
 	self.sprite:applyAnimation( self.anim )
 end

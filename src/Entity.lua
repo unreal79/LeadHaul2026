@@ -4,15 +4,15 @@ Entity = { list = {} }
 
 function Entity:new( x,y,z )
 	local inst = Class:init( Entity )
-	
+
 	inst.x = x or 0
 	inst.y = y or 0
 	inst.z = z or 0
-	
+
 	inst.parentOffset = { x = 0, y = 0, z = 0 }
-	
+
 	table.insert( Entity.list, inst )
-	
+
 	return inst
 end
 
@@ -48,7 +48,7 @@ end
 
 function Entity.setParent( self, parent, offsetX,offsetY,offsetZ )
 	self.parent = parent
-	
+
 	self.parentOffset.x = offsetX or self.parentOffset.x or 0
 	self.parentOffset.y = offsetY or self.parentOffset.y or 0
 	self.parentOffset.z = offsetZ or self.parentOffset.z or 0
@@ -60,13 +60,13 @@ function Entity.destroy( self )
 			table.remove( Entity.list, i )
 		end
 	end
-	
+
 	-- update Entity list
 	local list = {}
 	for i,e in pairs( Entity.list ) do
 		list[i] = e
 	end
-	
+
 	Entity.list = list
 end
 

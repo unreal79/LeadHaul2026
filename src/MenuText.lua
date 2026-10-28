@@ -4,7 +4,7 @@ MenuText = { list = {} }
 
 function MenuText:new( label, color, x,y, align, r,sx,sy )
 	local inst = Class:init( MenuText )
-	
+
 	inst.label = label
 	inst.color = color or { 1,1,1,1 }
 	inst.x = x or "center"
@@ -13,13 +13,13 @@ function MenuText:new( label, color, x,y, align, r,sx,sy )
 	inst.r = r or 0
 	inst.sx = sx or 1
 	inst.sy = sy or inst.sx
-	
+
 	if inst.x == "center" then
 		inst.x = 320
 	end
-	
+
 	table.insert( MenuText.list, inst )
-	
+
 	return inst
 end
 

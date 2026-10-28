@@ -4,10 +4,10 @@ Game = {}
 
 function Game:new( )
 	local inst = Class:init( Game )
-	
+
 	lg.setMeshCullMode( "back" )
 	inst.state = "mainmenu" -- playing, gameover, mainmenu, paused, endscreen, settings, levelselect
-	
+
 	return inst
 end
 

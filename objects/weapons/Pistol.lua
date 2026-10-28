@@ -16,7 +16,7 @@ local weapon = {
 	muzzleFlash = Animation:new( "assets/muzzleFlashes/pistol.png", .2 ),
 	muzzleOffset = .0022,
 	sound = Sound:new( "assets/audio/pistol.wav", 1, 0,0,0 ),
-	
+
 	crosshair = {
 		img = lg.newImage( "assets/hud/crosshairPistol.png" ),
 		count = 4,

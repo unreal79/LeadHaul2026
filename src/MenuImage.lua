@@ -4,13 +4,13 @@ MenuImage = { list = {} }
 
 function MenuImage:new( img, x,y )
 	local inst = Class:init( MenuImage )
-	
+
 	inst.img = img
 	inst.x = x
 	inst.y = y
-	
+
 	table.insert( MenuImage.list, inst )
-	
+
 	return inst
 end
 

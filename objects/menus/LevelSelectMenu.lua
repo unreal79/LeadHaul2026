@@ -50,7 +50,7 @@ local w,h = 75,30
 local spacing = 5
 local menu = {
 	state = "levelselect",
-	
+
 	elements = {
 	MenuButton:new( returnToMainMenu, "Back", x, 360 - 25 - x ),
 

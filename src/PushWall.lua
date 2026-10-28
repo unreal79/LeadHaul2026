@@ -12,13 +12,13 @@ function PushWall.buildModel( self, u,v )
 	verts = MeshBuilder:buildWallSouth( verts, x,z, 1, u,v )
 	verts = MeshBuilder:buildWallWest( verts, x,z, 1, u,v )
 	verts = MeshBuilder:buildWallEast( verts, x,z, 1, u,v )
-	
+
 	self.model = g3d.newModel( verts, texture )
 end
 
 function PushWall:new( fillColor, x,z, flashMult )
 	local inst = Class:init( PushWall, Entity, { x + .5, 0, z + .5 } )
-	
+
 	local u,v = World:getTexture( inst.x,inst.z )
 
 	inst:buildModel( u,v )
@@ -29,7 +29,7 @@ function PushWall:new( fillColor, x,z, flashMult )
 	inst.collisionBox = CollisionBox:new( self.x,0,self.z, 1,2,1 )
 	inst.collisionBox:setCollisionFilter( "world" )
 	inst.collisionBox:setParent( inst )
-	
+
 	inst.moveSound = sound_wallMoving:clone()
 	inst.moveSound:setParent( inst )
 	inst.moveSound:setLooping( true )
@@ -39,9 +39,9 @@ function PushWall:new( fillColor, x,z, flashMult )
 	inst.speed = 1
 	inst.interactDist = 1.5
 	inst.flashMult = flashMult
-	
+
 	table.insert( PushWall.list, inst )
-	
+
 	return inst
 end
 
@@ -59,7 +59,7 @@ function PushWall.checkForInteract( self )
 	if self:dist( Player ) < self.interactDist and Controller:isInteracting() and not self.moving then
 		local ang = math.angle( self.x,self.z, Player.x,Player.z ) + rad( 45 )
 		local moveDir = floor( ang / rad( 360 ) * 4 ) / 4 * rad( 360 ) + math.pi
-		
+
 		local occDist = self.collisionBox.w
 		if not World:isOccluded( self.x + cos( moveDir + math.pi ) * occDist, self.z + sin( moveDir + math.pi ) * occDist ) then
 			self.moving = true
@@ -67,7 +67,7 @@ function PushWall.checkForInteract( self )
 			self.moveSound:start()
 			Juice:zoom( 1.1 )
 		end
-		
+
 	end
 end
 
@@ -87,7 +87,7 @@ function PushWall.stopMoving( self )
 	if self.moving then
 		local dist = self.collisionBox.w
 		self.moving = not World:isOccluded( self.x + cos( self.dir ) * dist, self.z + sin( self.dir ) * dist )
-		
+
 		if not self.moving then
 			self:setPos(
 			floor( self.x ) + .5,

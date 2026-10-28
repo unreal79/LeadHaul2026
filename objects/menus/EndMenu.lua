@@ -41,10 +41,10 @@ end
 local x = 15
 local menu = {
 	state = "endscreen",
-	
+
 	elements = {
 	continueButton = MenuButton:new( continue, "Continue", x, 360 - 25 - x ),
-	
+
 	MenuText:new( "Completed!", { 219 / 255,244 / 255,252 / 255 }, x,40, "left", 0, 2,2 ),
 	killCount = MenuText:new( "Kills: 28 / 35", { 219 / 255,244 / 255,252 / 255 }, x,100, "left", 0, 1,1 ),
 	secretCount = MenuText:new( "Secrets: 2 / 5", { 219 / 255,244 / 255,252 / 255 }, x,120, "left", 0, 1,1 ),

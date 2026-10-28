@@ -10,7 +10,7 @@ function pickup.init( self )
 end
 
 function pickup.pickup( self )
-	
+
 	Player:setGoldenMelee( true )
 	self:destroy()
 end

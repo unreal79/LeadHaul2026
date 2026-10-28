@@ -4,15 +4,15 @@ Screen = { }
 
 function Screen:new( )
 	local inst = Class:init( Screen )
-	
+
 	inst.baseWidth = 1280
 	inst.baseHeight = 720
-	
+
 	inst.width = 640 * 3
 	inst.height = 360 * 3
-	
+
 	inst.canvas = lg.newCanvas( inst.width, inst.height )
-	
+
 	return inst
 end
 
@@ -32,7 +32,7 @@ function Screen.applySettings( self )
 end
 
 function Screen.update( self )
-	
+
 end
 
 

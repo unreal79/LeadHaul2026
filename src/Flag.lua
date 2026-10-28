@@ -19,7 +19,7 @@ function Flag.isSet( self, id )
 			return f
 		end
 	end
-	
+
 	return false
 end
 

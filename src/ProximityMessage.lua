@@ -4,14 +4,14 @@ ProximityMessage = { list = {} }
 
 function ProximityMessage:new( msg, x,z, radius )
 	local inst = Class:init( ProximityMessage, Entity, { x,0,z } )
-	
+
 	inst.radius = radius or 2
 	inst.messageString = msg
 	inst.sound = Sound:new( "assets/audio/helpclick.wav" )
 	inst.sound:setRelative( true )
 
 	table.insert( ProximityMessage.list, inst )
-	
+
 	return inst
 end
 
@@ -31,7 +31,7 @@ end
 
 function ProximityMessage.destroy( self )
 	Entity.destroy( self )
-	
+
 	removeFromTable( ProximityMessage.list, self )
 end
 

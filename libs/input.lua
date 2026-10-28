@@ -140,8 +140,8 @@ end
 -- // UPDATE \\ --
 
 local function _run( self )
-	_clearInput( self )
-	_updateMouse( self )
+	_clearInput() -- self )
+	_updateMouse() -- self )
 end
 
 -- // DRAW \\ --

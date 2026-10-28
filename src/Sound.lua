@@ -5,20 +5,20 @@ Sound = { list = {} }
 function Sound:new( source, volume, x,y,z )
 	x,y,z = x or 0,y or 0,z or 0
 	local inst = Class:init( Sound, Entity, { x,y,z } )
-	
+
 	if type( source ) == "string" then
 		inst.source = la.newSource( source, "static" )
 	else
 		inst.source = source:clone()
 	end
-	
+
 	inst.volume = volume or 1
-	
+
 	inst.source:setVolume( inst.volume )
 	inst.source:setPosition( x,y,z )
-	
+
 	table.insert( Sound.list, inst )
-	
+
 	return inst
 end
 

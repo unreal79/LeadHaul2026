@@ -4,19 +4,19 @@ Juice = { list = {} }
 
 function Juice:new( )
 	local juice = Class:init( Juice )
-	
+
 	juice.offset = { x = 0, y = 0, z = 0 }
 	juice.rot = 0
 	juice.scale = 1
-	
+
 	juice.shakeAmount = 0
 	juice.shakeDecrease = .4
-	
+
 	juice.rotAmount = 0
 	juice.rotChange = 1
-	
+
 	juice.scaleChange = 1
-	
+
 	return juice
 end
 
@@ -68,9 +68,9 @@ end
 
 function Juice.updateShake( self )
 	self.shakeAmount = max( self.shakeAmount - self.shakeDecrease * hdt, 0 )
-	
+
 	local dir = random() * pi * 2
-	
+
 	self.offset.x = cos( dir ) * self.shakeAmount
 	self.offset.y = random() * self.shakeAmount
 	self.offset.z = sin( dir ) * self.shakeAmount

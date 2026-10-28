@@ -24,7 +24,7 @@ end
 local x = 15
 local menu = {
 	state = "settings",
-	
+
 	elements = {
 	MenuButton:new( toggleFullscreen, "Fullscreen", x,150 ),
 	MenuSlider:new( setResolutionScale, "Resolution scale", x,185, nil,nil, .1, 1 ),

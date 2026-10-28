@@ -15,21 +15,21 @@ end
 
 function particle.update( self )
 	self.timer = max( 0, self.timer - self.timerDecrease * hdt )
-	
+
 	self.scale = min( 1, self.timer ) * self.maxScale
 	self.sprite:setScale( self.scale )
-	
+
 	if self.timer < 1 then
 		self.anim:play()
 		self.sprite:applyAnimation( self.anim )
-		
+
 		self:move(
 		self.velocity.x * self.speed * hdt,
 		self.velocity.y * self.speed * hdt,
 		self.velocity.z * self.speed * hdt
 		)
 	end
-	
+
 	if self.timer == 0 then
 		self:destroy()
 	end

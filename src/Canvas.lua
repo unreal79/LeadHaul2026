@@ -4,7 +4,7 @@ Canvas = {}
 
 function Canvas:new( )
 	local inst = Class:init( Canvas )
-	
+
 	return inst
 end
 
@@ -14,17 +14,17 @@ function Canvas.fromImage( img, color )
 	local canvas = lg.newCanvas( img:getWidth(), img:getHeight() )
 	local c_def = lg.getCanvas()
 	local cr,cg,cb,ca = lg.getColor()
-	
+
 	lg.setCanvas( canvas )
 	lg.scale( 1 / Hud.scaleX, 1 / Hud.scaleY )
 
 	lg.setColor( color )
 	lg.draw( img, 0,0 )
-	
+
 	lg.scale( Hud.scaleX, Hud.scaleY )
 	lg.setCanvas( c_def )
 	lg.setColor( cr,cg,cb,ca )
-	
+
 	return canvas
 end
 
@@ -37,7 +37,7 @@ function Canvas.getPixel( data, x,y )
 	max( 0, min( w - .00001, x ) ),
 	max( 0, min( h - .00001, y ) )
 	)
-	
+
 	return r,g,b,a
 end
 

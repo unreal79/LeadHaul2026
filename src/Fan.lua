@@ -28,7 +28,7 @@ end
 
 function Fan:new( force, x,z )
 	local inst = Class:init( Fan, Entity, { x,0,z } )
-    
+
     inst.force = force
     inst.timer = 0
 
@@ -48,7 +48,7 @@ function Fan:new( force, x,z )
     inst.swingSound:start()
 
 	table.insert( Fan.list, inst )
-	
+
 	return inst
 end
 

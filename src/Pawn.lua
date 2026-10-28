@@ -4,16 +4,16 @@ Pawn = { list = {} }
 
 function Pawn:new( x,y,z, w,h )
 	local inst = Class:init( Pawn, Entity, { x,y,z } )
-	
-	local w,h = w or .1, h or .7 * 2
+
+	local w,h = w or .1, h or (0.7 * 2)
 	inst.collisionBox = CollisionBox:new( inst.x,inst.y,inst.z, w,h,w )
 	inst.collisionBox:setParent( inst, 0,0,0 )
 	inst.collisionBox:setCollisionFilter( "world" )
-	
+
 	inst.moveSteps = 8
 
 	table.insert( Pawn.list, inst )
-	
+
 	return inst
 end
 
@@ -56,9 +56,9 @@ end
 
 function Pawn.destroy( self )
 	Entity.destroy( self )
-	
+
 	self.collisionBox:destroy()
-	
+
 	removeFromTable( Pawn.list, self )
 end
 

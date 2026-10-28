@@ -4,7 +4,7 @@ SecretArea = { list = {}, totalSecrets = 0, secretsFound = 0 }
 
 function SecretArea:new( x,z )
 	local inst = Class:init( SecretArea, Entity, { x,0,z } )
-    
+
     inst.radius = 1.2
     inst.triggered = false
 
@@ -14,7 +14,7 @@ function SecretArea:new( x,z )
     SecretArea.totalSecrets = SecretArea.totalSecrets + 1
 
 	table.insert( SecretArea.list, inst )
-	
+
 	return inst
 end
 

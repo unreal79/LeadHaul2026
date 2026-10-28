@@ -20,13 +20,13 @@ end
 function particle.update( self )
 
 	self.timer = max( 0, self.timer - self.timerDecrease * hdt )
-	
+
 	self.velocity.y = self.velocity.y + self.gravity * hdt
 
 	if self.y > 1 or self.timer == 0 then
 		self:destroy()
 	end
-	
+
 	self:move( self.velocity.x * hdt,self.velocity.y * hdt,self.velocity.z * hdt )
 
 	self.anim:play()

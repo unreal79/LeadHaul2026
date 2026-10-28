@@ -4,12 +4,8 @@ MusicPlayer = { }
 
 function MusicPlayer:new( )
 	local inst = Class:init( MusicPlayer )
-	
 	inst.volume = 1
-	
 	inst:setSong( la.newSource( "assets/audio/music/Song2.wav", "static" ) )
-	
-	
 	return inst
 end
 
@@ -20,7 +16,6 @@ end
 
 function MusicPlayer.resume( self, song )
 	if not self.song:isPlaying() then
-
 		if song then
 			self:setSong( song )
 		end
@@ -42,7 +37,7 @@ function MusicPlayer.setSong( self, song, stop )
 		self.song = song
 		self.song:setVolume( self.volume )
 		self.song:setLooping( true )
-		
+
 		if self.song:getChannelCount() == 1 then
 			self.song:setRelative( true )
 		end

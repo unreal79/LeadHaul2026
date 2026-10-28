@@ -4,17 +4,17 @@ Menu = { list = {} }
 
 function Menu:new( object )
 	local inst = Class:init( Menu )
-	
+
 	inst.object = object
-	
+
 	for key, value in pairs( inst.object ) do
 		inst[ key ] = value
 	end
 
 	inst.updateMenu = inst.updateMenu or function() end
-	
+
 	table.insert( Menu.list, inst )
-	
+
 	return inst
 end
 
@@ -27,7 +27,7 @@ function Menu.initMenuAtFirstFrame( self )
 
 		self.lastUpdateTime = time
 	end
-	
+
 end
 
 function Menu.setMouseMode( self )
@@ -69,7 +69,7 @@ function Menu.drawCursor( self )
 	for i, e in pairs( self.elements ) do
 		if e.hover then
 			img = i_cursorHover
-			
+
 			if Controller:isMenuHolding() then
 				img = i_cursorActive
 			end
@@ -92,7 +92,7 @@ function file:init()
 	i_cursor = lg.newImage( "assets/hud/cursor.png" )
 	i_cursorHover = lg.newImage( "assets/hud/cursorHover.png" )
 	i_cursorActive = lg.newImage( "assets/hud/cursorHoverActive.png" )
-	
+
 	Menu:new( menu_gameover )
 	Menu:new( menu_main )
 	Menu:new( menu_pause )

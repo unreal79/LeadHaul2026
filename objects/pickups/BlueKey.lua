@@ -11,16 +11,16 @@ end
 
 function pickup.pickup( self )
 	local key = "blue"
-	
+
 	if not Player:hasKey( key ) then
 		Player:pickupKey( key )
 	end
-	
+
 	for i, d in pairs( Door.list ) do
 		d:checkPlayerKey()
 		d:setTexture()
 	end
-	
+
 	self:destroy()
 end
 

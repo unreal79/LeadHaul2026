@@ -10,11 +10,11 @@ end
 
 function pickup.pickup( self )
 	local fullVitality = Player.health == Player.maxHealth and Player.armor == Player.maxArmor
-	
+
 	if not fullVitality then
 		Player.health = Player.maxHealth
 		Player.armor = Player.maxArmor
-		
+
 		self:destroy()
 	end
 end

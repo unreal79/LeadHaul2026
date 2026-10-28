@@ -20,7 +20,7 @@ local weapon = {
 	sound = Sound:new( "assets/audio/shotgun.wav", 1, 0,0,0 ),
 	cockSound = Sound:new( "assets/audio/cockshotgun1.wav", 1, 0,0,0 ),
 	unCockSound = Sound:new( "assets/audio/cockshotgun2.wav", 1, 0,0,0 ),
-	
+
 	crosshair = {
 		img = lg.newImage( "assets/hud/crosshairShotgun.png" ),
 		count = 8,
