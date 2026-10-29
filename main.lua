@@ -114,10 +114,10 @@ function love.draw(dt)
     lg.push()
         lg.origin()
         lg.scale(1, 1)
-        lg.setShader(begotten_shader)
+        -- lg.setShader(begotten_shader)
             lg.setColor(1, 1, 1, 1)
             lg.draw(begotten_canvas, 0, 0, 0, lg.getWidth() / begotten_canvas:getWidth(), lg.getHeight() / begotten_canvas:getHeight())
-        lg.setShader()
+        -- lg.setShader()
     lg.pop()
 
     -- === Copy raw scene to prev_canvas for temporal ghosting next frame ===

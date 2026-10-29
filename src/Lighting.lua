@@ -3,11 +3,11 @@ local file = {priority = 10}
 
 local LightingClass = {}
 
-local MAX_LIGHTS = 64
+local MAX_LIGHTS = 32
 
 -- Ambient colour for the whole level (acts as scene-wide minimum brightness).
 -- Adjust per level or per game state as desired.
-LightingClass.ambientColor = {0.145, 0.140, 0.152}
+AMBIENT_COLOR = {0.145, 0.140, 0.152}
 
 -- Pre-allocated arrays; always sent to the shader padded to MAX_LIGHTS.
 local _pos   = {}
@@ -22,9 +22,9 @@ end
 
 
 --- Creates the Lighting singleton.
-function LightingClass:new()
+function LightingClass:new(ambient_color)
     local inst = Class:init(LightingClass)
-    inst.ambientColor = LightingClass.ambientColor
+    inst.ambientColor = ambient_color or AMBIENT_COLOR
     return inst
 end
 
@@ -33,18 +33,20 @@ end
 local function gatherLights()
     local lights = {}
 
-    if not (Player and Player.x) then return lights end
+    if not (Player and Player.x) then
+        return lights
+    end
 
-    local cam    = Player.cam
-    local px     = Player.x
-    local py     = Player.y - (cam and cam.height or 0.5)
-    local pz     = Player.z
+    local cam          = Player.cam
+    local player_x     = Player.x
+    local player_y     = Player.y - (cam and cam.height or 0.5)
+    local player_z     = Player.z
 
     -- Props: static warm decorative light
     for _, prop in pairs(Prop.list) do
         if prop.lightRadius and prop.lightRadius > 0 then
-            local dx = prop.x - px
-            local dz = prop.z - pz
+            local dx = prop.x - player_x
+            local dz = prop.z - player_z
             lights[#lights + 1] = {
                 x = prop.x, y = prop.y, z = prop.z,
                 color  = prop.lightColor,
@@ -56,8 +58,8 @@ local function gatherLights()
 
     -- Projectiles: moving glowing light (color set per-projectile in Projectile:new)
     for _, proj in pairs(Projectile.list) do
-        local dx = proj.x - px
-        local dz = proj.z - pz
+        local dx = proj.x - player_x
+        local dz = proj.z - player_z
         lights[#lights + 1] = {
             x = proj.x, y = proj.y, z = proj.z,
             color  = proj.lightColor,
@@ -68,8 +70,8 @@ local function gatherLights()
 
     -- Player: weak carried light (lantern / muzzle glow)
     lights[#lights + 1] = {
-        x = px, y = py, z = pz,
-        color  = {0.65, 0.62, 0.75},
+        x = player_x, y = player_y, z = player_z,
+        color  = {0.3, 0.3, 0.5},
         radius = 2.5,
         dist2  = 0,
     }
@@ -101,12 +103,11 @@ function LightingClass.update(self)
         end
     end
 
-    local shader = g3d.shader
-    if shader:hasUniform("lightPositions") then
-        shader:send("lightPositions", unpack(_pos))
-        shader:send("lightColors",    unpack(_col))
-        shader:send("lightRadii",     unpack(_radii))
-        shader:send("ambientLight",   LightingClass.ambientColor)
+    if self.shader:hasUniform("lightPositions") then
+        self.shader:send("lightPositions", unpack(_pos))
+        self.shader:send("lightColors",    unpack(_col))
+        self.shader:send("lightRadii",     unpack(_radii))
+        self.shader:send("ambientLight",   self.ambientColor)
     end
 end
 
@@ -115,20 +116,21 @@ end
 function file:init()
     Lighting = LightingClass:new()
 
-    local shader = g3d.shader
-    if shader:hasUniform("lightPositions") then
-        shader:send("lightPositions", unpack(_pos))
-        shader:send("lightColors",    unpack(_col))
-        shader:send("lightRadii",     unpack(_radii))
-        print(tostring(LightingClass.ambientColor))
-        shader:send("ambientLight",   LightingClass.ambientColor)
+    Lighting.shader = g3d.shader
+    if Lighting.shader:hasUniform("lightPositions") then
+        Lighting.shader:send("lightPositions", unpack(_pos))
+        Lighting.shader:send("lightColors",    unpack(_col))
+        Lighting.shader:send("lightRadii",     unpack(_radii))
+        Lighting.shader:send("ambientLight",   Lighting.ambientColor)
+    else
+        error("Light shader does not have required light uniforms")
     end
 end
 
 
 --- Uploads current lights to the shader every frame.
 function file:update()
-    LightingClass:update()
+    Lighting:update()
 end
 
 

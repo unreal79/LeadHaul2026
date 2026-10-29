@@ -11,7 +11,7 @@ uniform bool isCanvasEnabled;  // detect when this model is being rendered to a 
 extern vec4 fillColor; // rgba; a=0 means no fill, a>0 overlays the color
 
 // --- dynamic point lighting ---
-#define MAX_LIGHTS 64
+#define MAX_LIGHTS 32
 extern vec3 lightPositions[MAX_LIGHTS]; // world-space XYZ of each light
 extern vec3 lightColors[MAX_LIGHTS];    // RGB intensity (values > 1 allowed)
 extern float lightRadii[MAX_LIGHTS];    // effective radius in world units (0 = slot unused)
