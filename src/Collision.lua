@@ -1,27 +1,31 @@
+-- Ray-casting helpers for testing rays against world geometry and entity lists.
 local file = {priority = 0}
 
 Collision = { }
 
-function Collision:new( )
-	local inst = Class:init( Collision )
+
+--- Creates a new Collision instance (used as a singleton).
+function Collision:new()
+	local inst = Class:init(Collision)
 
 	return inst
 end
 
 
-function Collision.worldRay( x1,y1,z1, x2,y2,z2, step )
+--- Steps a ray through the world and returns the first occluded hit position.
+function Collision.worldRay(x1,y1,z1, x2,y2,z2, step)
 	local x,y,z = x1,y1,z1
-	local dist = math.dist3D( x1,y1,z1, x2,y2,z2 )
-	local xStep = ( x2 - x1 ) / dist * step
-	local yStep = ( y2 - y1 ) / dist * step
-	local zStep = ( z2 - z1 ) / dist * step
+	local dist = math.dist3D(x1,y1,z1, x2,y2,z2)
+	local xStep = (x2 - x1) / dist * step
+	local yStep = (y2 - y1) / dist * step
+	local zStep = (z2 - z1) / dist * step
 
 	for i = 0, dist, step do
 		x = x + xStep
 		y = y + yStep
 		z = z + zStep
 
-		if World:isOccluded( x,z ) or y < -1 or y > 0 then
+		if World:isOccluded(x,z) or y < -1 or y > 0 then
 			return x,y,z
 		end
 
@@ -30,12 +34,14 @@ function Collision.worldRay( x1,y1,z1, x2,y2,z2, step )
 	return x2,y2,z2
 end
 
-function Collision.entityRay( x1,y1,z1, x2,y2,z2, step, list )
+
+--- Steps a ray through an entity list and returns the first hit entity and position.
+function Collision.entityRay(x1,y1,z1, x2,y2,z2, step, list)
 	local x,y,z = x1,y1,z1
-	local dist = math.dist3D( x1,y1,z1, x2,y2,z2 )
-	local xStep = ( x2 - x1 ) / dist * step
-	local yStep = ( y2 - y1 ) / dist * step
-	local zStep = ( z2 - z1 ) / dist * step
+	local dist = math.dist3D(x1,y1,z1, x2,y2,z2)
+	local xStep = (x2 - x1) / dist * step
+	local yStep = (y2 - y1) / dist * step
+	local zStep = (z2 - z1) / dist * step
 
 	for i = 0, dist, step do
 		x = x + xStep
@@ -46,8 +52,8 @@ function Collision.entityRay( x1,y1,z1, x2,y2,z2, step, list )
 			return nil, x,y,z
 		end
 
-		for j, entity in pairs( list ) do
-			if entity.collisionBox:inBounds( x,y,z ) and not entity.collisionBox.skipOnShotThisFrame then
+		for j, entity in pairs(list) do
+			if entity.collisionBox:inBounds(x,y,z) and not entity.collisionBox.skipOnShotThisFrame then
 				return entity, x,y,z
 			end
 		end
@@ -58,9 +64,10 @@ function Collision.entityRay( x1,y1,z1, x2,y2,z2, step, list )
 end
 
 
-
+--- Initializes the Collision singleton.
 function file:init()
 	Collision = Collision:new()
 end
--- [[ RETURN ]] --
+
+
 return file

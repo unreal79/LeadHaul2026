@@ -1,25 +1,29 @@
+-- Static enemy corpse sprites with a squash-and-stretch spawn animation.
 local file = {priority = 0}
 
 Corpse = { list = {} }
 
-function Corpse:new( img, x,y,z )
-	local inst = Class:init( Corpse, Entity, { x,y,z } )
+
+--- Creates a corpse sprite at the given position with initial squash morph.
+function Corpse:new(img, x,y,z)
+	local inst = Class:init(Corpse, Entity, { x,y,z })
 
 	inst.img = img
 
-	inst.sprite = Sprite:new( inst.img, x,y,z )
+	inst.sprite = Sprite:new(inst.img, x,y,z)
 
 	inst.morph = .3
 	inst.morphChange = 1
 
-	table.insert( Corpse.list, inst )
+	table.insert(Corpse.list, inst)
 
 	return inst
 end
 
 
-function Corpse.updateHit( self )
-	self.morph = math.max( 0, self.morph - self.morphChange * hdt )
+--- Animates the squash-and-stretch morph effect each frame.
+function Corpse.updateHit(self)
+	self.morph = math.max(0, self.morph - self.morphChange * hdt)
 
 	self.sprite:setScale(
 		1 + self.morph,
@@ -28,23 +32,27 @@ function Corpse.updateHit( self )
 	)
 
 	self.sprite:setPos(
-	self.x,
-	self.y - .5 + self.morph * .5,
-	self.z
+		self.x,
+		self.y - .5 + self.morph * .5,
+		self.z
 	)
 end
 
-function Corpse.update( self )
+
+--- Runs per-frame corpse updates.
+function Corpse.update(self)
 	self:updateHit()
 end
 
 
-function Corpse.destroy( self )
-	Entity.destroy( self )
+--- Removes the corpse and its sprite from the world.
+function Corpse.destroy(self)
+	Entity.destroy(self)
 
 	self.sprite:destroy()
 
-	removeFromTable( Corpse.list, self )
+	removeFromTable(Corpse.list, self)
 end
--- [[ RETURN ]] --
+
+
 return file

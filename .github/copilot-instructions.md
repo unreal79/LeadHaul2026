@@ -4,10 +4,69 @@
 
 ## Project structure
 
+### `src/` module reference
+Each file is a self-contained module loaded by the file-priority system in `main.lua`.
+
+| File | Responsibility |
+|------|---------------|
+| `Animation.lua` | Sprite-sheet animations mapped to g3d quad models (one model per frame) |
+| `Bars.lua` | Metal bar obstacles with two-sided rendering and world collision |
+| `Canvas.lua` | Utility helpers for creating canvases and reading/writing pixel data |
+| `Collision.lua` | Ray-casting helpers against world geometry and entity lists |
+| `CollisionBox.lua` | Axis-aligned bounding boxes for physics and hit detection |
+| `Controller.lua` | Keyboard/mouse input abstraction for player and menu control |
+| `Corpse.lua` | Static enemy corpse sprites with squash-and-stretch spawn animation |
+| `Door.lua` | Sliding doors with key-lock support and exit-door variant |
+| `Enemy.lua` | Base class for all enemies: AI states, hit reactions, death effects |
+| `Entity.lua` | Base class for all world objects; global entity list and parent hierarchy |
+| `Explosion.lua` | Area-of-effect explosions: damage, particles, shockwave, camera shake |
+| `Fan.lua` | Animated fan that populates the wind map in cardinal directions |
+| `Flag.lua` | Boolean event flags for level-wide state (e.g. switches activated) |
+| `Functions.lua` | Global math helpers, table utilities, and legacy audio utilities |
+| `Game.lua` | Global game state manager (current screen, state transitions) |
+| `Glass.lua` | Transparent glass pane obstacle with two-sided rendering |
+| `Hud.lua` | Player HUD: crosshair, health/armor/ammo bars, key icons, boss health |
+| `Interactable.lua` | Levers and end-switches that set flags or trigger level completion |
+| `Juice.lua` | Camera juice effects: screen shake, tilt rotation, zoom scale |
+| `Menu.lua` | Menu system: manages menus keyed by game state, updates and draws the active one |
+| `MenuButton.lua` | 9-slice button widget with hover state and click callback |
+| `MenuImage.lua` | Static image element for menus |
+| `MenuRect.lua` | Solid-colour rectangle element for menus |
+| `MenuSlider.lua` | Horizontal slider widget for numeric settings |
+| `MenuText.lua` | Text label with drop shadow for menus |
+| `MeshBuilder.lua` | Builds wall/floor/ceiling vertex arrays from texture-atlas UV coordinates |
+| `Message.lua` | Timed on-screen text messages at the centre of the screen |
+| `MusicPlayer.lua` | Background music controller: play, stop, switch songs, set volume |
+| `Particle.lua` | Generic particle container for visual effects (fire, blood, hits) |
+| `Pawn.lua` | Mobile character base with collision box and multi-step environment collision |
+| `Persistence.lua` | Save/load player progress by serialising state to a Lua script file |
+| `Pickup.lua` | Pickup items (weapons, health, keys) with proximity detection |
+| `Player.lua` | Player character: movement, camera, firing, melee, weapon switching, damage |
+| `Projectile.lua` | Moving projectiles with homing, collision, and on-hit explosion |
+| `Prop.lua` | Decorative billboard sprites from the shared prop atlas |
+| `ProximityMessage.lua` | One-shot trigger that shows a message when the player enters its radius |
+| `PushWall.lua` | Secret push-walls that slide away when the player interacts with them |
+| `Screen.lua` | Manages the off-screen render canvas for the 3-D scene |
+| `ScreenShaders.lua` | Screen post-process shader setup (currently pass-through) |
+| `SecretArea.lua` | Secret area triggers that track player proximity and update the secrets counter |
+| `Sound.lua` | 3-D positional sound wrapper around Love2D audio sources |
+| `Sprite.lua` | Billboard sprites that always face the camera, with hit-flash support |
+| `Trail.lua` | Creates a chain of particles along a line segment (bullet trail) |
+| `ViewModel.lua` | First-person weapon view model with sway, kick, charge, and bob animations |
+| `Wind.lua` | Pixel-based wind map that pushes players and enemies |
+| `World.lua` | Level loading, world mesh construction, occlusion lookup, texture management |
+| `WorldSpawner.lua` | Maps pixel colours on level images to constructor calls for objects and enemies |
+
 ## Lua conventions used here
 - `lg = love.graphics` alias used throughout
 - `math.clamp` is added by `utils.lua`
 - `print_log(msg)` for debug output (defined in `utils.lua`)
+
+### Code style
+- **No spaces** inside function-call parentheses: `func(a, b)` not `func( a, b )`
+- Table constructors keep inner spaces: `{ x, y, z }` is acceptable
+- File header: single `--` comment on line 1 describing the module's responsibility
+- Function doc comment: `---` (LDoc) single line immediately above `function`, describing what the function does
 
 ### g3d library (version 1.6.0, in `g3d/`)
 - Entry point: `g3d = require "g3d"`

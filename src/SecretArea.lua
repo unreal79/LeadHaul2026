@@ -1,51 +1,57 @@
+-- Secret area triggers that detect player proximity and update the secrets counter.
 local file = {priority = 0}
 
 SecretArea = { list = {}, totalSecrets = 0, secretsFound = 0 }
 
-function SecretArea:new( x,z )
-	local inst = Class:init( SecretArea, Entity, { x,0,z } )
+--- Creates a secret area trigger at the given tile.
+function SecretArea:new(x,z)
+	local inst = Class:init(SecretArea, Entity, { x,0,z })
 
     inst.radius = 1.2
     inst.triggered = false
 
     inst.sound = sound_secretRevealed
-    inst.sound:setRelative( true )
+    inst.sound:setRelative(true)
 
     SecretArea.totalSecrets = SecretArea.totalSecrets + 1
 
-	table.insert( SecretArea.list, inst )
+	table.insert(SecretArea.list, inst)
 
 	return inst
 end
 
 
-function SecretArea.checkForPlayer( self )
-    if self:dist( Player ) < self.radius and not self.triggered then
+--- Fires the secret-found event when the player enters the trigger radius.
+function SecretArea.checkForPlayer(self)
+    if self:dist(Player) < self.radius and not self.triggered then
         self.triggered = true
 
         SecretArea.secretsFound = SecretArea.secretsFound + 1
 
-        Message:new( "Secret revealed!" )
+        Message:new("Secret revealed!")
         self.sound:play()
     end
 end
 
-function SecretArea.update( self )
+--- Runs per-frame proximity check.
+function SecretArea.update(self)
     self:checkForPlayer()
 end
 
 
-function SecretArea.destroy( self )
-    Entity.destroy( self )
+--- Removes the secret area and its sound from the world.
+function SecretArea.destroy(self)
+    Entity.destroy(self)
 
     self.sound:destroy()
 
-    removeFromTable( SecretArea.list, self )
+    removeFromTable(SecretArea.list, self)
 end
 
 
+--- Loads the secret-revealed sound asset.
 function file:init()
-    sound_secretRevealed = Sound:new( "assets/audio/secretrevealed.wav", 1 )
+    sound_secretRevealed = Sound:new("assets/audio/secretrevealed.wav", 1)
 end
 -- [[ RETURN ]] --
 return file

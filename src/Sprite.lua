@@ -1,3 +1,4 @@
+-- Billboard sprites that always face the camera, with animation and hit-flash support.
 local file = {priority = .1}
 
 Sprite = { list = {}, dir = 0, pitch = 0 }
@@ -11,8 +12,9 @@ local verts = {
 	{ .5, -.5, 0, 1,0 }
 }
 
-function Sprite:new( img, x,y,z, scale, center )
-	local inst = Class:init( Sprite, Entity, { x,y,z } )
+--- Creates a billboard sprite at the given position.
+function Sprite:new(img, x,y,z, scale, center)
+	local inst = Class:init(Sprite, Entity, { x,y,z })
 
 	inst.img = img or i_error
 	inst.hitTimer = 0
@@ -29,100 +31,112 @@ function Sprite:new( img, x,y,z, scale, center )
 		inst.parentOffset.y = inst.parentOffset.y - .5 * inst.scaleY
 	end
 
-	inst.model = g3d.newModel( verts, inst.img, { inst.x,inst.y,inst.z }, nil, { inst.scaleX,inst.scaleY,inst.scaleZ } )
+	inst.model = g3d.newModel(verts, inst.img, { inst.x,inst.y,inst.z }, nil, { inst.scaleX,inst.scaleY,inst.scaleZ })
 
-	table.insert( Sprite.list, inst )
+	table.insert(Sprite.list, inst)
 
 	return inst
 end
 
 
-function Sprite.applyAnimation( self, anim )
-	Sprite.applySpriteSheet( self, anim )
+--- Applies an animation's current-frame model to this sprite.
+function Sprite.applyAnimation(self, anim)
+	Sprite.applySpriteSheet(self, anim)
 end
 
-function Sprite.applySpriteSheet( self, sheet )
+--- Swaps the underlying g3d model to the given sprite-sheet model.
+function Sprite.applySpriteSheet(self, sheet)
 	local fillColor = self.model.fillColor
 	local outlineColor = self.model.outlineColor
 
 	self.img = sheet.img
 	self.model = sheet.model
-	self.model:setTranslation( self.x,self.y,self.z )
-	self.model:setScale( self.scaleX,self.scaleY,self.scaleZ )
+	self.model:setTranslation(self.x,self.y,self.z)
+	self.model:setScale(self.scaleX,self.scaleY,self.scaleZ)
 	self:setDirection()
 
-	self:setHit( self.hitTimer )
+	self:setHit(self.hitTimer)
 
 	self.model.fillColor = fillColor
 	self.model.outlineColor = outlineColor
 end
 
-function Sprite.setScale( self, sx,sy,sz )
+--- Sets the sprite scale on each axis independently.
+function Sprite.setScale(self, sx,sy,sz)
 	self.scaleX = sx
 	self.scaleY = sy or sx
 	self.scaleZ = sz or sx
 
-	self.model:setScale( self.scaleX,self.scaleY,self.scaleZ )
+	self.model:setScale(self.scaleX,self.scaleY,self.scaleZ)
 end
 
-function Sprite.setPos( self, x,y,z )
-	Entity.setPos( self, x,y,z )
+--- Moves the sprite entity and updates the g3d model translation.
+function Sprite.setPos(self, x,y,z)
+	Entity.setPos(self, x,y,z)
 
-	self.model:setTranslation( self.x,self.y,self.z )
+	self.model:setTranslation(self.x,self.y,self.z)
 end
 
-function Sprite.setHit( self, timer )
+--- Sets the hit-flash timer to the given value.
+function Sprite.setHit(self, timer)
 	self.hitTimer = timer
 end
 
-function Sprite.hide( self )
+--- Marks this sprite as hidden so it is skipped during drawing.
+function Sprite.hide(self)
 	self.hidden = true
 end
 
-function Sprite.reveal( self )
+--- Marks this sprite as visible.
+function Sprite.reveal(self)
 	self.hidden = false
 end
 
 
-function Sprite.setDirection( self )
+--- Rotates the sprite model to face the current camera direction.
+function Sprite.setDirection(self)
 	local dir = Sprite.dir
 	local pitch = 0
 	if self.center then
 		pitch = Sprite.pitch
 	end
 
-	self.model:setRotation( 0, dir, pitch  )
+	self.model:setRotation(0, dir, pitch)
 end
 
-function Sprite.updateHit( self )
-	self.hitTimer = max( 0, self.hitTimer - hdt )
+--- Decays the hit-flash timer each frame.
+function Sprite.updateHit(self)
+	self.hitTimer = max(0, self.hitTimer - hdt)
 end
 
-function Sprite.update( self )
+--- Runs per-frame direction tracking and hit-flash decay.
+function Sprite.update(self)
 	self:setDirection()
 	self:updateHit()
 end
 
 
-function Sprite.destroy( self )
-	Entity.destroy( self )
+--- Removes the sprite from the global list.
+function Sprite.destroy(self)
+	Entity.destroy(self)
 
-	removeFromTable( Sprite.list, self )
+	removeFromTable(Sprite.list, self)
 end
 
 
+--- Loads the error placeholder texture.
 function file:init()
-	i_error = lg.newImage( "assets/error.png" )
+	i_error = lg.newImage("assets/error.png")
 end
 
 local function _calcSpriteRotation()
 	local vx,vy,vz = g3d.camera.getLookVector()
-	Sprite.dir = math.pi/2 - math.atan2( vz, vx )
-	Sprite.pitch = tan( -vy )
+	Sprite.dir = math.pi/2 - math.atan2(vz, vx)
+	Sprite.pitch = tan(-vy)
 end
 
 local function _updateSprites()
-	for i, s in pairs( Sprite.list ) do
+	for i, s in pairs(Sprite.list) do
 		s:update()
 	end
 end
@@ -134,7 +148,7 @@ end
 
 
 local function _drawSprites()
-	for i, s in pairs( Sprite.list ) do
+	for i, s in pairs(Sprite.list) do
 		if not s.hidden then
 			s.model:draw()
 		end

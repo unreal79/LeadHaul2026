@@ -1,9 +1,12 @@
+-- Keyboard and mouse input abstraction for player actions and menu navigation.
 local file = {priority = 0}
 
 Controller = {}
 
-function Controller:new( )
-	local inst = Class:init( Controller )
+
+--- Creates a Controller with default key bindings and zeroed mouse state.
+function Controller:new()
+	local inst = Class:init(Controller)
 
 	inst.binds = {
 		moveForward = "w",
@@ -28,7 +31,7 @@ function Controller:new( )
 
 	inst.mouse = {
 		moved = false,
-		sensitivity = 1,
+		sensitivity = 1 / 4,
 		dx = 0,
 		dy = 0,
 		x = 0,
@@ -39,12 +42,14 @@ function Controller:new( )
 end
 
 
-function Controller.setAimSensitivity( self, sensitivity )
+--- Sets the mouse aim sensitivity multiplier.
+function Controller.setAimSensitivity(self, sensitivity)
 	self.mouse.sensitivity = sensitivity
 end
 
 
-function Controller.resetMouseDelta( self )
+--- Clears the mouse delta when the mouse was not moved this frame.
+function Controller.resetMouseDelta(self)
 	if not self.mouse.moved then
 		self.mouse.dx = 0
 		self.mouse.dy = 0
@@ -53,104 +58,133 @@ function Controller.resetMouseDelta( self )
 	end
 end
 
-function Controller.toggleFullscreen( self )
-	if Input:isPressed( self.binds.toggleFullscreen ) then
-		lw.setFullscreen( not lw.getFullscreen() )
+
+--- Toggles fullscreen mode when the bound key is pressed.
+function Controller.toggleFullscreen(self)
+	if Input:isPressed(self.binds.toggleFullscreen) then
+		lw.setFullscreen(not lw.getFullscreen())
 	end
 end
 
-function Controller.setMousePos( self )
+
+--- Stores the current OS cursor screen position.
+function Controller.setMousePos(self)
 	self.mouse.x = lm.getX()
 	self.mouse.y = lm.getY()
 end
 
-function Controller.update( self )
+
+--- Runs all per-frame input housekeeping.
+function Controller.update(self)
 	self:resetMouseDelta()
 	self:toggleFullscreen()
 	self:setMousePos()
 end
 
 
-function Controller.getMoveDir( self )
+--- Returns the movement direction in radians, or false if no movement key is held.
+function Controller.getMoveDir(self)
 	local dx,dz = 0,0
-	local returnDir = false
+	local returnDir
 
-	if lk.isDown( self.binds.moveForward ) then dz = dz - 1 end
-	if lk.isDown( self.binds.moveBack ) then dz = dz + 1 end
-	if lk.isDown( self.binds.moveLeft ) then dx = dx - 1 end
-	if lk.isDown( self.binds.moveRight ) then dx = dx + 1 end
+	if lk.isDown(self.binds.moveForward) then dz = dz - 1 end
+	if lk.isDown(self.binds.moveBack) then dz = dz + 1 end
+	if lk.isDown(self.binds.moveLeft) then dx = dx - 1 end
+	if lk.isDown(self.binds.moveRight) then dx = dx + 1 end
 
 	if dx ~= 0 or dz ~= 0 then
-		returnDir = math.atan2( dz, dx )
+		returnDir = math.atan2(dz, dx)
+	else
+		returnDir = false
 	end
 
 	return returnDir
 end
 
-function Controller.isJumping( self )
-	return lk.isDown( self.binds.jump )
+
+--- Returns true while the jump key is held.
+function Controller.isJumping(self)
+	return lk.isDown(self.binds.jump)
 end
 
-function Controller.getCameraDirDelta( self )
+
+--- Returns mouse delta scaled by sensitivity and delta-time for camera rotation.
+function Controller.getCameraDirDelta(self)
 	return self.mouse.dx * self.mouse.sensitivity * hdt, self.mouse.dy * self.mouse.sensitivity * hdt
 end
 
-function Controller.isInteracting( self )
-	return Input:isPressed( self.binds.interact )
+
+--- Returns true on the frame the interact key is pressed.
+function Controller.isInteracting(self)
+	return Input:isPressed(self.binds.interact)
 end
 
-function Controller.isFiring( self )
-	return Input:isDown( self.binds.fire )
+
+--- Returns true while the fire button is held.
+function Controller.isFiring(self)
+	return Input:isDown(self.binds.fire)
 end
 
-function Controller.isMeleeing( self )
-	return Input:isPressed( self.binds.melee )
+
+--- Returns true on the frame the melee key is pressed.
+function Controller.isMeleeing(self)
+	return Input:isPressed(self.binds.melee)
 end
 
-function Controller.isMenuSelecting( self )
-	return Input:isReleased( self.binds.menuSelect )
+
+--- Returns true on the frame the menu-select button is released.
+function Controller.isMenuSelecting(self)
+	return Input:isReleased(self.binds.menuSelect)
 end
 
-function Controller.isMenuHolding( self )
-	return Input:isDown( self.binds.menuSelect )
+
+--- Returns true while the menu-select button is held.
+function Controller.isMenuHolding(self)
+	return Input:isDown(self.binds.menuSelect)
 end
 
-function Controller.getCursorPos( self )
+
+--- Returns the cursor position scaled into HUD space.
+function Controller.getCursorPos(self)
 	return self.mouse.x / Hud.scale,self.mouse.y / Hud.scale
 end
 
-function Controller.toggledPause( self )
-	return Input:isPressed( self.binds.pause )
+
+--- Returns true on the frame the pause key is pressed.
+function Controller.toggledPause(self)
+	return Input:isPressed(self.binds.pause)
 end
 
-function Controller.getSwappedWeapon( self, index )
+
+--- Returns the weapon to switch to based on hotkeys, scroll wheel, or a direct index.
+function Controller.getSwappedWeapon(self, index)
 	local weapons = {
-	weapon_pistol,
-	weapon_shotgun,
-	weapon_machinegun,
-	weapon_chargerifle,
-	weapon_rocketlauncher
+		weapon_pistol,
+		weapon_shotgun,
+		weapon_machinegun,
+		weapon_chargerifle,
+		weapon_rocketlauncher
 	}
 
 	if index then
 		return weapons[ index ]
 	end
 
-	local newWeapon = false
+	local newWeapon
 
-	if Input:isPressed( self.binds.equipPistol ) then
+	if Input:isPressed(self.binds.equipPistol) then
 		newWeapon = weapons[1]
 	end
-	if Input:isPressed( self.binds.equipShotgun ) then
+	if Input:isPressed(self.binds.equipShotgun) then
 		newWeapon = weapons[2]
 	end
-	if Input:isPressed( self.binds.equipMachinegun ) then
+	if Input:isPressed(self.binds.equipMachinegun) then
 		newWeapon = weapons[3]
 	end
-	if Input:isPressed( self.binds.equipChargerifle ) then
+	if Input:isPressed(self.binds.equipChargerifle) then
 		newWeapon = weapons[4]
 	end
-	if Input:isPressed( self.binds.equipRocketLauncher ) then
+	if Input:isPressed(self.binds.equipRocketLauncher) then
 		newWeapon = weapons[5]
 	end
 
@@ -161,17 +195,23 @@ function Controller.getSwappedWeapon( self, index )
 	end
 
 	if index then
-		if Input:isPressed( self.binds.nextWeapon ) then
-			newWeapon = weapons[( index + 1 ) % #weapons]
+		if Input:isPressed(self.binds.nextWeapon) then
+			newWeapon = weapons[(index + 1) % #weapons]
 		end
-		if Input:isPressed( self.binds.previousWeapon ) then
-			newWeapon = weapons[( index - 1 ) % #weapons]
+		if Input:isPressed(self.binds.previousWeapon) then
+			newWeapon = weapons[(index - 1) % #weapons]
 		end
+	end
+
+	if newWeapon == nil then
+		newWeapon = false
 	end
 
 	return newWeapon
 end
 
+
+--- Captures raw mouse delta from Love2D for camera rotation.
 function love.mousemoved(x,y, dx,dy)
     Controller.mouse.dx = dx
     Controller.mouse.dy = dy
@@ -179,13 +219,14 @@ function love.mousemoved(x,y, dx,dy)
 end
 
 
-
 function file:init()
 	Controller = Controller:new()
 end
 
+
 function file:update()
 	Controller:update()
 end
--- [[ RETURN ]] --
+
+
 return file

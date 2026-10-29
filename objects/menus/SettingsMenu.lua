@@ -17,7 +17,7 @@ local function setAudioVolume( volume )
 end
 
 local function setAimSensitivity( sensitivity )
-	Controller:setAimSensitivity( sensitivity * 2 + .05 )
+	Controller:setAimSensitivity( sensitivity / 2 + .05 )
 end
 
 
@@ -32,7 +32,7 @@ local menu = {
 	MenuSlider:new( setAimSensitivity, "Aim sensitivity", x,255, nil,nil, .05, .5 ),
 	MenuButton:new( returnToMainMenu, "Back", x,360 - 25 - x ),
 
-	MenuText:new( "Settings", { 219 / 255,244 / 255,252 / 255 }, x,40, "left", 0, 2,2 ),
+	MenuText:new( "Settings", { 219/255, 244/255, 252/255 }, x,40, "left", 0, 2,2 ),
 	},
 
 	updateMenu = menu_main.updateMenu,

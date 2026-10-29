@@ -1,20 +1,23 @@
+-- Simple boolean event flags used to track level-wide state (e.g. switches activated).
 local file = {priority = .1}
 
 Flag = { list = {} }
 
-function Flag:new( id )
-	local inst = Class:init( Flag )
+--- Creates a new flag with the given ID and adds it to the global list.
+function Flag:new(id)
+	local inst = Class:init(Flag)
 
 	inst.id = id
 
-	table.insert( Flag.list, inst )
+	table.insert(Flag.list, inst)
 
 	return inst
 end
 
 
-function Flag.isSet( self, id )
-	for i, f in pairs( Flag.list ) do
+--- Returns the flag with the given ID if it exists, otherwise false.
+function Flag.isSet(self, id)
+	for i, f in pairs(Flag.list) do
 		if f.id == id then
 			return f
 		end
@@ -24,8 +27,9 @@ function Flag.isSet( self, id )
 end
 
 
-function Flag.destroy( self )
-	removeFromTable( Flag.list, self )
+--- Removes the flag from the global list.
+function Flag.destroy(self)
+	removeFromTable(Flag.list, self)
 end
 -- [[ RETURN ]] --
 return file

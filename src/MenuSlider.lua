@@ -1,12 +1,14 @@
+-- Horizontal slider widget for adjusting numeric settings in menus.
 local file = {priority = 15}
 
-i_menuSlider = lg.newImage( "assets/hud/slider.png" )
-i_menuSliderHover = lg.newImage( "assets/hud/sliderHover.png" )
+i_menuSlider = lg.newImage("assets/hud/slider.png")
+i_menuSliderHover = lg.newImage("assets/hud/sliderHover.png")
 
 MenuSlider = { list = {} }
 
-function MenuSlider:new( func, label, x,y,w,h, steps, defaultValue )
-	local inst = Class:init( MenuSlider )
+--- Creates a slider with label, range, step size, and a value-change callback.
+function MenuSlider:new(func, label, x,y,w,h, steps, defaultValue)
+	local inst = Class:init(MenuSlider)
 
 	inst.func = func
 	inst.label = label
@@ -24,13 +26,14 @@ function MenuSlider:new( func, label, x,y,w,h, steps, defaultValue )
 		inst.x = 320 - inst.w * .5
 	end
 
-	table.insert( MenuSlider.list, inst )
+	table.insert(MenuSlider.list, inst)
 
 	return inst
 end
 
 
-function MenuSlider.setHover( self )
+--- Updates the hover flag based on the current cursor position.
+function MenuSlider.setHover(self)
 	local mx,my = Controller:getCursorPos()
 
 	self.hover = mx > self.x and
@@ -39,46 +42,51 @@ function MenuSlider.setHover( self )
 	my < self.y + self.h
 end
 
-function MenuSlider.setValue( self )
+--- Snaps the value to the nearest step and calls the callback while dragging.
+function MenuSlider.setValue(self)
 	local mx,my = Controller:getCursorPos()
 
 	if self.hover and Controller:isMenuHolding() then
-		self.value = floor( ( mx - self.x ) / self.w / self.steps + .5 ) * self.steps
+		self.value = floor((mx - self.x) / self.w / self.steps + .5) * self.steps
 
-		self.func( self.value )
+		self.func(self.value)
 	end
 end
 
-function MenuSlider.update( self )
+--- Runs hover detection and value update.
+function MenuSlider.update(self)
 	self:setHover()
 	self:setValue()
 end
 
 
-function MenuSlider.drawSlide( self )
+--- Draws the slider track line and the draggable handle.
+function MenuSlider.drawSlide(self)
 	local slideWidth = 8
 	local lineHeight = 2
 	local img = i_menuSlider
 
 	if self.hover then img = i_menuSliderHover end
 
-	lg.setColor( 1,1,1 )
-	lg.rectangle( "fill", self.x,self.y + self.h * .5 - lineHeight * .5,self.w,lineHeight )
+	lg.setColor(1,1,1)
+	lg.rectangle("fill", self.x,self.y + self.h * .5 - lineHeight * .5,self.w,lineHeight)
 
-	lg.setColor( 1,1,1 )
+	lg.setColor(1,1,1)
 	local slideX = self.x + self.w * self.value - slideWidth * .5
-	lg.draw( img, slideX,self.y, 0, slideWidth / img:getWidth(),1, 0,0 )
+	lg.draw(img, slideX,self.y, 0, slideWidth / img:getWidth(),1, 0,0)
 end
 
-function MenuSlider.drawLabel( self )
+--- Draws the slider label text to the right of the track.
+function MenuSlider.drawLabel(self)
 	local stringHeight = 14
 	local labelOffset = 6
 
-	lg.setColor( 1,1,1 )
-	lg.printf( self.label, self.x + self.w + labelOffset,self.y + ( self.h - stringHeight ) * .5, self.w, "left" )
+	lg.setColor(1,1,1)
+	lg.printf(self.label, self.x + self.w + labelOffset,self.y + (self.h - stringHeight) * .5, self.w, "left")
 end
 
-function MenuSlider.draw( self )
+--- Draws the slider track and label.
+function MenuSlider.draw(self)
 	self:drawSlide()
 	self:drawLabel()
 end

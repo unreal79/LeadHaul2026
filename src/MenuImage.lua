@@ -1,23 +1,26 @@
+-- Simple image element for use inside menus.
 local file = {priority = 15}
 
 MenuImage = { list = {} }
 
-function MenuImage:new( img, x,y )
-	local inst = Class:init( MenuImage )
+--- Creates a menu image element at the given screen position.
+function MenuImage:new(img, x,y)
+	local inst = Class:init(MenuImage)
 
 	inst.img = img
 	inst.x = x
 	inst.y = y
 
-	table.insert( MenuImage.list, inst )
+	table.insert(MenuImage.list, inst)
 
 	return inst
 end
 
 
-function MenuImage.draw( self )
-	lg.setColor( 1,1,1 )
-	lg.draw( self.img, self.x,self.y )
+--- Draws the image at its stored position.
+function MenuImage.draw(self)
+	lg.setColor(1,1,1)
+	lg.draw(self.img, self.x,self.y)
 end
 -- [[ RETURN ]] --
 return file

@@ -1,22 +1,26 @@
+-- Builds wall, floor, and ceiling vertex arrays from texture-atlas UV coordinates.
 local file = {priority = .1}
 
 MeshBuilder = {}
 
-function MeshBuilder:new( )
-	local inst = Class:init( MeshBuilder )
+--- Creates the MeshBuilder singleton; computes the UV step from the atlas size.
+function MeshBuilder:new()
+	local inst = Class:init(MeshBuilder)
 
 	inst.textureStep = World.textureSize / World.textureAtlas:getWidth()
 
 	return inst
 end
 
-function MeshBuilder.getUVs( self, u,v )
-	return u * self.textureStep, v * self.textureStep, ( u + 1 ) * self.textureStep,
-			( v + 1 ) * self.textureStep
+--- Returns the UV quad (u,v,nu,nv) for the given texture atlas grid cell.
+function MeshBuilder.getUVs(self, u,v)
+	return u * self.textureStep, v * self.textureStep, (u + 1) * self.textureStep,
+			(v + 1) * self.textureStep
 end
 
-function MeshBuilder.buildFloor( self, verts, x,z, w, quadX,quadY )
-	local u,v,nu,nv = self:getUVs( quadX,quadY )
+--- Appends a floor quad to the vertex array.
+function MeshBuilder.buildFloor(self, verts, x,z, w, quadX,quadY)
+	local u,v,nu,nv = self:getUVs(quadX,quadY)
 	u = u + .5
 	nu = nu + .5
 
@@ -32,8 +36,9 @@ function MeshBuilder.buildFloor( self, verts, x,z, w, quadX,quadY )
 	return verts
 end
 
-function MeshBuilder.buildCeiling( self, verts, x,z, w, quadX,quadY )
-	local u,v,nu,nv = self:getUVs( quadX,quadY )
+--- Appends a ceiling quad to the vertex array.
+function MeshBuilder.buildCeiling(self, verts, x,z, w, quadX,quadY)
+	local u,v,nu,nv = self:getUVs(quadX,quadY)
 	u = u + .5
 	nu = nu + .5
 	v = v + .5
@@ -52,8 +57,9 @@ function MeshBuilder.buildCeiling( self, verts, x,z, w, quadX,quadY )
 end
 
 
-function MeshBuilder.buildWallNorth( self, verts, x,z, w, quadX,quadY )
-	local u,v,nu,nv = self:getUVs( quadX,quadY )
+--- Appends a north-facing wall quad to the vertex array.
+function MeshBuilder.buildWallNorth(self, verts, x,z, w, quadX,quadY)
+	local u,v,nu,nv = self:getUVs(quadX,quadY)
 
 	verts[#verts + 1] = { x + w,0,z, u,nv }
 	verts[#verts + 1] = { x,0,z, nu,nv }
@@ -66,8 +72,9 @@ function MeshBuilder.buildWallNorth( self, verts, x,z, w, quadX,quadY )
 	return verts
 end
 
-function MeshBuilder.buildWallSouth( self, verts, x,z, w, quadX,quadY )
-	local u,v,nu,nv = self:getUVs( quadX,quadY )
+--- Appends a south-facing wall quad to the vertex array.
+function MeshBuilder.buildWallSouth(self, verts, x,z, w, quadX,quadY)
+	local u,v,nu,nv = self:getUVs(quadX,quadY)
 
 	verts[#verts + 1] = { x,0,z + w, u,nv }
 	verts[#verts + 1] = { x + w,0,z + w, nu,nv }
@@ -80,8 +87,9 @@ function MeshBuilder.buildWallSouth( self, verts, x,z, w, quadX,quadY )
 	return verts
 end
 
-function MeshBuilder.buildWallWest( self, verts, x,z, w, quadX,quadY )
-	local u,v,nu,nv = self:getUVs( quadX,quadY )
+--- Appends a west-facing wall quad (with vertical UV offset).
+function MeshBuilder.buildWallWest(self, verts, x,z, w, quadX,quadY)
+	local u,v,nu,nv = self:getUVs(quadX,quadY)
 	v = v + .5
 	nv = nv + .5
 
@@ -96,8 +104,9 @@ function MeshBuilder.buildWallWest( self, verts, x,z, w, quadX,quadY )
 	return verts
 end
 
-function MeshBuilder.buildWallEast( self, verts, x,z, w, quadX,quadY )
-	local u,v,nu,nv = self:getUVs( quadX,quadY )
+--- Appends an east-facing wall quad (with vertical UV offset).
+function MeshBuilder.buildWallEast(self, verts, x,z, w, quadX,quadY)
+	local u,v,nu,nv = self:getUVs(quadX,quadY)
 	v = v + .5
 	nv = nv + .5
 
@@ -114,6 +123,7 @@ end
 
 
 
+--- Initializes the MeshBuilder singleton.
 function file:init()
 	MeshBuilder = MeshBuilder:new()
 end

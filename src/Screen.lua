@@ -1,59 +1,68 @@
+-- Manages the off-screen render canvas that the 3-D scene is drawn into each frame.
 local file = {priority = -1}
 
 Screen = { }
 
-function Screen:new( )
-	local inst = Class:init( Screen )
+--- Creates the Screen singleton with the off-screen render canvas.
+function Screen:new()
+	local inst = Class:init(Screen)
 
 	inst.baseWidth = 1280
 	inst.baseHeight = 720
 	inst.width = 640 * 3
 	inst.height = 360 * 3
 
-	inst.canvas = lg.newCanvas( inst.width, inst.height )
+	inst.canvas = lg.newCanvas(inst.width, inst.height)
 
 	return inst
 end
 
 
-function Screen.setResolutionScale( self, scale )
+--- Resizes the canvas to the given fraction of 1920x1080.
+function Screen.setResolutionScale(self, scale)
 	local baseW,baseH = 1920,1080
 	self.width = baseW * scale
 	self.height = baseH * scale
 
-	self.canvas = lg.newCanvas( self.width, self.height )
+	self.canvas = lg.newCanvas(self.width, self.height)
 end
 
 
-function Screen.applySettings( self )
+--- Sets the off-screen canvas as the active Love2D render target.
+function Screen.applySettings(self)
 	-- Respect an already active render target (used by the full-screen post-process pipeline).
 	-- If main.lua has already set begotten_canvas, we must not swap the draw target here.
 	if lg.getCanvas() ~= nil then
 		return
 	end
 
-	lg.setCanvas( { self.canvas, depth = true } )
-	lg.clear( 0,0,0,0 )
+	lg.setCanvas({ self.canvas, depth = true })
+	lg.clear(0,0,0,0)
 end
 
-function Screen.update( self )
+--- Per-frame screen update hook.
+function Screen.update(self)
 
 end
 
 
-function Screen.draw( self )
+--- Called each draw frame to activate the off-screen render canvas.
+function Screen.draw(self)
 	self:applySettings()
 end
 
 
+--- Initializes the Screen singleton.
 function file:init()
 	Screen = Screen:new()
 end
 
+--- Calls Screen:update every frame.
 function file:update()
 	Screen:update()
 end
 
+--- Calls Screen:draw every frame.
 function file:draw()
 	Screen:draw()
 end

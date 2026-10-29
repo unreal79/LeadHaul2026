@@ -1,15 +1,17 @@
--- Enemy module handling enemy behavior, spawning, and death effects
+-- Base class for all enemies: AI states, hit reactions, and death effects.
 local file = {priority = 0}
 
-Enemy = { list = {}, killed = 0, totalCount = 0, killedBossTimer = 0 }
+Enemy = {list = {}, killed = 0, totalCount = 0, killedBossTimer = 0}
 
-function Enemy:new( object, x,y,z )
-	local inst = Class:init( Enemy, Pawn, { x,y,z, object.w,object.h } )
+
+--- Creates an enemy from an object definition, loading sprites, sounds, and gib animations.
+function Enemy:new(object, x,y,z)
+	local inst = Class:init(Enemy, Pawn, { x,y,z, object.w,object.h })
 
 	inst.object = object
 
-	for key, value in pairs( object ) do
-		if type( value ) ~= "function" then
+	for key, value in pairs(object) do
+		if type(value) ~= "function" then
 			inst[ key ] = value
 		end
 	end
@@ -18,10 +20,10 @@ function Enemy:new( object, x,y,z )
 	inst.state = "idle"
 
 	inst.isEnemy = true
-	inst.sprite = Sprite:new( nil, x,y,z )
-	inst.sprite:setParent( inst )
-	inst.sprite.model.fillColor = { 1,1,1, 0 }
-	inst.sprite.model.outlineColor = { 1,1,1, .05 }
+	inst.sprite = Sprite:new(nil, x,y,z)
+	inst.sprite:setParent(inst)
+	inst.sprite.model.fillColor = {1,1,1, 0}
+	inst.sprite.model.outlineColor = {1,1,1, .05}
 
 	inst.maxHealth = inst.health
 
@@ -32,55 +34,58 @@ function Enemy:new( object, x,y,z )
 	inst.wakeDist = 12
 	inst.updateDist = 14
 
-	inst.runAnim = Animation:new( inst.object.filePath.."run.png", .75 )
-	inst.idleAnim = Animation:new( inst.object.filePath.."idle.png", 1 )
-	inst.fireAnim = Animation:new( inst.object.filePath.."fire.png", .35 )
-	inst.fireAnticipationAnim = Animation:new( inst.object.filePath.."fireAnticipation.png", 1 )
-	inst.corpse = lg.newImage( inst.object.filePath.."corpse.png" )
+	inst.runAnim = Animation:new(inst.object.filePath.."run.png", .75)
+	inst.idleAnim = Animation:new(inst.object.filePath.."idle.png", 1)
+	inst.fireAnim = Animation:new(inst.object.filePath.."fire.png", .35)
+	inst.fireAnticipationAnim = Animation:new(inst.object.filePath.."fireAnticipation.png", 1)
+	inst.corpse = lg.newImage(inst.object.filePath.."corpse.png")
 
 	inst.stepTimer = 0
 	inst.stepTimerMax = inst.runAnim.playTime * .5
 	inst.stepSound = sound_enemyStep:clone()
-	inst.stepSound:setParent( inst )
-	inst.stepSound:setPitch( .85 )
-	inst.stepSound:setAttenuationDistances( 0, 10 )
+	inst.stepSound:setParent(inst)
+	inst.stepSound:setPitch(.85)
+	inst.stepSound:setAttenuationDistances(0, 10)
 
 	inst.shotSound = sound_enemyShot:clone()
-	inst.shotSound:setParent( inst )
-	inst.shotSound:setAttenuationDistances( 0, 10 )
+	inst.shotSound:setParent(inst)
+	inst.shotSound:setAttenuationDistances(0, 10)
 
 	inst.hitSound = sound_enemyHit:clone()
-	inst.hitSound:setRelative( true )
+	inst.hitSound:setRelative(true)
 	inst.deathSound = sound_enemyDeath
 
 	inst.spottedSound = sound_enemySpot:clone()
-	inst.spottedSound:setParent( inst )
+	inst.spottedSound:setParent(inst)
 
 	inst.gibs = {}
-	local gibNames = lf.getDirectoryItems( inst.object.filePath.."/gibs" )
-	for i, gn in pairs( gibNames ) do
-		inst.gibs[#inst.gibs + 1] = Animation:new( inst.object.filePath.."/gibs/"..gn, .1 )
+	local gibNames = lf.getDirectoryItems(inst.object.filePath.."/gibs")
+	for i, gn in pairs(gibNames) do
+		inst.gibs[#inst.gibs + 1] = Animation:new(inst.object.filePath.."/gibs/"..gn, .1)
 	end
 
 	Enemy.totalCount = Enemy.totalCount + 1
 
-	table.insert( Enemy.list, inst )
+	table.insert(Enemy.list, inst)
 
 	return inst
 end
 
 
-function Enemy.updateAnimations( self )
+--- Advances all four animation timers each frame.
+function Enemy.updateAnimations(self)
 	self.runAnim:play()
 	self.idleAnim:play()
 	self.fireAnim:play()
 	self.fireAnticipationAnim:play()
 end
 
-function Enemy.updateHit( self )
-	self.hit = max( 0, self.hit - self.hitDecrease * hdt )
 
-	self.sprite:setScale( 1 + self.hit * 1.25, 1 - self.hit, 1 )
+--- Applies squash-flash visual effect after the enemy takes damage.
+function Enemy.updateHit(self)
+	self.hit = max(0, self.hit - self.hitDecrease * hdt)
+
+	self.sprite:setScale(1 + self.hit * 1.25, 1 - self.hit, 1)
 	self.sprite.parentOffset.y = -.5 + self.hit * .5
 
 	if self.hit > self.hitMax - self.flashTime then
@@ -90,10 +95,12 @@ function Enemy.updateHit( self )
 	end
 end
 
-function Enemy.spawnDeathEffects( self )
+
+--- Spawns gibs, blood splats, and blood particles at the death position.
+function Enemy.spawnDeathEffects(self)
 	local gibCount = 12
 	for i = 1, gibCount do
-		Particle:new( particle_gib, self.x,-.5,self.z, 0,0,0, deepcopy( self.gibs[random( 1, #self.gibs )] ) )
+		Particle:new(particle_gib, self.x,-.5,self.z, 0,0,0, deepcopy(self.gibs[random(1, #self.gibs)]))
 	end
 
 	local splatCount = 5
@@ -109,20 +116,22 @@ function Enemy.spawnDeathEffects( self )
 	end
 end
 
-function Enemy.die( self )
+
+--- Kills the enemy when health reaches zero; triggers effects, boss logic, and kill count.
+function Enemy.die(self)
 	if self.health <= 0 then
 		self:destroy()
 
 		self:spawnDeathEffects()
 
-		self.deathSound:setPos( self.x,self.y,self.z )
+		self.deathSound:setPos(self.x,self.y,self.z)
 		self.deathSound:play()
 
-		Juice:freeze( 1 / 30 )
-		Juice:shake( .06 )
-		Juice:zoom( 1.24 )
+		Juice:freeze(1 / 30)
+		Juice:shake(.06)
+		Juice:zoom(1.24)
 
-		for i = 1, min( self.maxHealth, 300 ) * .5 do
+		for i = 1, min(self.maxHealth, 300) * .5 do
 			Particle:new(
 			particle_bloodGib,
 
@@ -140,23 +149,25 @@ function Enemy.die( self )
 			Enemy.bossIsDead = true
 		end
 
-		Corpse:new( self.corpse, self.x,self.y,self.z )
+		Corpse:new(self.corpse, self.x,self.y,self.z)
 	end
 end
 
-function Enemy.wakeUp( self )
-	if self.state == "idle" and random() < .1 and self:dist( Player ) < self.wakeDist then
+
+--- Transitions the enemy from idle to react when the player is in line-of-sight.
+function Enemy.wakeUp(self)
+	if self.state == "idle" and random() < .1 and self:dist(Player) < self.wakeDist then
 		local startX,startY,startZ = Player.x,Player.y,Player.z
 		local endX,endY,endZ = self.x,self.y,self.z
 		local step = .15
 
-		local wx,wy,wz = Collision.worldRay( startX,startY,startZ, endX,endY,endZ, step )
-		local door, dx,dy,dz = Collision.entityRay( startX,startY,startZ, endX,endY,endZ, step, Door.list )
+		local wx,wy,wz = Collision.worldRay(startX,startY,startZ, endX,endY,endZ, step)
+		local door, dx,dy,dz = Collision.entityRay(startX,startY,startZ, endX,endY,endZ, step, Door.list)
 
-		local selfDist = self:dist( Player )
-		local worldDist = math.dist( wx,wz, Player.x,Player.z )
-		local doorDist = door and math.dist( dx,dz, Player.x,Player.z ) or 10^9
-		local minDist = min( selfDist,doorDist,worldDist )
+		local selfDist = self:dist(Player)
+		local worldDist = math.dist(wx,wz, Player.x,Player.z)
+		local doorDist = door and math.dist(dx,dz, Player.x,Player.z) or 10^9
+		local minDist = min(selfDist,doorDist,worldDist)
 
 		if minDist == selfDist then
 			self.state = "react"
@@ -174,7 +185,9 @@ function Enemy.wakeUp( self )
 	end
 end
 
-function Enemy.playStepSound( self )
+
+--- Plays a footstep sound at the correct interval during wander/chase states.
+function Enemy.playStepSound(self)
 	if self.state == "wander" or self.state == "chase" then
 		self.stepTimer = self.stepTimer + hdt
 		if self.stepTimer > self.stepTimerMax then
@@ -184,7 +197,9 @@ function Enemy.playStepSound( self )
 	end
 end
 
-function Enemy.react( self )
+
+--- Holds the enemy in the react state for a short random delay before acting.
+function Enemy.react(self)
 	if self.state == "react" then
 		self.reactTimer = self.reactTimer or random() * .3 + .3
 
@@ -196,8 +211,10 @@ function Enemy.react( self )
 	end
 end
 
-function Enemy.update( self )
-	if self:dist( Player) < self.updateDist then
+
+--- Runs all per-frame enemy AI and combat logic when close enough to the player.
+function Enemy.update(self)
+	if self:dist(Player) < self.updateDist then
 		self:wakeUp()
 		self:react()
 		self:updateAnimations()
@@ -205,101 +222,105 @@ function Enemy.update( self )
 		self:playStepSound()
 		self:die()
 
-		self.object.update( self )
-
-		Pawn.update( self )
+		self.object.update(self)
+		Pawn.update(self)
 	end
 end
 
 
-function Enemy.damage( self, damage )
+--- Applies damage, triggers hit effects, and spawns blood particles.
+function Enemy.damage(self, damage)
 	self.health = self.health - damage
 
-	self.sprite:setHit( self.hitMax )
+	self.sprite:setHit(self.hitMax)
 
-	self.hitSound:setPitch( 1 + ( 1 - ( self.health / self.maxHealth ) ) * .8 )
+	self.hitSound:setPitch(1 + (1 - (self.health / self.maxHealth)) * .8)
 	self.hitSound:play()
 
 	for i = 1, damage * .6 do
 		Particle:new(
-		particle_bloodGib,
+			particle_bloodGib,
 
-		self.x,
-		self.y - random() * self.collisionBox.h * .9,
-		self.z
+			self.x,
+			self.y - random() * self.collisionBox.h * .9,
+			self.z
 		)
 	end
 
-	Juice:shake( .025 )
-	Juice:zoom( 1.01 )
+	Juice:shake(.025)
+	Juice:zoom(1.01)
 
 	self.hit = self.hitMax
 end
 
-function Enemy.move( self, dx,dy,dz )
+
+--- Moves the enemy, skipping the move if the destination cell is occluded.
+function Enemy.move(self, dx,dy,dz)
 	local nx,ny,nz = self.x + dx, self.y + dy, self.z + dz
 
-	if not World:isOccluded( nx,nz ) then
-		Pawn.move( self, dx,dy,dz )
+	if not World:isOccluded(nx,nz) then
+		Pawn.move(self, dx,dy,dz)
 	end
 end
 
-function Enemy.destroy( self )
-	Pawn.destroy( self )
 
-	removeFromTable( Enemy.list, self )
-
+--- Removes the enemy, its sprite, and collision box from the world.
+function Enemy.destroy(self)
+	Pawn.destroy(self)
+	removeFromTable(Enemy.list, self)
 	self.sprite:destroy()
 end
 
 
-function Enemy.wander( self, changeDirInterval )
+--- Moves the enemy in a random direction, periodically choosing a new one.
+function Enemy.wander(self, changeDirInterval)
 	changeDirInterval = changeDirInterval or .8
 
 	self.wanderDir = self.wanderDir or random() * math.pi * 2
-	self.wanderTimer = self.wanderTimer or 0
-
-	self.wanderTimer = self.wanderTimer + hdt
+	self.wanderTimer = (self.wanderTimer or 0) + hdt
 
 	if self.wanderTimer >= changeDirInterval then
 		self.wanderTimer = self.wanderTimer - changeDirInterval
 		self.wanderDir = random() * math.pi * 2
 	end
 
-	self:move( cos( self.wanderDir ) * self.speed * hdt, 0, sin( self.wanderDir ) * self.speed * hdt )
+	self:move(cos(self.wanderDir) * self.speed * hdt, 0, sin(self.wanderDir) * self.speed * hdt)
 end
 
-function Enemy.chase( self, target )
+
+--- Moves the enemy directly toward a target (default: the player).
+function Enemy.chase(self, target)
 	target = target or Player
-
-	local ang = math.angle( self.x,self.z, target.x,target.z )
-
-	self:move( cos( ang ) * self.speed * hdt, 0, sin( ang ) * self.speed * hdt )
+	local ang = math.angle(self.x,self.z, target.x,target.z)
+	self:move(cos(ang) * self.speed * hdt, 0, sin(ang) * self.speed * hdt)
 end
 
 
-
+--- Loads the shared enemy hit and death sound assets.
 function file:init()
-	sound_enemyHit = Sound:new( "assets/audio/hit.wav", 1, 0,0,0 )
-	sound_enemyDeath = Sound:new( "assets/audio/enemydeath.wav", 1, 0,0,0 )
-	sound_enemyDeath:setAttenuationDistances( 3, 25 )
+	sound_enemyHit = Sound:new("assets/audio/hit.wav", 1, 0,0,0)
+	sound_enemyDeath = Sound:new("assets/audio/enemydeath.wav", 1, 0,0,0)
+	sound_enemyDeath:setAttenuationDistances(3, 25)
 end
 
 
+--- Counts down after boss death and transitions to the end screen.
 function _endLevelAfterBoss()
 	if Enemy.killedBossTimer > 0 then
-		Enemy.killedBossTimer = max( 0, Enemy.killedBossTimer - hdt )
+		Enemy.killedBossTimer = max(0, Enemy.killedBossTimer - hdt)
 
 		if Enemy.killedBossTimer == 0 then
-			MusicPlayer:setSong( Interactable.endSong )
+			MusicPlayer:setSong(Interactable.endSong)
 			MusicPlayer:play()
 			Game.state = "endscreen"
 		end
 	end
 end
 
+
 function file:update()
 	_endLevelAfterBoss()
 end
--- [[ RETURN ]] --
+
+
 return file

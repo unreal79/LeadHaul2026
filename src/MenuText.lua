@@ -1,9 +1,11 @@
+-- Text label element with a drop shadow for use inside menus.
 local file = {priority = 15}
 
 MenuText = { list = {} }
 
-function MenuText:new( label, color, x,y, align, r,sx,sy )
-	local inst = Class:init( MenuText )
+--- Creates a text element with colour, alignment, position, and optional scale.
+function MenuText:new(label, color, x,y, align, r,sx,sy)
+	local inst = Class:init(MenuText)
 
 	inst.label = label
 	inst.color = color or { 1,1,1,1 }
@@ -18,25 +20,27 @@ function MenuText:new( label, color, x,y, align, r,sx,sy )
 		inst.x = 320
 	end
 
-	table.insert( MenuText.list, inst )
+	table.insert(MenuText.list, inst)
 
 	return inst
 end
 
 
-function MenuText.drawLabel( self )
+--- Draws the text with a drop shadow offset.
+function MenuText.drawLabel(self)
 	local w = 10^5
 	local x = self.align == "center" and self.x - w * .5 * self.sx or self.x
 
 	local shadowOffset = 2
-	lg.setColor( 0,0,0, .5 )
-	lg.printf( self.label, x + shadowOffset,self.y + shadowOffset, w, self.align, self.r, self.sx,self.sy )
+	lg.setColor(0,0,0, .5)
+	lg.printf(self.label, x + shadowOffset,self.y + shadowOffset, w, self.align, self.r, self.sx,self.sy)
 
-	lg.setColor( self.color )
-	lg.printf( self.label, x,self.y, w, self.align, self.r, self.sx,self.sy )
+	lg.setColor(self.color)
+	lg.printf(self.label, x,self.y, w, self.align, self.r, self.sx,self.sy)
 end
 
-function MenuText.draw( self )
+--- Entry point for drawing the text element.
+function MenuText.draw(self)
 	self:drawLabel()
 end
 -- [[ RETURN ]] --

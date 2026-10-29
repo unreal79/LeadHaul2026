@@ -1,56 +1,64 @@
+-- Background music controller: play, stop, switch songs, and set volume.
 local file = {priority = 0}
 
 MusicPlayer = { }
 
-function MusicPlayer:new( )
-	local inst = Class:init( MusicPlayer )
+--- Creates the MusicPlayer singleton and loads the default song.
+function MusicPlayer:new()
+	local inst = Class:init(MusicPlayer)
 	inst.volume = 1
-	inst:setSong( la.newSource( "assets/audio/music/Song2.wav", "static" ) )
+	inst:setSong(la.newSource("assets/audio/music/Song2.wav", "static"))
 	return inst
 end
 
 
-function MusicPlayer.play( self )
+--- Starts playback of the current song.
+function MusicPlayer.play(self)
 	self.song:play()
 end
 
-function MusicPlayer.resume( self, song )
+--- Starts playback only if the song is not already playing.
+function MusicPlayer.resume(self, song)
 	if not self.song:isPlaying() then
 		if song then
-			self:setSong( song )
+			self:setSong(song)
 		end
 
 		self:play()
 	end
 end
 
-function MusicPlayer.stop( self )
+--- Stops playback of the current song.
+function MusicPlayer.stop(self)
 	self.song:stop()
 end
 
-function MusicPlayer.setSong( self, song, stop )
+--- Switches to a new song, stopping the old one if requested.
+function MusicPlayer.setSong(self, song, stop)
 	if song ~= self.song then
 		if stop then
 			self:stop()
 		end
 
 		self.song = song
-		self.song:setVolume( self.volume )
-		self.song:setLooping( true )
+		self.song:setVolume(self.volume)
+		self.song:setLooping(true)
 
 		if self.song:getChannelCount() == 1 then
-			self.song:setRelative( true )
+			self.song:setRelative(true)
 		end
 	end
 end
 
-function MusicPlayer.setVolume( self, value )
+--- Sets the music volume and applies it immediately to the active song.
+function MusicPlayer.setVolume(self, value)
 	self.volume = value
-	self.song:setVolume( self.volume )
+	self.song:setVolume(self.volume)
 end
 
 
 
+--- Initializes the MusicPlayer singleton.
 function file:init()
 	MusicPlayer = MusicPlayer:new()
 end

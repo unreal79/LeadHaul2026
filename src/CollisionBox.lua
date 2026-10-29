@@ -1,9 +1,12 @@
+-- Axis-aligned bounding boxes for physics, collision, and hit detection.
 local file = {priority = 10}
 
 CollisionBox = { list = {} }
 
-function CollisionBox:new( x,y,z, w,h,l )
-	local inst = Class:init( CollisionBox, Entity, { x,y,z } )
+
+--- Creates an AABB centered at (x,y,z) with the given half-dimensions.
+function CollisionBox:new(x,y,z, w,h,l)
+	local inst = Class:init(CollisionBox, Entity, { x,y,z })
 
 	inst.w = w * .5
 	inst.h = h or .5
@@ -13,13 +16,14 @@ function CollisionBox:new( x,y,z, w,h,l )
 
 	inst.collisionFilter = nil
 
-	table.insert( CollisionBox.list, inst )
+	table.insert(CollisionBox.list, inst)
 
 	return inst
 end
 
 
-function CollisionBox.inBounds( self, x,y,z )
+--- Returns true if the 3-D point lies inside this box.
+function CollisionBox.inBounds(self, x,y,z)
 	x = x or 0
 	y = y or 0
 	z = z or 0
@@ -36,32 +40,36 @@ function CollisionBox.inBounds( self, x,y,z )
 	self.z + l > z
 end
 
-function CollisionBox.collides( box1, box2 )
-	return abs( box1.x - box2.x ) < box1.w + box2.w and
-	abs( box1.y - box2.y ) < box1.h + box2.h and
-	abs( box1.z - box2.z ) < box1.l + box2.l
+
+--- Returns true if two collision boxes overlap on all three axes.
+function CollisionBox.collides(box1, box2)
+	return abs(box1.x - box2.x) < box1.w + box2.w and
+	abs(box1.y - box2.y) < box1.h + box2.h and
+	abs(box1.z - box2.z) < box1.l + box2.l
 end
 
-function CollisionBox.separate( box1, box2 ) -- box1 is assumed to be moveable unlike box2
+
+--- Pushes box1 out of box2 along the axis of least overlap; returns resolved position.
+function CollisionBox.separate(box1, box2) -- box1 is assumed to be moveable unlike box2
 	local x1,z1,w1,l1 = box1.x,box1.z, box1.w,box1.l
 	local x2,z2,w2,l2 = box2.x,box2.z, box2.w,box2.l
 	local rx,rz = x1,z1
 	local diff = w2
 
-	if CollisionBox.collides( box1, box2 ) then
-		if ( x1 + w1 ) - ( x2 - w2 ) < diff then
-			diff = ( x1 + w1 ) - ( x2 - w2 )
+	if CollisionBox.collides(box1, box2) then
+		if (x1 + w1) - (x2 - w2) < diff then
+			diff = (x1 + w1) - (x2 - w2)
 			rx,rz = x2 - w1 - w2, z1
 		end
-		if ( z1 + l1 ) - ( z2 - l2 ) < diff then
-			diff = ( z1 + l1 ) - ( z2 - l2 )
+		if (z1 + l1) - (z2 - l2) < diff then
+			diff = (z1 + l1) - (z2 - l2)
 			rx,rz = x1, z2 - l1 - l2
 		end
-		if ( x2 + w2 ) - ( x1 - w1 ) < diff then
-			diff = ( x2 + w2 ) - ( x1 - w1 )
+		if (x2 + w2) - (x1 - w1) < diff then
+			diff = (x2 + w2) - (x1 - w1)
 			rx,rz = x2 + w1 + w2, z1
 		end
-		if ( z2 + l2 ) - ( z1 - l1 ) < diff then
+		if (z2 + l2) - (z1 - l1) < diff then
 			rx,rz = x1, z2 + l1 + l2
 		end
 	end
@@ -69,18 +77,20 @@ function CollisionBox.separate( box1, box2 ) -- box1 is assumed to be moveable u
 	return rx,box1.y,rz
 end
 
-function CollisionBox.separateFromWorld( self )
+
+--- Iteratively pushes this box out of occluded world geometry.
+function CollisionBox.separateFromWorld(self)
 	local step = .005
 	local angStep = math.pi * 2 / 8
 
 	for i = 1, 10 do
 		for ang = angStep, math.pi * 2, angStep do
 
-			local x = self.x + cos( ang ) * self.w
-			local z = self.z + sin( ang ) * self.l
+			local x = self.x + cos(ang) * self.w
+			local z = self.z + sin(ang) * self.l
 
-			if World:isOccluded( x,z ) then
-				self:move( cos( ang + math.pi ) * step, 0, sin( ang + math.pi ) * step )
+			if World:isOccluded(x,z) then
+				self:move(cos(ang + math.pi) * step, 0, sin(ang + math.pi) * step)
 			end
 
 		end
@@ -90,19 +100,22 @@ function CollisionBox.separateFromWorld( self )
 end
 
 
-function CollisionBox.update( self )
+--- Resets the per-frame shot-skip flag.
+function CollisionBox.update(self)
 	self.skipOnShotThisFrame = false
 end
 
 
-function CollisionBox.setCollisionFilter( self, filter )
+--- Sets the filter tag used to categorise this box (e.g. "world").
+function CollisionBox.setCollisionFilter(self, filter)
 	self.collisionFilter = filter
 end
 
-function CollisionBox.destroy( self )
-	Entity.destroy( self )
+function CollisionBox.destroy(self)
+	Entity.destroy(self)
 
-	removeFromTable( CollisionBox.list, self )
+	removeFromTable(CollisionBox.list, self)
 end
--- [[ RETURN ]] --
+
+
 return file
