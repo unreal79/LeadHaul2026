@@ -17,7 +17,7 @@ function Menu:new(object)
 	table.insert(Menu.list, inst)
 
 	inst.font = lg.newImageFont("assets/fonts/default.png",
-		"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#.,!?:]['%/=+ö?", 2)
+		"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#.,!?: ]['%/=+ö?", 2)
 	lg.setFont(inst.font)
 
 	return inst

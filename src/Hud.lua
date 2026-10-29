@@ -3,6 +3,17 @@ local file = {priority = 11, renderAfter = true}
 
 Hud = {}
 
+local shader_screen = lg.newShader([[
+    extern float time;
+    extern float health;
+    extern float maxHealth;
+
+    vec4 effect(vec4 color, Image texture, vec2 tc, vec2 sc){
+        vec4 pixel = Texel(texture, tc);
+        return pixel;
+    }
+]])
+
 
 --- Creates the HUD singleton with the image font and default scale state.
 function Hud:new()
@@ -12,10 +23,10 @@ function Hud:new()
 	inst.scale = 2
 	inst.scaleX = 1
 	inst.scaleY = 1
-	inst.w,inst.h = inst.defaultW / inst.scale, inst.defaultH / inst.scale
+	inst.w, inst.h = inst.defaultW / inst.scale, inst.defaultH / inst.scale
 
 	inst.font = lg.newImageFont("assets/fonts/default.png",
-		"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#.,!?:]['%/=+ö?", 2)
+		"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#.,!?: ]['%/=+ö?", 2)
 	lg.setFont(inst.font)
 
 	return inst
@@ -43,7 +54,10 @@ function Hud.drawScreen(self)
 	self:scaleCoords(w / Screen.width, h / Screen.height)
 
 	lg.setShader(shader_screen)
-		lg.setColor(1,1,1)
+		-- shader_screen:send("time", time)
+		-- shader_screen:send("health", Player.health)
+		-- shader_screen:send("maxHealth", Player.maxHealth)
+		lg.setColor(1, 1, 1)
 		lg.draw(Screen.canvas, 0,0)
 	lg.setShader()
 end

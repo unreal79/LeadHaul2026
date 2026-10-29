@@ -139,37 +139,23 @@ function file:init()
 end
 
 
-local function _calcSpriteRotation()
+function file:update()
 	local vx,vy,vz = g3d.camera.getLookVector()
 	Sprite.dir = math.pi/2 - math.atan2(vz, vx)
 	Sprite.pitch = tan(-vy)
-end
 
-
-local function _updateSprites()
 	for i, s in pairs(Sprite.list) do
 		s:update()
 	end
 end
 
 
-function file:update()
-	_calcSpriteRotation()
-	_updateSprites()
-end
-
-
-local function _drawSprites()
+function file:draw()
 	for i, s in pairs(Sprite.list) do
 		if not s.hidden then
 			s.model:draw()
 		end
 	end
-end
-
-
-function file:draw()
-	_drawSprites()
 end
 
 

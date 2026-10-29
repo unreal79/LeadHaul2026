@@ -17,19 +17,12 @@ function Message:new(str, timer)
 end
 
 
---- Decrements the display timer and destroys the message when it expires.
-function Message.dissapear(self)
+--- Runs per-frame message timer update.
+function Message.update(self)
 	self.timer = max(0, self.timer - hdt)
-
 	if self.timer == 0 then
 		self:destroy()
 	end
-end
-
-
---- Runs per-frame message timer update.
-function Message.update(self)
-	self:dissapear()
 end
 
 
@@ -42,24 +35,19 @@ end
 --- Loads the message font.
 function file:init()
 	Message.font = lg.newImageFont("assets/fonts/default.png",
-		"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#.,!?:]['%/=+ö?", 2)
+		"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#.,!?: ]['%/=+ö?", 2)
 end
 
 
-local function _updateMessages()
+function file:update()
 	for i, m in pairs(Message.list) do
 		m:update()
 	end
 end
 
 
-function file:update()
-	_updateMessages()
-end
-
-
-local function _drawMessages()
-	local w,h = Screen.width,Screen.height
+function file:draw()
+	local w, h = Screen.width, Screen.height
 	local scaleX = Screen.width / Screen.baseWidth * 2
 	local scaleY = Screen.height / Screen.baseHeight * 2
 	local spacing = 14 * scaleY
@@ -72,11 +60,6 @@ local function _drawMessages()
 		lg.setFont(Message.font)
 		lg.printf(m.str, 0, y, w / scaleX, "center", 0, scaleX,scaleY)
 	end
-end
-
-
-function file:draw()
-	_drawMessages()
 end
 
 

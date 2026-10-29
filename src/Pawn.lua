@@ -8,7 +8,7 @@ Pawn = {list = {}}
 function Pawn:new(x,y,z, w,h)
 	local inst = Class:init(Pawn, Entity, {x,y,z})
 
-	local w,h = w or .1, h or (0.7 * 2)
+	w,h = w or .1, h or (0.7 * 2)
 	inst.collisionBox = CollisionBox:new(inst.x,inst.y,inst.z, w,h,w)
 	inst.collisionBox:setParent(inst, 0,0,0)
 	inst.collisionBox:setCollisionFilter("world")

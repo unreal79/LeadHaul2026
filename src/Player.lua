@@ -1,12 +1,12 @@
 -- Player character: movement, camera, firing, melee, weapon switching, and damage.
 local file = {priority = 0}
 
-Player = {}
+local PlayerPlayer = {}
 
 
---- Creates the Player pawn with stats, weapons, ammo, camera, and audio settings.
-function Player:new()
-	local inst = Class:init(Player, Pawn, {3,0,3})
+--- Creates the PlayerPlayer pawn with stats, weapons, ammo, camera, and audio settings.
+function PlayerPlayer:new()
+	local inst = Class:init(PlayerPlayer, Pawn, {3,0,3})
 
 	inst.cam = {
 		eyeLevel = .495,
@@ -37,7 +37,7 @@ function Player:new()
 	inst.stepSound = Sound:new("assets/audio/footstep.wav", .14)
 	inst.stepSound:setRelative(true)
 
-	inst.hitSound = Sound:new("assets/audio/playerdamage.wav", 1)
+	inst.hitSound = Sound:new("assets/audio/Playerdamage.wav", 1)
 	inst.hitSound:setRelative(true)
 
 	inst.attackTimer = 0
@@ -80,8 +80,8 @@ function Player:new()
 end
 
 
---- Returns the matching key string if the player holds it, otherwise false.
-function Player.hasKey(self, key)
+--- Returns the matching key string if the Player holds it, otherwise false.
+function PlayerPlayer.hasKey(self, key)
 	for i, k in pairs(self.keys) do
 		if k == key then
 			return k
@@ -92,14 +92,14 @@ function Player.hasKey(self, key)
 end
 
 
---- Adds a key colour to the player's key ring.
-function Player.pickupKey(self, key)
+--- Adds a key colour to the Player's key ring.
+function PlayerPlayer.pickupKey(self, key)
 	table.insert(self.keys, key)
 end
 
 
---- Enables or disables the golden melee upgrade and swaps the ViewModel melee model.
-function Player.setGoldenMelee(self, golden)
+--- Enables or disables the golden melee upgrade and swaps the Player's ViewModel melee model.
+function PlayerPlayer.setGoldenMelee(self, golden)
 	self.meleeGolden = golden
 
 	if golden then
@@ -110,8 +110,8 @@ function Player.setGoldenMelee(self, golden)
 end
 
 
---- Resets health, armor, weapons, ammo, and keys to their initial values.
-function Player.setToStartState(self)
+--- Resets the Player's health, armor, weapons, ammo, and keys to their initial values.
+function PlayerPlayer.setToStartState(self)
 	self.health = self.maxHealth
 	self.armor = 0
 	self:setGoldenMelee(false)
@@ -129,7 +129,7 @@ end
 
 
 --- Applies mouse delta to camera yaw and pitch; updates the g3d camera up vector.
-function Player.look(self)
+function PlayerPlayer.look(self)
 	-- capture the mouse
     lm.setRelativeMode(true)
 
@@ -146,8 +146,8 @@ function Player.look(self)
 end
 
 
---- Applies movement key input to player velocity and plays footstep sounds.
-function Player.walk(self)
+--- Applies movement key input to Player velocity and plays footstep sounds.
+function PlayerPlayer.walk(self)
 	local dir = Controller:getMoveDir()
 
 	if dir and self.meleeTimer == 1 then
@@ -167,9 +167,9 @@ function Player.walk(self)
 	self.velocity.z = sin(dir) * speed
 
 	self:move(
-	self.velocity.x * hdt,
-	0,
-	self.velocity.z * hdt
+		self.velocity.x * hdt,
+		0,
+		self.velocity.z * hdt
 	)
 
 	self.collisionBox:setPos(self.x,self.y,self.z)
@@ -184,27 +184,27 @@ function Player.walk(self)
 end
 
 
---- Animates the camera height and tilt based on the player's movement speed.
-function Player.viewBob(self)
-	local speed = math.dist(0,0, Player.velocity.x,Player.velocity.z) / Player.maxSpeed
-	local bobFrequency = 1 / Player.stepTimerMax * 2
+--- Animates the camera height and tilt based on the Player's movement speed.
+function PlayerPlayer.viewBob(self)
+	local speed = math.dist(0,0, self.velocity.x,self.velocity.z) / self.maxSpeed
+	local bobFrequency = 1 / self.stepTimerMax * 2
 	local bobFactor = .025
 	local tiltFactor = .07
 	local bob = sin(time * bobFrequency) * speed
 
-	Player.cam.height = Player.cam.eyeLevel + abs(bob) * bobFactor * speed
-	Player.cam.tilt = bob * tiltFactor
+	self.cam.height = self.cam.eyeLevel + abs(bob) * bobFactor * speed
+	self.cam.tilt = bob * tiltFactor
 end
 
 
---- Applies gravity each frame and clamps the player to the floor plane.
-function Player.fall(self)
+--- Applies gravity each frame and clamps the Player to the floor plane.
+function PlayerPlayer.fall(self)
 	self.velocity.y = self.velocity.y + self.gravity * hdt
 
 	self:move(
-	0,
-	self.velocity.y * hdt,
-	0
+		0,
+		self.velocity.y * hdt,
+		0
 	)
 
 	if self.y > 0 then
@@ -215,8 +215,8 @@ function Player.fall(self)
 end
 
 
---- Positions the g3d camera and Love2D audio listener at the player's eye level.
-function Player.parentCamera(self)
+--- Positions the g3d camera and Love2D audio listener at the Player's eye level.
+function PlayerPlayer.parentCamera(self)
 	local x,y,z = self.x,self.y - self.cam.height,self.z
 	local jx,jy,jz = Juice:getOffset()
 	x = x + jx
@@ -224,7 +224,7 @@ function Player.parentCamera(self)
 	z = z + jz
 
 	g3d.camera.lookInDirection(x,y,z, self.cam.dir,self.cam.pitch)
-	g3d.camera.fov = Player.cam.fov * Juice:getScale()
+	g3d.camera.fov = self.cam.fov * Juice:getScale()
 
 	la.setPosition(x,y,z)
 
@@ -240,7 +240,7 @@ end
 
 
 --- Handles weapon charging, firing, hitscan/projectile logic, and hit particle effects.
-function Player.fire(self)
+function PlayerPlayer.fire(self)
 	local particleOffset = .15
 
 	self.attackTimer = min(self.weapon.attackTimerMax, self.attackTimer + hdt)
@@ -249,39 +249,39 @@ function Player.fire(self)
 	self.attackTimer == self.weapon.attackTimerMax and
 	self.switchWeaponTimer == 0 and
 	self.meleeTimer == self.meleeTimerMax and
-	Player.ammo[Player.weapon.ammoIndex].count >= Player.weapon.ammoCost then
-		Player.chargeTimer = min(Player.weapon.chargeTime, Player.chargeTimer + hdt)
+	self.ammo[self.weapon.ammoIndex].count >= self.weapon.ammoCost then
+		self.chargeTimer = min(self.weapon.chargeTime, self.chargeTimer + hdt)
 	else
-		Player.chargeTimer = max(0, Player.chargeTimer - hdt)
+		self.chargeTimer = max(0, self.chargeTimer - hdt)
 	end
 
-	if Player.weapon.chargeSound then
-		if Player.chargeTimer > 0 then
-			Player.weapon.chargeSound.source:setRelative(true)
-			Player.weapon.chargeSound:setPos(0,0,1)
-			Player.weapon.chargeSound:start()
+	if self.weapon.chargeSound then
+		if self.chargeTimer > 0 then
+			self.weapon.chargeSound.source:setRelative(true)
+			self.weapon.chargeSound:setPos(0,0,1)
+			self.weapon.chargeSound:start()
 		else
-			Player.weapon.chargeSound:stop()
+			self.weapon.chargeSound:stop()
 		end
 
-		Player.weapon.chargeSound:setVolume((Player.chargeTimer / Player.weapon.chargeTime) ^ .5)
-		Player.weapon.chargeSound:setPitch(1 + (Player.chargeTimer / Player.weapon.chargeTime * .4))
+		self.weapon.chargeSound:setVolume((self.chargeTimer / self.weapon.chargeTime) ^ .5)
+		self.weapon.chargeSound:setPitch(1 + (self.chargeTimer / self.weapon.chargeTime * .4))
 	end
 
 	if Controller:isFiring() and	-- fire
 	self.attackTimer == self.weapon.attackTimerMax and
 	self.switchWeaponTimer == 0 and
 	self.meleeTimer == self.meleeTimerMax and
-	Player.ammo[Player.weapon.ammoIndex].count >= Player.weapon.ammoCost and
-	Player.chargeTimer == Player.weapon.chargeTime then
+	self.ammo[self.weapon.ammoIndex].count >= self.weapon.ammoCost and
+	self.chargeTimer == self.weapon.chargeTime then
 
-		Player.ammo[Player.weapon.ammoIndex].count = Player.ammo[Player.weapon.ammoIndex].count - Player.weapon.ammoCost
-		Player.chargeTimer = 0
+		self.ammo[self.weapon.ammoIndex].count = self.ammo[self.weapon.ammoIndex].count - self.weapon.ammoCost
+		self.chargeTimer = 0
 
-		Player.weapon.sound.source:setRelative(true)
-		Player.weapon.sound:setPos(0,0,1)
-		Player.weapon.sound:setPitch(1 - random() * rsign() * .065)
-		Player.weapon.sound:play()
+		self.weapon.sound.source:setRelative(true)
+		self.weapon.sound:setPos(0,0,1)
+		self.weapon.sound:setPitch(1 - random() * rsign() * .065)
+		self.weapon.sound:play()
 
 		local shotCount = self.weapon.shotCount
 		local i = 1
@@ -294,11 +294,11 @@ function Player.fire(self)
 			local dist = 20
 
 			-- get aim vectors with random offset
-			local dirOffset = Player.weapon.aimOffset
-			local pitchOffset = Player.weapon.aimOffset
+			local dirOffset = self.weapon.aimOffset
+			local pitchOffset = self.weapon.aimOffset
 			while math.dist(dirOffset,pitchOffset, 0,0) > self.weapon.aimOffset do
-				dirOffset = Player.weapon.aimOffset * random() * rsign()
-				pitchOffset = Player.weapon.aimOffset * random() * rsign()
+				dirOffset = self.weapon.aimOffset * random() * rsign()
+				pitchOffset = self.weapon.aimOffset * random() * rsign()
 			end
 			g3d.camera.lookInDirection(nil,nil,nil, self.cam.dir + dirOffset, self.cam.pitch + pitchOffset)
 
@@ -312,16 +312,16 @@ function Player.fire(self)
 			local endY = vy * dist + startY
 			local endZ = vz * dist + startZ
 
-			if Player.weapon.projectile then	-- projectile
+			if self.weapon.projectile then	-- projectile
 				local projectileOffset = .3
 
 				Projectile:new(
-				Player.weapon.projectile,
-				startX + vx * projectileOffset,
-				startY + vy * projectileOffset,
-				startZ + vz * projectileOffset,
+				self.weapon.projectile,
+					startX + vx * projectileOffset,
+					startY + vy * projectileOffset,
+					startZ + vz * projectileOffset,
 
-				vx,vy,vz
+					vx,vy,vz
 				)
 			else	-- hit scan
 				-- fire rays
@@ -341,7 +341,7 @@ function Player.fire(self)
 
 				-- hit
 				if minDist == enemyDist and enemy then
-					enemy:damage(Player.weapon.damage)
+					enemy:damage(self.weapon.damage)
 
 					Particle:new(particle_enemyHit,
 					ex - vx * particleOffset,
@@ -349,7 +349,7 @@ function Player.fire(self)
 					ez - vz * particleOffset
 					)
 
-					if Player.weapon.penetrating then
+					if self.weapon.penetrating then
 						enemy.collisionBox.skipOnShotThisFrame = true
 						shotCount = shotCount + 1
 					end
@@ -391,7 +391,7 @@ end
 
 
 --- Handles melee swing timer, enemy range check, and forward dash movement.
-function Player.melee(self)
+function PlayerPlayer.melee(self)
 	local meleeTime = self.meleeGolden and self.meleeGoldenTime or self.meleeTime
 
 	self.meleeTimer = min(self.meleeTimer + hdt / meleeTime, self.meleeTimerMax)
@@ -419,14 +419,15 @@ function Player.melee(self)
 	self.meleeSpeed = max(0, self.meleeSpeed - self.meleeDeacceleration * hdt)
 
 	self:move(
-	cos(self.meleeDir) * self.meleeSpeed * hdt,
-	0,
-	sin(self.meleeDir) * self.meleeSpeed * hdt)
+		cos(self.meleeDir) * self.meleeSpeed * hdt,
+		0,
+		sin(self.meleeDir) * self.meleeSpeed * hdt
+	)
 end
 
 
 --- Handles weapon switching by hotkey, scroll wheel, or direct index.
-function Player.switchWeapon(self, index)
+function PlayerPlayer.switchWeapon(self, index)
 	local newWeapon = Controller:getSwappedWeapon(index)
 
 	if newWeapon and newWeapon ~= self.weapon and self.switchWeaponTimer == 0 and self.attackTimer == self.weapon.attackTimerMax and contains(self.weapons, newWeapon.name) then
@@ -445,15 +446,15 @@ end
 
 
 --- Transitions the game to the paused state when the pause key is pressed.
-function Player.pause(self)
+function PlayerPlayer.pause(self)
 	if Controller:toggledPause() then
 		Game.state = "paused"
 	end
 end
 
 
---- Runs all per-frame player systems in order.
-function Player.update(self)
+--- Runs all per-frame Player systems in order.
+function PlayerPlayer.update(self)
 	self:walk()
 
 	Pawn.update(self)
@@ -471,7 +472,7 @@ end
 
 
 --- Applies damage (reduced by armor), triggers camera effects, and checks for death.
-function Player.damage(self, damage)
+function PlayerPlayer.damage(self, damage)
 	if self.armor > 0 then
 		self.armor = floor(max(0, self.armor - max(0, damage * self.armorMult)))
 
@@ -497,9 +498,9 @@ function Player.damage(self, damage)
 end
 
 
---- Initializes the Player singleton.
+--- Initializes the PlayerPlayer singleton.
 function file:init()
-	Player = Player:new()
+	Player = PlayerPlayer:new()
 end
 
 

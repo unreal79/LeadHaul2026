@@ -20,7 +20,6 @@ floor = math.floor
 ceil = math.ceil
 abs = math.abs
 random = love.math.random
-time = 0
 pi = math.pi
 
 font_mplusrounded12 = lg.newFont("assets/fonts/MPLUSRounded1c-Regular.ttf", 12)
@@ -44,6 +43,15 @@ local begotten_canvas = nil
 local prev_canvas     = nil
 local begotten_shader = nil
 local color_drift = 0.0 -- -1 = negative color drift, 0 = no color drift, 1 = color drift
+
+-- Global variables
+hdt = 0 -- half delta time, clamped to avoid large jumps
+time = 0 -- accumulated time since the start of the game
+World = nil
+WorldSpawner = nil
+Player = nil
+Canvas = nil
+audioSources = {}
 
 
 function love.load()

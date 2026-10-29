@@ -221,8 +221,6 @@ function removeFromTable(tbl, item)
 	end
 end
 
-audioSources = {}
-
 
 --- Clones and plays a sound source with the given volume and pitch.
 function playSound(sound,volume,pitch,minPitch)

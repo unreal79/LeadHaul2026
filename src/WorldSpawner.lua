@@ -1,36 +1,35 @@
 -- Maps pixel colours on level images to constructor calls for objects and enemies.
 local file = {priority = .11}
 
-WorldSpawner = {}
+local Spawner = {}
 
 
 --- Points the player camera toward the stored look-target position.
-local function setPlayerViewDir()
-	Player.cam.dir = math.angle(Player.x,Player.z, WorldSpawner.playerLookTarget.x,WorldSpawner.playerLookTarget.z) + rad(90)
+function Spawner.setPlayerViewDir()
+	Player.cam.dir = math.angle(Player.x, Player.z,
+			WorldSpawner.playerLookTarget.x, WorldSpawner.playerLookTarget.z) + rad(90)
 	Player:parentCamera()
 end
 
 
 --- Sets the player spawn position and updates the camera direction.
-local function setPlayerPos(x,z)
+function Spawner.setPlayerPos(x,z)
 	WorldSpawner.playerSpawn = {x = x, z = z}
 	Player:setPos(x + .5, Player.y, z + .5)
-
-	setPlayerViewDir()
+	Spawner.setPlayerViewDir()
 end
 
 
 --- Sets the position the player camera faces on level start.
-local function setPlayerLookTarget(x,z)
+function Spawner.setPlayerLookTarget(x,z)
 	WorldSpawner.playerLookTarget = {x = x + .5, z = z + .5}
-
-	setPlayerViewDir()
+	Spawner.setPlayerViewDir()
 end
 
 
---- Creates the WorldSpawner with colour-to-spawn tables for elements and entities.
-function WorldSpawner:new()
-	local inst = Class:init(WorldSpawner)
+--- Creates the Spawner with colour-to-spawn tables for elements and entities.
+function Spawner:new()
+	local inst = Class:init(Spawner)
 
 	inst.cursor = {x = 0, z = 0}
 	inst.playerSpawn = {x = 0, z = 0}
@@ -92,8 +91,8 @@ function WorldSpawner:new()
 		{func = Fan.new, args = {Fan, 2, "/x","/z"}},
 		{func = Fan.new, args = {Fan, 5.5, "/x","/z"}},
 
-		{func = setPlayerPos, args = {"/x","/z"}},
-		{func = setPlayerLookTarget, args = {"/x","/z"}},
+		{func = Spawner.setPlayerPos, args = {"/x","/z"}},
+		{func = Spawner.setPlayerLookTarget, args = {"/x","/z"}},
 	}
 
 	inst.entityColors = {
@@ -163,19 +162,19 @@ end
 
 
 --- Looks up the colour in the element table and spawns the matching object.
-function WorldSpawner.spawnElement(self, color, x,z)
+function Spawner.spawnElement(self, color, x,z)
 	self:spawnThing(self.elements, self.elementColors, color, x,z)
 end
 
 
 --- Looks up the colour in the entity table and spawns the matching entity.
-function WorldSpawner.spawnEntity(self, color, x,z)
+function Spawner.spawnEntity(self, color, x,z)
 	self:spawnThing(self.entities, self.entityColors, color, x,z)
 end
 
 
 --- Resolves a colour to a spawn entry, substitutes cursor coords, and calls the constructor.
-function WorldSpawner.spawnThing(self, thingTbl,colorTbl, color, x,z)
+function Spawner.spawnThing(self, thingTbl,colorTbl, color, x,z)
 	color = {color[1] * 255, color[2] * 255, color[3] * 255}
 
 	self.cursor.x = x
@@ -204,9 +203,9 @@ function WorldSpawner.spawnThing(self, thingTbl,colorTbl, color, x,z)
 end
 
 
---- Initializes the WorldSpawner singleton.
+--- Initializes the Spawner singleton.
 function file:init()
-	WorldSpawner = WorldSpawner:new()
+	WorldSpawner = Spawner:new()
 end
 
 
