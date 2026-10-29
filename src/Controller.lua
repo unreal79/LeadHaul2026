@@ -9,29 +9,29 @@ function Controller:new()
 	local inst = Class:init(Controller)
 
 	inst.binds = {
-		moveForward = "w",
-		moveBack = "s",
-		moveLeft = "a",
-		moveRight = "d",
-		jump = "space",
-		interact = "e",
-		toggleFullscreen = "f1",
-		fire = "m1",
-		melee = "q",
-		equipPistol = "1",
-		equipShotgun = "2",
-		equipMachinegun = "3",
-		equipChargerifle = "4",
-		equipRocketLauncher = "5",
-		menuSelect = "m1",
-		pause = "escape",
-		nextWeapon = "wheelDown",
-		previousWeapon = "wheelUp",
+		moveForward = {"w"},
+		moveBack = {"s"},
+		moveLeft = {"a"},
+		moveRight = {"d"},
+		jump = {"space"},
+		interact = {"e"},
+		toggleFullscreen = {"f1"},
+		fire = {"m1"},
+		melee = {"q"},
+		equipPistol = {"1"},
+		equipShotgun = {"2"},
+		equipMachinegun = {"3"},
+		equipChargerifle = {"4"},
+		equipRocketLauncher = {"5"},
+		menuSelect = {"m1"},
+		pause = {"escape"},
+		nextWeapon = {"wheelDown"},
+		previousWeapon = {"wheelUp"},
 	}
 
 	inst.mouse = {
 		moved = false,
-		sensitivity = 1 / 4,
+		sensitivity = 0.25,
 		dx = 0,
 		dy = 0,
 		x = 0,
@@ -87,10 +87,10 @@ function Controller.getMoveDir(self)
 	local dx,dz = 0,0
 	local returnDir
 
-	if lk.isDown(self.binds.moveForward) then dz = dz - 1 end
-	if lk.isDown(self.binds.moveBack) then dz = dz + 1 end
-	if lk.isDown(self.binds.moveLeft) then dx = dx - 1 end
-	if lk.isDown(self.binds.moveRight) then dx = dx + 1 end
+	if Input:isDown(self.binds.moveForward) then dz = dz - 1 end
+	if Input:isDown(self.binds.moveBack) then dz = dz + 1 end
+	if Input:isDown(self.binds.moveLeft) then dx = dx - 1 end
+	if Input:isDown(self.binds.moveRight) then dx = dx + 1 end
 
 	if dx ~= 0 or dz ~= 0 then
 		returnDir = math.atan2(dz, dx)
@@ -104,7 +104,7 @@ end
 
 --- Returns true while the jump key is held.
 function Controller.isJumping(self)
-	return lk.isDown(self.binds.jump)
+	return Input:isDown(self.binds.jump)
 end
 
 

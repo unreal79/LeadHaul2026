@@ -133,7 +133,6 @@ end
 function file:init()
 	MeshBuilder = MeshBuilder:new()
 end
--- [[ RETURN ]] --
 
 
 return file

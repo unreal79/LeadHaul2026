@@ -49,16 +49,14 @@ function enemy.update(self)
 			self.sprite:applyAnimation(self.fireAnticipationAnim)
 		else
 			local ang = math.angle(self.projectileX,self.projectileZ, Player.x,Player.z)
-			Projectile:new(
-			projectile_deckhand,
+			Projectile:new(projectile_deckhand,
+				self.projectileX,
+				-.22,
+				self.projectileZ,
 
-			self.projectileX,
-			-.22,
-			self.projectileZ,
-
-			cos(ang),
-			0,
-			sin(ang)
+				cos(ang),
+				0,
+				sin(ang)
 			)
 
 			self.shotSound:play()

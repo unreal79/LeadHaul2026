@@ -32,7 +32,6 @@ end
 function Flag.destroy(self)
 	removeFromTable(Flag.list, self)
 end
--- [[ RETURN ]] --
 
 
 return file

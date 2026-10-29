@@ -25,7 +25,6 @@ function World.buildOcclusionArray(self)
 		array[x] = {}
 		for z = 0, h - 1 do
 			local pixel = Canvas.getPixel(map, x,z)
-
 			array[x][z] = pixel == 0
 		end
 	end
@@ -41,7 +40,6 @@ function World.addElements(self, map)
 	for x = 0, w - 1 do
 		for z = 0, h - 1 do
 			local cr,cg,cb = Canvas.getPixel(map, x,z)
-
 			WorldSpawner:spawnElement({cr,cg,cb}, x,z)
 		end
 	end
@@ -55,7 +53,6 @@ function World.addEntities(self, map)
 	for x = 0, w - 1 do
 		for z = 0, h - 1 do
 			local cr,cg,cb = Canvas.getPixel(map, x,z)
-
 			WorldSpawner:spawnEntity({cr,cg,cb}, x,z)
 		end
 	end
@@ -69,7 +66,6 @@ function World.addProps(self, map)
 	for x = 0, w - 1 do
 		for z = 0, h - 1 do
 			local cr,cg,cb,ca = Canvas.getPixel(map, x,z)
-
 			if ca > 0 then
 				Prop:new(x,z, cr / self.textureSize * Prop.atlas:getWidth(),cg > 0 and 1 or 0)
 			end
@@ -93,12 +89,15 @@ function World.loadLevel(self, level)
 	self.idMap = Canvas.fromImage(lg.newImage(path.."/ids.png")):newImageData()
 	self.propMap = Canvas.fromImage(lg.newImage(path.."/props.png")):newImageData()
 
-	if lf.getInfo(path.."/onstart.txt") then
-		local ok, onStartFunc = pcall(load(lf.read(path.."/onstart.txt")))
-		if ok then
+	if lf.getInfo(path.."/onstart.lua") then
+		local dummy_func = function() end
+		local onStartString = lf.read(path .. "/onstart.lua")
+		print_log("Loading `onstart.lua`: " .. onStartString)
+		local ok, onStartFunc = pcall(load(onStartString) or dummy_func)
+		if ok and onStartFunc and onStartFunc ~= dummy_func then
 			onStartFunc()
 		else
-			print_log("Failed to load onstart.txt: " .. tostring(onStartFunc))
+			print_log("Failed to load `onstart.lua`: " .. tostring(onStartFunc))
 		end
 	end
 
@@ -131,7 +130,6 @@ function World.build(self, map)
 
 	for x = 0, mapW - 1 do
 		for z = 0, mapL - 1 do
-
 			local pixel = Canvas.getPixel(map, x,z)
 			local pixelNorth = Canvas.getPixel(map, x,z - 1)
 			local pixelSouth = Canvas.getPixel(map, x,z + 1)
@@ -163,7 +161,6 @@ function World.build(self, map)
 
 	self.model = g3d.newModel(verts, texture)
 	self.model.fillColor = self.fillColor
-
 end
 
 
@@ -190,7 +187,6 @@ end
 function World.getTexture(self, x,z)
 	local tr,tg,tb,ta = Canvas.getPixel(self.textureMap, x,z)
 	local step = 8
-
 	return floor(tr * step + .5), floor(tg * step + .5)
 end
 
@@ -198,9 +194,7 @@ end
 --- Updates the texture of a tile and rebuilds the entire world mesh.
 function World.setTexture(self, x,z, tx,ty)
 	local step = 8
-
 	Canvas.setPixel(self.textureMap, x,z, {tx / step,ty / step, 0})
-
 	self:build()
 end
 
@@ -209,7 +203,6 @@ end
 function World.isOccluded(self, x,z)
 	x = min(max(0, x), #self.occlusionArray -1)
 	z = min(max(0, z), #self.occlusionArray[1] -1)
-
 	return self.occlusionArray[floor(x)][floor(z)]
 end
 
@@ -218,7 +211,6 @@ end
 function World.getId(self, x,z)
 	local r,g,b = Canvas.getPixel(self.idMap, x,z)
 	local val = r + g * 10 + b * 100
-
 	return val
 end
 
@@ -233,8 +225,6 @@ end
 function file:draw()
 	World.model:draw()
 end
-
--- [[ RETURN ]] --
 
 
 return file

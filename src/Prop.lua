@@ -80,7 +80,6 @@ end
 function Prop.update(self)
 	self:handleVis()
 end
--- [[ RETURN ]] --
 
 
 return file

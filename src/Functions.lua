@@ -256,7 +256,5 @@ function file:update()
 	end
 end
 
--- [[ RETURN ]] --
-
 
 return file

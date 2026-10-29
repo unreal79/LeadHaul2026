@@ -1,3 +1,4 @@
+-- File Handler Library: handles requiring, initializing, updating, and drawing all scripts
 local handler = {scriptList = {}}
 
 function handler:requireFiles(dir)
@@ -22,6 +23,8 @@ function handler:requireFiles(dir)
 	end
 end
 
+
+--- Sorts the script list based on priority before initialization
 local function sortScriptList(o1, o2)
 	local p1 = o1 and o1.priority
 	local p2 = o2 and o2.priority
@@ -39,6 +42,8 @@ local function sortScriptList(o1, o2)
 	return p1 < p2
 end
 
+
+--- Initializes all scripts in the sorted script list
 function handler:initScripts()
 	table.sort(handler.scriptList, sortScriptList)
 	for i = 1, #handler.scriptList do
@@ -50,6 +55,8 @@ function handler:initScripts()
 	end
 end
 
+
+--- Updates all scripts in the script list
 function handler:updateScripts()
 	for i = 1, #handler.scriptList do
 		local script = handler.scriptList[i]
@@ -60,6 +67,8 @@ function handler:updateScripts()
 	end
 end
 
+
+--- Draws all scripts that are not marked to render after
 function handler:drawScripts()
 	for i = 1, #handler.scriptList do
 		local script = handler.scriptList[i]
@@ -70,6 +79,8 @@ function handler:drawScripts()
 	end
 end
 
+
+--- Draws all scripts that are marked to render after
 function handler:drawScriptsAfter()
 	local flagName = "renderAfter"
 
@@ -81,5 +92,6 @@ function handler:drawScriptsAfter()
 		end
 	end
 end
+
 
 return handler

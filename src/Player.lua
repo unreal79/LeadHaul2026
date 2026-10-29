@@ -501,7 +501,6 @@ end
 function file:init()
 	Player = Player:new()
 end
--- [[ RETURN ]] --
 
 
 return file

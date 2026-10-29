@@ -23,7 +23,6 @@ function MenuImage.draw(self)
 	lg.setColor(1,1,1)
 	lg.draw(self.img, self.x,self.y)
 end
--- [[ RETURN ]] --
 
 
 return file

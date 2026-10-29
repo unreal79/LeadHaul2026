@@ -1,5 +1,8 @@
 local file = { priority = -100 }
 
+Class = {}
+
+
 local function copyClassFunctions( class, super, superClassArgs )
 	local instance = {}
 	if super then
@@ -13,19 +16,17 @@ local function copyClassFunctions( class, super, superClassArgs )
 			instance[ key ] = value
 		end
 	end
-	
+
 	return instance
 end
 
-Class = {}
 
 function Class:init( class, superClass, superClassArgs )
-
 	local instance = copyClassFunctions( class, superClass, superClassArgs )
 	instance.new = function () end
-	
+
 	return instance
 end
 
--- [[ RETURN ]] --
+
 return file

@@ -23,6 +23,7 @@ random = love.math.random
 time = 0
 pi = math.pi
 
+font_mplusrounded12 = lg.newFont("assets/fonts/MPLUSRounded1c-Regular.ttf", 12)
 font_mplusrounded16 = lg.newFont("assets/fonts/MPLUSRounded1c-Regular.ttf", 16)
 
 require("libs.errorhandler")
@@ -30,28 +31,28 @@ utf8 = require("utf8")
 g3d = require("g3d")
 require("utils")
 
-fileHandler = require("libs.fileHandler")
+FileHandler = require("src.FileHandler")
 
-local FLICKER_INTENSITY  = 0.03   -- 0 = no flicker,      1 = full flicker
-local WAVE_INTENSITY     = 2.5    -- 0 = no jitter,        1 = big wave distortion
-local CONTRAST_A         = 0.8    -- layer A: semi-contrasty (0=soft, 1=full binary)
-local CONTRAST_B         = 0.0    -- layer B: soft grayscale, blended at 50%/50%
-local COLOR_DARK        = {78/255, 23/255, 24/255}  -- sandal wood red
-local COLOR_LIGHT         = {212/255, 175/255, 55/255}  -- muted gold
+local FLICKER_INTENSITY  = 0.03 -- 0 = no flicker, 1 = full flicker
+local WAVE_INTENSITY     = 2.5 -- 0 = no jitter, 1 = big wave distortion
+local CONTRAST_A         = 0.8 -- layer A: semi-contrasty (0=soft, 1=full binary)
+local CONTRAST_B         = 0.0 -- layer B: soft grayscale, blended at 50%/50%
+local COLOR_DARK        = {78/255, 23/255, 24/255} -- sandal wood red
+local COLOR_LIGHT         = {212/255, 175/255, 55/255} -- muted gold
 
 local begotten_canvas = nil
 local prev_canvas     = nil
 local begotten_shader = nil
-local color_drift = 0.0   -- -1 = negative color drift, 0 = no color drift, 1 = color drift
+local color_drift = 0.0 -- -1 = negative color drift, 0 = no color drift, 1 = color drift
 
 
 function love.load()
 	lg.setDefaultFilter("nearest")
 
-	fileHandler:requireFiles("src")
-	fileHandler:requireFiles("libs")
-	fileHandler:requireFiles("objects")
-	fileHandler:initScripts()
+	FileHandler:requireFiles("src")
+	FileHandler:requireFiles("libs")
+	FileHandler:requireFiles("objects")
+	FileHandler:initScripts()
 
 	love.window.setFullscreen(true)
 
@@ -73,7 +74,8 @@ end
 
 function love.update(dt)
 	hdt = min(dt, 1 / 60) -- affects animation speed. 300 = slowmo
-	fileHandler:updateScripts()
+    time = time + hdt
+	FileHandler:updateScripts()
 end
 
 
@@ -87,7 +89,7 @@ function love.draw(dt)
         lg.clear(0, 0, 0, 1)
         lg.setColor(1, 1, 1, 1)
 
-		fileHandler:drawScripts()
+		FileHandler:drawScripts()
     lg.setCanvas()
 
     -- === Apply Begotten post-process shader to the full canvas ===
@@ -117,10 +119,10 @@ function love.draw(dt)
     lg.setCanvas()
 
     -- === Draw HUD and overlay elements after the Begotten pass, without applying the shader again ===
-    fileHandler:drawScriptsAfter()
+    FileHandler:drawScriptsAfter()
 
 	-- FPS counter
-	lg.setColor(0, 0, 0.5)
-	lg.setFont(font_mplusrounded16)
+	lg.setColor(0, 0, 0.8)
+	lg.setFont(font_mplusrounded12)
 	lg.print("FPS: "..love.timer.getFPS()..", X: "..floor(Player.x)..", Z: "..floor(Player.z), 10,10)
 end

@@ -253,7 +253,5 @@ function file:draw()
 	Hud:draw()
 end
 
--- [[ RETURN ]] --
-
 
 return file

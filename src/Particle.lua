@@ -70,7 +70,6 @@ function file:init()
 	i_error = lg.newImage("assets/error.png")
 	i_invis = lg.newImage("assets/invis.png")
 end
--- [[ RETURN ]] --
 
 
 return file

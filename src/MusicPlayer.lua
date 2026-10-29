@@ -66,7 +66,6 @@ end
 function file:init()
 	MusicPlayer = MusicPlayer:new()
 end
--- [[ RETURN ]] --
 
 
 return file

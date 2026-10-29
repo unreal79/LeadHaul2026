@@ -141,7 +141,6 @@ function Projectile.destroy(self)
 
 	removeFromTable(Projectile.list, self)
 end
--- [[ RETURN ]] --
 
 
 return file

@@ -147,7 +147,6 @@ end
 function file:init()
 	sound_wallMoving = Sound:new("assets/audio/wallmoving.wav", 1)
 end
--- [[ RETURN ]] --
 
 
 return file

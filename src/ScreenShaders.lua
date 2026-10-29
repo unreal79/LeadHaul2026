@@ -21,7 +21,6 @@ end
 function file:update()
   sendToShaderEveryFrame()
 end
--- [[ RETURN ]] --
 
 
 return file

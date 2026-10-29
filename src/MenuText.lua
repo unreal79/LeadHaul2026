@@ -45,7 +45,6 @@ end
 function MenuText.draw(self)
 	self:drawLabel()
 end
--- [[ RETURN ]] --
 
 
 return file

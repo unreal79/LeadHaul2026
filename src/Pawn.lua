@@ -71,7 +71,6 @@ function Pawn.destroy(self)
 
 	removeFromTable(Pawn.list, self)
 end
--- [[ RETURN ]] --
 
 
 return file

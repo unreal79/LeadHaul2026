@@ -30,7 +30,6 @@ end
 function file:update()
 	Game:update()
 end
--- [[ RETURN ]] --
 
 
 return file

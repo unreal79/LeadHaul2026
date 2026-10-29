@@ -148,7 +148,5 @@ function file:draw()
 	drawMenus()
 end
 
--- [[ RETURN ]] --
-
 
 return file

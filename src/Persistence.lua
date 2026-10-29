@@ -66,14 +66,15 @@ function Persistence.load(self, name, location)
 	local loadString = lf.read(path)
 
 	if loadString then
-		local ok, loadFunc = pcall(load(loadString))
-		if ok then
+		local dummy_func = function() end
+		local ok, loadFunc = pcall(load(loadString) or dummy_func)
+		if ok and loadFunc and loadFunc ~= dummy_func then
 			loadFunc()
 		else
-			print_log("Error loading file : " .. name .. " at " .. location)
+			print_log("Error loading file : `" .. name .. "` at " .. location)
 		end
 	else
-		print_log("File " .. name .. " at " .. location .. " does not exist")
+		print_log("File `" .. name .. "` at " .. location .. " does not exist")
 		Player:setToStartState()
 		World:loadLevel("e1m1")
 		Persistence:save(name, location)
@@ -85,7 +86,6 @@ end
 function file:init()
 	Persistence = Persistence:new()
 end
--- [[ RETURN ]] --
 
 
 return file

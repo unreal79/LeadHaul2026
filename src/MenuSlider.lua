@@ -95,7 +95,6 @@ function MenuSlider.draw(self)
 	self:drawSlide()
 	self:drawLabel()
 end
--- [[ RETURN ]] --
 
 
 return file

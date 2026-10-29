@@ -108,7 +108,6 @@ function MenuButton.draw(self)
 	self:drawBox()
 	self:drawLabel()
 end
--- [[ RETURN ]] --
 
 
 return file

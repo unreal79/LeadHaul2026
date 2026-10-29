@@ -294,7 +294,5 @@ function file:draw()
 	end
 end
 
--- [[ RETURN ]] --
-
 
 return file

@@ -41,7 +41,6 @@ function ProximityMessage.destroy(self)
 
 	removeFromTable(ProximityMessage.list, self)
 end
--- [[ RETURN ]] --
 
 
 return file

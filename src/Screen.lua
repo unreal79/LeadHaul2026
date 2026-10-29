@@ -71,7 +71,5 @@ function file:draw()
 	Screen:draw()
 end
 
--- [[ RETURN ]] --
-
 
 return file

@@ -54,14 +54,13 @@ function enemy.update(self)
 
 			for a = self.shotCone * -.5, self.shotCone * .5, self.shotCone / (self.shotCount - 1) do
 				Projectile:new(projectile_boatswain,
+					self.projectileX,
+					-.22,
+					self.projectileZ,
 
-				self.projectileX,
-				-.22,
-				self.projectileZ,
-
-				cos(a + ang),
-				0,
-				sin(a + ang)
+					cos(a + ang),
+					0,
+					sin(a + ang)
 				)
 			end
 

@@ -172,7 +172,5 @@ function file:draw()
 	_drawSprites()
 end
 
--- [[ RETURN ]] --
-
 
 return file

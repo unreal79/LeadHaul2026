@@ -131,11 +131,8 @@ function file:init()
 	sound_enemyStep = Sound:new("assets/audio/footstep.wav", .2)
 	sound_enemyShot = Sound:new("assets/audio/enemyshot.wav", .6)
 	sound_enemySpot = Sound:new("assets/audio/spottedplayer.wav", 1)
-
-
 	la.setDistanceModel("linear")
 end
--- [[ RETURN ]] --
 
 
 return file

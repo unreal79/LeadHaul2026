@@ -88,7 +88,6 @@ function Pickup.destroy(self)
 
 	removeFromTable(Pickup.list, self)
 end
--- [[ RETURN ]] --
 
 
 return file

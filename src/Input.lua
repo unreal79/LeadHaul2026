@@ -1,6 +1,6 @@
 local InputSystem = {priority = -1}
 
--- [[ INIT ]] --
+
 function InputSystem:init()
 	presses = {}
 	releases = {}
@@ -11,10 +11,11 @@ function InputSystem:init()
 	Input = newInputSystem()
 end
 
--- [[ UPDATE ]] --
+
 function InputSystem:update()
 	Input:run()
 end
+
 
 local function _clearInput()
 	--clear presses
@@ -45,6 +46,7 @@ local function _clearInput()
 	end
 end
 
+
 local function _updateMouse( self )
 	local x,y = lm.getPosition()
 
@@ -55,47 +57,79 @@ local function _updateMouse( self )
 	mouse.worldY = y
 end
 
--- [ OTHER ] --
-local function _isDown( self, key )
-	if key == "m1" then
-		return lm.isDown(1)
-	end
-	if key == "m2" then
-		return lm.isDown(2)
-	end
-	if key == "m3" then
-		return lm.isDown(3)
+
+local function _asKeyList(key)
+	if type(key) == "table" then
+		return key
 	end
 
-	return lk.isDown(key)
+	return {key}
 end
 
-local function _isPressed( self, key )
-	for i, p in pairs(presses) do
-		local p = presses[i]
-		if p.key == key then
+
+local function _matchesAnyKey(keyList, key)
+	for _, candidate in ipairs(keyList) do
+		if candidate == key then
 			return true
 		end
 	end
 
 	return false
 end
+
+
+local function _isDown( self, key )
+	local keys = _asKeyList(key)
+
+	for _, bind in ipairs(keys) do
+		if bind == "m1" then
+			if lm.isDown(1) then return true end
+		elseif bind == "m2" then
+			if lm.isDown(2) then return true end
+		elseif bind == "m3" then
+			if lm.isDown(3) then return true end
+		elseif lk.isDown(bind) then
+			return true
+		end
+	end
+
+	return false
+end
+
+
+local function _isPressed( self, key )
+	local keys = _asKeyList(key)
+
+	for i, p in pairs(presses) do
+		local p = presses[i]
+		if _matchesAnyKey(keys, p.key) then
+			return true
+		end
+	end
+
+	return false
+end
+
 
 local function _getPresses()
 	return presses
 end
 
+
 local function _isReleased( self, key )
+	local keys = _asKeyList(key)
+
 	for i = 1, #releases do
 		local r = releases[i]
 
-		if r.key == key then
+		if _matchesAnyKey(keys, r.key) then
 			return true
 		end
 	end
 
 	return false
 end
+
 
 local function _getWheelDelta( self )
 	local val = self.wheel.y
@@ -103,29 +137,36 @@ local function _getWheelDelta( self )
 	return val
 end
 
+
 local function _getTextInput( self )
 	return textInput
 end
+
 
 function love.keypressed(key, scancode, isrepeat)
 	table.insert(presses, {key = key, id = "keyboard"})
 end
 
+
 function love.mousepressed(x, y, button, istouch)
 	table.insert(presses, {key = "m"..button, id = "mouse"})
 end
+
 
 function love.keyreleased(key)
    table.insert(releases, {key = key})
 end
 
+
 function love.mousereleased(x, y, button)
    table.insert(releases, {key = "m"..button})
 end
 
+
 function love.textinput( t )
     table.insert( textInput, {key = t} )
 end
+
 
 function love.wheelmoved( x,y )
 	if y > 0 then
@@ -137,16 +178,12 @@ function love.wheelmoved( x,y )
 end
 
 
--- // UPDATE \\ --
-
 local function _run( self )
 	_clearInput() -- self )
 	_updateMouse() -- self )
 end
 
--- // DRAW \\ --
 
--- // CONSTRUCTOR \\ --
 function newInputSystem( )
 	local input = {}
 
@@ -167,5 +204,5 @@ function newInputSystem( )
 	return input
 end
 
--- [[ RETURN ]] --
+
 return InputSystem

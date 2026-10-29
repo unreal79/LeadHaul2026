@@ -31,7 +31,6 @@ end
 function MenuRect.draw(self)
 	self:drawRect()
 end
--- [[ RETURN ]] --
 
 
 return file

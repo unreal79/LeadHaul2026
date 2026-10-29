@@ -55,7 +55,6 @@ end
 function file:init()
     sound_secretRevealed = Sound:new("assets/audio/secretrevealed.wav", 1)
 end
--- [[ RETURN ]] --
 
 
 return file
