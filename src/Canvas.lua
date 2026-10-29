@@ -1,18 +1,18 @@
 -- Utility helpers for creating canvases and reading/writing pixel data.
 local file = {priority = 0}
 
-local CanvasClass = {}
+Canvas = {}
 
 
 --- Creates a new CanvasCanvas instance.
-function CanvasClass:new()
-    local inst = Class:init(CanvasClass)
+function Canvas:new()
+    local inst = Class:init(Canvas)
     return inst
 end
 
 
 --- Creates a canvas from an image, applying an optional colour tint.
-function CanvasClass.fromImage(img, color)
+function Canvas.fromImage(img, color)
     color = color or {1,1,1}
 
     local canvas = lg.newCanvas(img:getWidth(), img:getHeight())
@@ -32,10 +32,10 @@ end
 
 
 --- Reads a pixel from ImageData, clamping coordinates to valid bounds.
-function CanvasClass.getPixel(data, x,y)
+function Canvas.getPixel(data, x,y)
     if not data then return 0,0,0,0 end
 
-    local w,h = data:getWidth(),data:getHeight()
+    local w, h = data:getWidth(), data:getHeight()
 
     local r,g,b,a = data:getPixel(
         max(0, min(w - .00001, x)),
@@ -47,14 +47,14 @@ end
 
 
 --- Writes an RGBA pixel into ImageData at the given coordinates.
-function CanvasClass.setPixel(data, x,y, color)
+function Canvas.setPixel(data, x,y, color)
     data:setPixel(x,y, color[1],color[2],color[3], color[4] or 1)
 end
 
 
 --- Initializes the CanvasCanvas singleton.
 function file:init()
-    Canvas = CanvasClass:new()
+    Canvas = Canvas:new()
 end
 
 

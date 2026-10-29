@@ -1,5 +1,5 @@
 -- Pause menu: offers resume or exit to main menu.
-local file = {priority = 0}
+local file = {priority = 15}
 
 
 --- Resumes the game from the paused state.
@@ -17,10 +17,9 @@ local menu = {
     state = "paused",
 
     elements = {
-    MenuButton:new(resume, "Resume", "center",160),
-    MenuButton:new(returnToMainMenu, "Exit level", "center",195),
-
-    MenuText:new("Paused", {219 / 255,244 / 255,252 / 255}, "center",80, "center", 0, 2,2),
+        MenuButton:new(resume, "Resume", "center",160),
+        MenuButton:new(returnToMainMenu, "Exit level", "center",195),
+        MenuText:new("Paused", {219 / 255,244 / 255,252 / 255}, "center",80, "center", 0, 2,2),
     },
 }
 

@@ -1,5 +1,5 @@
 -- Level select menu: lets the player start any episode level from scratch.
-local file = {priority = .1}
+local file = {priority = 16}
 
 
 --- Loads the most recent level-start save and starts playing.
@@ -69,16 +69,16 @@ local menu = {
     state = "levelselect",
 
     elements = {
-    MenuButton:new(returnToMainMenu, "Back", x, 360 - 25 - x),
+        MenuButton:new(returnToMainMenu, "Back", x, 360 - 25 - x),
 
-    MenuButton:new(e1m1, "Level 1", x, y, w,h),
-    MenuButton:new(e1m2, "Level 2", x + (w + spacing), y, w,h),
-    MenuButton:new(e1m3, "Level 3", x + (w + spacing) * 2, y, w,h),
-    MenuButton:new(e1m4, "Level 4", x + (w + spacing) * 0, y + h + spacing, w,h),
-    MenuButton:new(e1m5, "Level 5", x + (w + spacing) * 1, y + h + spacing, w,h),
-    MenuButton:new(e1m6, "Final", x + (w + spacing) * 2, y + h + spacing, w,h),
+        MenuButton:new(e1m1, "Level 1", x, y, w,h),
+        MenuButton:new(e1m2, "Level 2", x + (w + spacing), y, w,h),
+        MenuButton:new(e1m3, "Level 3", x + (w + spacing) * 2, y, w,h),
+        MenuButton:new(e1m4, "Level 4", x + (w + spacing) * 0, y + h + spacing, w,h),
+        MenuButton:new(e1m5, "Level 5", x + (w + spacing) * 1, y + h + spacing, w,h),
+        MenuButton:new(e1m6, "Final", x + (w + spacing) * 2, y + h + spacing, w,h),
 
-    MenuText:new("Level select", {219 / 255,244 / 255,252 / 255}, x + spacing,40, "left", 0, 2,2),
+        MenuText:new("Level select", {219 / 255,244 / 255,252 / 255}, x + spacing,40, "left", 0, 2,2),
     },
 }
 

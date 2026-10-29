@@ -1,12 +1,12 @@
 -- Level loading, world mesh construction, occlusion lookup, and texture management.
 local file = {priority = 0}
 
-local WorldClass = {}
+World = {}
 
 
---- Creates the WorldClass singleton with the texture atlas and empty occlusion data.
-function WorldClass:new()
-    local inst = Class:init(WorldClass)
+--- Creates the World singleton with the texture atlas and empty occlusion data.
+function World:new()
+    local inst = Class:init(World)
     inst.textureAtlas = lg.newImage("assets/worldAtlas.png")
     inst.textureSize = 32
     inst.occlusionArray = {}
@@ -16,7 +16,7 @@ end
 
 
 --- Converts the occlusion image into a fast boolean 2-D lookup array.
-function WorldClass.buildOcclusionArray(self)
+function World.buildOcclusionArray(self)
     local map = self.occlusionMap
     local w,h = map:getWidth(), map:getHeight()
     local array = {}
@@ -33,8 +33,8 @@ function WorldClass.buildOcclusionArray(self)
 end
 
 
---- Iterates the elements map and spawns interactive objects via WorldClassSpawner.
-function WorldClass.addElements(self, map)
+--- Iterates the elements map and spawns interactive objects via WorldSpawner.
+function World.addElements(self, map)
     local w,h = map:getWidth(), map:getHeight()
 
     for x = 0, w - 1 do
@@ -46,8 +46,8 @@ function WorldClass.addElements(self, map)
 end
 
 
---- Iterates the entity map and spawns enemies and pickups via WorldClassSpawner.
-function WorldClass.addEntities(self, map)
+--- Iterates the entity map and spawns enemies and pickups via WorldSpawner.
+function World.addEntities(self, map)
     local w,h = map:getWidth(), map:getHeight()
 
     for x = 0, w - 1 do
@@ -60,7 +60,7 @@ end
 
 
 --- Iterates the props map and spawns decorative prop sprites.
-function WorldClass.addProps(self, map)
+function World.addProps(self, map)
     local w,h = map:getWidth(), map:getHeight()
 
     for x = 0, w - 1 do
@@ -75,7 +75,7 @@ end
 
 
 --- Loads all level data files, builds the world mesh, and starts the level music.
-function WorldClass.loadLevel(self, level)
+function World.loadLevel(self, level)
     local path = "levels/" .. level
 
     MusicPlayer:stop()
@@ -120,12 +120,12 @@ end
 
 
 --- Builds the world mesh from the occlusion and texture maps using MeshBuilder.
-function WorldClass.build(self, map)
+function World.build(self, map)
     map = map or self.occlusionMap
 
     local verts = {}
     local texture = self.textureAtlas
-    local mapW,mapL = map:getWidth(), map:getHeight()
+    local mapW, mapL = map:getWidth(), map:getHeight()
 
     for x = 0, mapW - 1 do
         for z = 0, mapL - 1 do
@@ -135,7 +135,7 @@ function WorldClass.build(self, map)
             local pixelWest = Canvas.getPixel(map, x - 1,z)
             local pixelEast = Canvas.getPixel(map, x + 1,z)
 
-            local quadX,quadY = self:getTexture(x,z)
+            local quadX, quadY = self:getTexture(x,z)
 
             if pixel == 1 then
                 verts = MeshBuilder:buildFloor(verts, x,z, 1, quadX,quadY)
@@ -164,7 +164,7 @@ end
 
 
 --- Destroys all non-player entities and resets level counters and flags.
-function WorldClass.clear(self)
+function World.clear(self)
     for j = 1, 10 do
         for i, e in pairs(Entity.list) do
             if not e.isPlayer and not e.parent then
@@ -183,7 +183,7 @@ end
 
 
 --- Returns the texture atlas grid coordinates for the given tile position.
-function WorldClass.getTexture(self, x,z)
+function World.getTexture(self, x,z)
     local tr,tg,tb,ta = Canvas.getPixel(self.textureMap, x,z)
     local step = 8
     return floor(tr * step + .5), floor(tg * step + .5)
@@ -191,7 +191,7 @@ end
 
 
 --- Updates the texture of a tile and rebuilds the entire world mesh.
-function WorldClass.setTexture(self, x,z, tx,ty)
+function World.setTexture(self, x,z, tx,ty)
     local step = 8
     Canvas.setPixel(self.textureMap, x,z, {tx / step,ty / step, 0})
     self:build()
@@ -199,7 +199,7 @@ end
 
 
 --- Returns true if the given world position is inside a solid wall cell.
-function WorldClass.isOccluded(self, x,z)
+function World.isOccluded(self, x,z)
     x = min(max(0, x), #self.occlusionArray -1)
     z = min(max(0, z), #self.occlusionArray[1] -1)
     return self.occlusionArray[floor(x)][floor(z)]
@@ -207,16 +207,16 @@ end
 
 
 --- Returns the numeric ID encoded in the ID map at the given tile position.
-function WorldClass.getId(self, x,z)
+function World.getId(self, x,z)
     local r,g,b = Canvas.getPixel(self.idMap, x,z)
     local val = r + g * 10 + b * 100
     return val
 end
 
 
---- Initializes the WorldClass singleton.
+--- Initializes the World singleton.
 function file:init()
-    World = WorldClass:new()
+    World = World:new()
 end
 
 

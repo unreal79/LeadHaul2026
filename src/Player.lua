@@ -1,12 +1,12 @@
 -- PlayerClass character: movement, camera, firing, melee, weapon switching, and damage.
 local file = {priority = 0}
 
-local PlayerClass = {}
+Player = {}
 
 
 --- Creates the PlayerClass pawn with stats, weapons, ammo, camera, and audio settings.
-function PlayerClass:new()
-    local inst = Class:init(PlayerClass, Pawn, {3,0,3})
+function Player:new()
+    local inst = Class:init(Player, Pawn, {3,0,3})
 
     inst.cam = {
         eyeLevel = .495,
@@ -81,7 +81,7 @@ end
 
 
 --- Returns the matching key string if the PlayerClass holds it, otherwise false.
-function PlayerClass.hasKey(self, key)
+function Player.hasKey(self, key)
     for i, k in pairs(self.keys) do
         if k == key then
             return k
@@ -92,14 +92,14 @@ function PlayerClass.hasKey(self, key)
 end
 
 
---- Adds a key colour to the PlayerClass's key ring.
-function PlayerClass.pickupKey(self, key)
+--- Adds a key color to the PlayerClass's key ring.
+function Player.pickupKey(self, key)
     table.insert(self.keys, key)
 end
 
 
 --- Enables or disables the golden melee upgrade and swaps the PlayerClass's ViewModel melee model.
-function PlayerClass.setGoldenMelee(self, golden)
+function Player.setGoldenMelee(self, golden)
     self.meleeGolden = golden
 
     if golden then
@@ -111,7 +111,7 @@ end
 
 
 --- Resets the PlayerClass's health, armor, weapons, ammo, and keys to their initial values.
-function PlayerClass.setToStartState(self)
+function Player.setToStartState(self)
     self.health = self.maxHealth
     self.armor = 0
     self:setGoldenMelee(false)
@@ -129,7 +129,7 @@ end
 
 
 --- Applies mouse delta to camera yaw and pitch; updates the g3d camera up vector.
-function PlayerClass.look(self)
+function Player.look(self)
     -- capture the mouse
     lm.setRelativeMode(true)
 
@@ -138,7 +138,7 @@ function PlayerClass.look(self)
     self.cam.dir = self.cam.dir + dx
     self.cam.pitch = max(min(self.cam.pitch - dy, math.pi * .499), math.pi * -.499)
 
-    -- tilt
+    -- camera tilt
     local tilt = self.cam.tilt + Juice:getRotation() + .00001
     tilt = tilt * sin(self.cam.pitch + rad(90))
 
@@ -147,24 +147,22 @@ end
 
 
 --- Applies movement key input to PlayerClass velocity and plays footstep sounds.
-function PlayerClass.walk(self)
+function Player.walk(self)
     local dir = Controller:getMoveDir()
 
     if dir and self.meleeTimer == 1 then
-
         local x = cos(dir + self.cam.dir) * self.acceleration * hdt
         local z = sin(dir + self.cam.dir + math.pi) * self.acceleration * hdt
 
         self.velocity.x = self.velocity.x + x
         self.velocity.z = self.velocity.z + z
-
     end
 
     local speed = min(self.maxSpeed, max(0, math.dist(self.velocity.x,self.velocity.z, 0,0) - self.friction * hdt))
-    local dir = math.angle(0,0, self.velocity.x,self.velocity.z)
+    local direction = math.angle(0,0, self.velocity.x,self.velocity.z)
 
-    self.velocity.x = cos(dir) * speed
-    self.velocity.z = sin(dir) * speed
+    self.velocity.x = cos(direction) * speed
+    self.velocity.z = sin(direction) * speed
 
     self:move(
         self.velocity.x * hdt,
@@ -185,7 +183,7 @@ end
 
 
 --- Animates the camera height and tilt based on the PlayerClass's movement speed.
-function PlayerClass.viewBob(self)
+function Player.viewBob(self)
     local speed = math.dist(0,0, self.velocity.x,self.velocity.z) / self.maxSpeed
     local bobFrequency = 1 / self.stepTimerMax * 2
     local bobFactor = .025
@@ -198,7 +196,7 @@ end
 
 
 --- Applies gravity each frame and clamps the PlayerClass to the floor plane.
-function PlayerClass.fall(self)
+function Player.fall(self)
     self.velocity.y = self.velocity.y + self.gravity * hdt
 
     self:move(
@@ -216,7 +214,7 @@ end
 
 
 --- Positions the g3d camera and Love2D audio listener at the PlayerClass's eye level.
-function PlayerClass.parentCamera(self)
+function Player.parentCamera(self)
     local x,y,z = self.x,self.y - self.cam.height,self.z
     local jx,jy,jz = Juice:getOffset()
     x = x + jx
@@ -240,16 +238,16 @@ end
 
 
 --- Handles weapon charging, firing, hitscan/projectile logic, and hit particle effects.
-function PlayerClass.fire(self)
+function Player.fire(self)
     local particleOffset = .15
 
     self.attackTimer = min(self.weapon.attackTimerMax, self.attackTimer + hdt)
 
     if Controller:isFiring() and    -- charge
-    self.attackTimer == self.weapon.attackTimerMax and
-    self.switchWeaponTimer == 0 and
-    self.meleeTimer == self.meleeTimerMax and
-    self.ammo[self.weapon.ammoIndex].count >= self.weapon.ammoCost then
+            self.attackTimer == self.weapon.attackTimerMax and
+            self.switchWeaponTimer == 0 and
+            self.meleeTimer == self.meleeTimerMax and
+            self.ammo[self.weapon.ammoIndex].count >= self.weapon.ammoCost then
         self.chargeTimer = min(self.weapon.chargeTime, self.chargeTimer + hdt)
     else
         self.chargeTimer = max(0, self.chargeTimer - hdt)
@@ -269,11 +267,11 @@ function PlayerClass.fire(self)
     end
 
     if Controller:isFiring() and    -- fire
-    self.attackTimer == self.weapon.attackTimerMax and
-    self.switchWeaponTimer == 0 and
-    self.meleeTimer == self.meleeTimerMax and
-    self.ammo[self.weapon.ammoIndex].count >= self.weapon.ammoCost and
-    self.chargeTimer == self.weapon.chargeTime then
+        self.attackTimer == self.weapon.attackTimerMax and
+        self.switchWeaponTimer == 0 and
+        self.meleeTimer == self.meleeTimerMax and
+        self.ammo[self.weapon.ammoIndex].count >= self.weapon.ammoCost and
+        self.chargeTimer == self.weapon.chargeTime then
 
         self.ammo[self.weapon.ammoIndex].count = self.ammo[self.weapon.ammoIndex].count - self.weapon.ammoCost
         self.chargeTimer = 0
@@ -320,7 +318,6 @@ function PlayerClass.fire(self)
                     startX + vx * projectileOffset,
                     startY + vy * projectileOffset,
                     startZ + vz * projectileOffset,
-
                     vx,vy,vz
                 )
             else    -- hit scan
@@ -344,9 +341,9 @@ function PlayerClass.fire(self)
                     enemy:damage(self.weapon.damage)
 
                     Particle:new(particle_enemyHit,
-                    ex - vx * particleOffset,
-                    ey - vy * particleOffset,
-                    ez - vz * particleOffset
+                        ex - vx * particleOffset,
+                        ey - vy * particleOffset,
+                        ez - vz * particleOffset
                     )
 
                     if self.weapon.penetrating then
@@ -356,30 +353,30 @@ function PlayerClass.fire(self)
                 end
                 if minDist == worldDist then
                     Particle:new(particle_wallHit,
-                    wx - vx * particleOffset,
-                    wy - vy * particleOffset,
-                    wz - vz * particleOffset
+                        wx - vx * particleOffset,
+                        wy - vy * particleOffset,
+                        wz - vz * particleOffset
                     )
                 end
                 if minDist == doorDist then
                     Particle:new(particle_wallHit,
-                    dx - vx * particleOffset,
-                    dy - vy * particleOffset,
-                    dz - vz * particleOffset
+                        dx - vx * particleOffset,
+                        dy - vy * particleOffset,
+                        dz - vz * particleOffset
                     )
                 end
                 if minDist == glassDist then
                     Particle:new(particle_wallHit,
-                    gx - vx * particleOffset,
-                    gy - vy * particleOffset,
-                    gz - vz * particleOffset
+                        gx - vx * particleOffset,
+                        gy - vy * particleOffset,
+                        gz - vz * particleOffset
                     )
                 end
                 if minDist == pushDist then
                     Particle:new(particle_wallHit,
-                    px - vx * particleOffset,
-                    py - vy * particleOffset,
-                    pz - vz * particleOffset
+                        px - vx * particleOffset,
+                        py - vy * particleOffset,
+                        pz - vz * particleOffset
                     )
                 end
             end
@@ -391,7 +388,7 @@ end
 
 
 --- Handles melee swing timer, enemy range check, and forward dash movement.
-function PlayerClass.melee(self)
+function Player.melee(self)
     local meleeTime = self.meleeGolden and self.meleeGoldenTime or self.meleeTime
 
     self.meleeTimer = min(self.meleeTimer + hdt / meleeTime, self.meleeTimerMax)
@@ -427,7 +424,7 @@ end
 
 
 --- Handles weapon switching by hotkey, scroll wheel, or direct index.
-function PlayerClass.switchWeapon(self, index)
+function Player.switchWeapon(self, index)
     local newWeapon = Controller:getSwappedWeapon(index)
 
     if newWeapon and newWeapon ~= self.weapon and self.switchWeaponTimer == 0 and self.attackTimer == self.weapon.attackTimerMax and contains(self.weapons, newWeapon.name) then
@@ -446,7 +443,7 @@ end
 
 
 --- Transitions the game to the paused state when the pause key is pressed.
-function PlayerClass.pause(self)
+function Player.pause(self)
     if Controller:toggledPause() then
         Game.state = "paused"
     end
@@ -454,7 +451,7 @@ end
 
 
 --- Runs all per-frame PlayerClass systems in order.
-function PlayerClass.update(self)
+function Player.update(self)
     self:walk()
 
     Pawn.update(self)
@@ -472,7 +469,7 @@ end
 
 
 --- Applies damage (reduced by armor), triggers camera effects, and checks for death.
-function PlayerClass.damage(self, damage)
+function Player.damage(self, damage)
     if self.armor > 0 then
         self.armor = floor(max(0, self.armor - max(0, damage * self.armorMult)))
 
@@ -500,7 +497,7 @@ end
 
 --- Initializes the PlayerClass singleton.
 function file:init()
-    Player = PlayerClass:new()
+    Player = Player:new()
 end
 
 

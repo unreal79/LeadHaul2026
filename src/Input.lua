@@ -1,45 +1,52 @@
-local InputSystem = {priority = -1}
+-- Input handling system for keyboard, mouse, and text input.
+local file = {priority = -1}
+
+Input = {}
 
 
-function InputSystem:init()
-    presses = {}
-    releases = {}
-    textInput = {}
+-- Creates a new input system instance.
+function Input:new()
+    local inst = Class:init(Input)
+    inst.presses = {}
+    inst.releases = {}
+    inst.textInput = {}
+    inst.mouse = {x = 0, y = 0, worldX = 0, worldY = 0}
 
-    mouse = { x = 0, y = 0, worldX = 0, worldY = 0 }
-
-    Input = newInputSystem()
+    return inst
 end
 
 
-function InputSystem:update()
-    Input:run()
+-- Updates the input system each frame.
+function Input:update()
+    self:clearInput()
+    self:updateMouse()
 end
 
 
-local function _clearInput()
+-- Clears input states that are no longer relevant.
+function Input:clearInput()
     --clear presses
-    for i,p in pairs(presses) do
+    for i, p in pairs(self.presses) do
         if p.firstFrame then
-            table.remove(presses, i)
+            table.remove(self.presses, i)
         else
             p.firstFrame = true
         end
     end
 
     --clear releases
-    for i,r in pairs(releases) do
+    for i, r in pairs(self.releases) do
         if r.firstFrame then
-            table.remove(releases, i)
+            table.remove(self.releases, i)
         else
             r.firstFrame = true
         end
     end
 
     --clear text input
-    for i,t in pairs(textInput) do
+    for i, t in pairs(self.textInput) do
         if t.firstFrame then
-            table.remove(textInput, i)
+            table.remove(self.textInput, i)
         else
             t.firstFrame = true
         end
@@ -47,18 +54,20 @@ local function _clearInput()
 end
 
 
-local function _updateMouse( self )
-    local x,y = lm.getPosition()
+-- Updates the mouse position based on the current cursor location.
+function Input:updateMouse()
+    local x, y = lm.getPosition()
 
-    mouse.x = x
-    mouse.y = y
+    self.mouse.x = x
+    self.mouse.y = y
 
-    mouse.worldX = x
-    mouse.worldY = y
+    self.mouse.worldX = x
+    self.mouse.worldY = y
 end
 
 
-local function _asKeyList(key)
+-- Converts a key or list of keys into a table of keys.
+function Input:asKeyList(key)
     if type(key) == "table" then
         return key
     end
@@ -67,7 +76,8 @@ local function _asKeyList(key)
 end
 
 
-local function _matchesAnyKey(keyList, key)
+-- Checks if a key matches any key in a list.
+function Input:matchesAnyKey(keyList, key)
     for _, candidate in ipairs(keyList) do
         if candidate == key then
             return true
@@ -78,15 +88,16 @@ local function _matchesAnyKey(keyList, key)
 end
 
 
-local function _isDown( self, key )
-    local keys = _asKeyList(key)
+-- Checks if a key is currently held down.
+function Input:isDown(key)
+    local keys = Input:asKeyList(key)
 
     for _, bind in ipairs(keys) do
-        if bind == "m1" then
+        if bind == "Mouse1" then
             if lm.isDown(1) then return true end
-        elseif bind == "m2" then
+        elseif bind == "Mouse2" then
             if lm.isDown(2) then return true end
-        elseif bind == "m3" then
+        elseif bind == "Mouse3" then
             if lm.isDown(3) then return true end
         elseif lk.isDown(bind) then
             return true
@@ -97,12 +108,13 @@ local function _isDown( self, key )
 end
 
 
-local function _isPressed( self, key )
-    local keys = _asKeyList(key)
+-- Checks if a key was pressed this frame.
+function Input:isPressed(key)
+    local keys = Input:asKeyList(key)
 
-    for i, p in pairs(presses) do
-        local p = presses[i]
-        if _matchesAnyKey(keys, p.key) then
+    for i, p in pairs(self.presses) do
+        local p = self.presses[i]
+        if Input:matchesAnyKey(keys, p.key) then
             return true
         end
     end
@@ -111,18 +123,20 @@ local function _isPressed( self, key )
 end
 
 
-local function _getPresses()
-    return presses
+-- Returns a list of all key presses this frame.
+function Input:getPresses()
+    return self.presses
 end
 
 
-local function _isReleased( self, key )
-    local keys = _asKeyList(key)
+-- Checks if a key was released this frame.
+function Input:isReleased(key)
+    local keys = Input:asKeyList(key)
 
-    for i = 1, #releases do
-        local r = releases[i]
+    for i = 1, #self.releases do
+        local r = self.releases[i]
 
-        if _matchesAnyKey(keys, r.key) then
+        if Input:matchesAnyKey(keys, r.key) then
             return true
         end
     end
@@ -131,78 +145,69 @@ local function _isReleased( self, key )
 end
 
 
-local function _getWheelDelta( self )
+-- Returns the amount the mouse wheel has moved this frame.
+function Input:getWheelDelta()
     local val = self.wheel.y
     self.wheel.y = 0
     return val
 end
 
 
-local function _getTextInput( self )
-    return textInput
+-- Returns all text input received this frame.
+function Input:getTextInput()
+    return self.textInput
 end
 
 
+-- Runs the input system for the current frame, updating mouse and clearing old input states.
 function love.keypressed(key, scancode, isrepeat)
-    table.insert(presses, {key = key, id = "keyboard"})
+    table.insert(Input.presses, {key = key, id = "keyboard"})
 end
 
 
+-- Handles key press events from LÖVE.
 function love.mousepressed(x, y, button, istouch)
-    table.insert(presses, {key = "m"..button, id = "mouse"})
+    table.insert(Input.presses, {key = "Mouse"..button, id = "mouse"})
 end
 
 
+-- Handles key release events from LÖVE.
 function love.keyreleased(key)
-   table.insert(releases, {key = key})
+   table.insert(Input.releases, {key = key})
 end
 
 
+-- Handles mouse release events from LÖVE.
 function love.mousereleased(x, y, button)
-   table.insert(releases, {key = "m"..button})
+   table.insert(Input.releases, {key = "Mouse"..button})
 end
 
 
-function love.textinput( t )
-    table.insert( textInput, {key = t} )
+-- Handles text input events from LÖVE.
+function love.textinput(t)
+    table.insert(Input.textInput, {key = t})
 end
 
 
-function love.wheelmoved( x,y )
+-- Handles mouse wheel movement events from LÖVE.
+function love.wheelmoved(x, y)
     if y > 0 then
-        table.insert(presses, {key = "wheelUp", id = "wheel"})
+        table.insert(Input.presses, {key = "wheelUp", id = "wheel"})
     end
     if y < 0 then
-        table.insert(presses, {key = "wheelDown", id = "wheel"})
+        table.insert(Input.presses, {key = "wheelDown", id = "wheel"})
     end
 end
 
 
-local function _run( self )
-    _clearInput() -- self )
-    _updateMouse() -- self )
+function file:init()
+    Input = Input:new()
 end
 
 
-function newInputSystem( )
-    local input = {}
-
-    -- fields --
-
-    -- getter and setters --
-
-    -- public functions --
-    input.run = _run
-
-    input.isDown = _isDown
-    input.isPressed = _isPressed
-    input.getPresses = _getPresses
-    input.isReleased = _isReleased
-    input.getTextInput = _getTextInput
-    input.getWheelDelta = _getWheelDelta
-
-    return input
+function file:update()
+    Input:update()
 end
 
 
-return InputSystem
+return file

@@ -59,6 +59,7 @@ function love.load()
 
     FileHandler:requireFiles("src")
     FileHandler:requireFiles("libs")
+    FileHandler:requireFiles("menu")
     FileHandler:requireFiles("objects")
     FileHandler:initScripts()
 
@@ -105,7 +106,6 @@ function love.draw(dt)
     begotten_shader:send("resolution",       {lg.getWidth(), lg.getHeight()})
     begotten_shader:send("prevFrame",        prev_canvas)
     color_drift = math.sin(love.timer.getTime()) * 0.7 -- oscillates between -0.7 and 0.7
-    -- print_log("Color drift: " .. color_drift)
     begotten_shader:send("colorDrift",       color_drift)
 
     -- Force the post-process pass to use the real screen size, not any leftover transform/scale
@@ -116,7 +116,8 @@ function love.draw(dt)
         lg.scale(1, 1)
         -- lg.setShader(begotten_shader)
             lg.setColor(1, 1, 1, 1)
-            lg.draw(begotten_canvas, 0, 0, 0, lg.getWidth() / begotten_canvas:getWidth(), lg.getHeight() / begotten_canvas:getHeight())
+            lg.draw(begotten_canvas, 0, 0, 0, lg.getWidth() / begotten_canvas:getWidth(),
+                    lg.getHeight() / begotten_canvas:getHeight())
         -- lg.setShader()
     lg.pop()
 
@@ -130,7 +131,7 @@ function love.draw(dt)
     FileHandler:drawScriptsAfter()
 
     -- FPS counter
-    lg.setColor(0, 0, 0.8)
+    lg.setColor(0.5, 0.5, 0.8)
     lg.setFont(font_mplusrounded12)
     lg.print("FPS: "..love.timer.getFPS()..", X: "..floor(Player.x)..", Z: "..floor(Player.z), 10,10)
 end

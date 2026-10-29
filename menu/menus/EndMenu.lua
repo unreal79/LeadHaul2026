@@ -1,5 +1,5 @@
 -- End screen menu: shows kill/secret stats and advances to the next level.
-local file = {priority = 0}
+local file = {priority = 15}
 
 
 --- Advances to the next level, or returns to main menu on the final level.
@@ -50,11 +50,11 @@ local menu = {
     state = "endscreen",
 
     elements = {
-    continueButton = MenuButton:new(continue, "Continue", x, 360 - 25 - x),
+        continueButton = MenuButton:new(continue, "Continue", x, 360 - 25 - x),
 
-    MenuText:new("Completed!", {219 / 255,244 / 255,252 / 255}, x,40, "left", 0, 2,2),
-    killCount = MenuText:new("Kills: 28 / 35", {219 / 255,244 / 255,252 / 255}, x,100, "left", 0, 1,1),
-    secretCount = MenuText:new("Secrets: 2 / 5", {219 / 255,244 / 255,252 / 255}, x,120, "left", 0, 1,1),
+        MenuText:new("Completed!", {219 / 255,244 / 255,252 / 255}, x,40, "left", 0, 2,2),
+        killCount = MenuText:new("Kills: 28 / 35", {219 / 255,244 / 255,252 / 255}, x,100, "left", 0, 1,1),
+        secretCount = MenuText:new("Secrets: 2 / 5", {219 / 255,244 / 255,252 / 255}, x,120, "left", 0, 1,1),
     },
 
     updateMenu = update,

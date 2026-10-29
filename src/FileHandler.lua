@@ -1,6 +1,9 @@
 -- File Handler Library: handles requiring, initializing, updating, and drawing all scripts
 local handler = {scriptList = {}}
 
+local flagAfterName = "renderAfter" -- The flag used to determine if a script should be rendered after others
+
+
 function handler:requireFiles(dir)
     local items = lf.getDirectoryItems( dir )
 
@@ -9,17 +12,15 @@ function handler:requireFiles(dir)
 
         if item:sub(item:len()-3) == ".lua" then
             if item ~= "fileHandler.lua" then
-                print("required: "..item.." in "..dir)
-
-                local script = require(dir.."/"..item:sub(1, item:len() - 4))
+                print_log("required: " .. item .. " in "..dir)
+                local script = require(dir .. "/" .. item:sub(1, item:len() - 4))
                 if script and script ~= true and not script.ignore then
                     table.insert(handler.scriptList, script)
                 end
             end
         else
-            handler:requireFiles(dir.."/"..item)
+            handler:requireFiles(dir .. "/" .. item)
         end
-
     end
 end
 
@@ -73,7 +74,7 @@ function handler:drawScripts()
     for i = 1, #handler.scriptList do
         local script = handler.scriptList[i]
 
-        if script.draw and not script.renderAfter then
+        if script.draw and not script[flagAfterName] then
             script:draw()
         end
     end
@@ -82,12 +83,10 @@ end
 
 --- Draws all scripts that are marked to render after
 function handler:drawScriptsAfter()
-    local flagName = "renderAfter"
-
     for i = 1, #handler.scriptList do
         local script = handler.scriptList[i]
 
-        if script and script.draw and script[flagName] == true then
+        if script and script.draw and script[flagAfterName] == true then
             script:draw()
         end
     end

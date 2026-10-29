@@ -1,5 +1,5 @@
 -- Game over menu: offers restart at last save or full pistol-start.
-local file = {priority = 0}
+local file = {priority = 15}
 
 
 --- Loads the most recent level-start save and starts playing.
@@ -27,12 +27,12 @@ local menu = {
     state = "gameover",
 
     elements = {
-    MenuRect:new({0,0,0,.3}, 0,80,640,30),
-    MenuButton:new(loadRecentSave, "Restart", "center",160),
-    MenuButton:new(pistolStart, "Pistol start", "center",195),
-    MenuButton:new(returnToMainMenu, "Return to main menu", "center",230),
+        MenuRect:new({0,0,0,.3}, 0,80,640,30),
+        MenuButton:new(loadRecentSave, "Restart", "center",160),
+        MenuButton:new(pistolStart, "Pistol start", "center",195),
+        MenuButton:new(returnToMainMenu, "Return to main menu", "center",230),
 
-    MenuText:new("You are dead", {215 / 255,45 / 255,45 / 255}, "center",80, "center", 0, 2,2),
+        MenuText:new("You are dead", {215 / 255,45 / 255,45 / 255}, "center",80, "center", 0, 2,2),
     },
 }
 
