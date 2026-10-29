@@ -63,10 +63,27 @@ Each file is a self-contained module loaded by the file-priority system in `main
 - `print_log(msg)` for debug output (defined in `utils.lua`)
 
 ### Code style
-- **No spaces** inside function-call parentheses: `func(a, b)` not `func( a, b )`
-- Table constructors keep inner spaces: `{ x, y, z }` is acceptable
-- File header: single `--` comment on line 1 describing the module's responsibility
-- Function doc comment: `---` (LDoc) single line immediately above `function`, describing what the function does
+- **No spaces** inside any bracket pair — applies to `()`, `{}`, and `[]`:
+  - `func(a, b)` not `func( a, b )`
+  - `{1, 2, 3}` not `{ 1, 2, 3 }`
+  - `tbl[key]` not `tbl[ key ]`
+- Multi-line table bodies and multi-line call argument lists are exempt (closing `}` / `)` on their own line is fine as-is)
+- **2 blank lines** before every function block (before the `---` doc comment, or before `function` if there is none)
+- **2 blank lines** before the final `return file` at the end of every module
+- File header: single `--` comment on **line 1** describing the module's responsibility
+- Function doc comment: `---` (LDoc) **single line** immediately above `function`, describing what the function does — no `@param`/`@return` tags needed
+
+### `objects/` sub-directories
+Each subdirectory contains data-table definitions loaded at startup.  The local variable names follow the directory convention:
+
+| Directory | Local var | Export global | Description |
+|-----------|-----------|---------------|-------------|
+| `enemies/` | `enemy` | `enemy_<name>` | AI state, speed, health, `update(self)` |
+| `particles/` | `particle` | `particle_<name>` | Visual effect; `init(self)` + `update(self)` |
+| `pickups/` | `pickup` | `pickup_<name>` | Item data; `init(self)` + `pickup(self)` |
+| `projectiles/` | `projectile` | `projectile_<name>` | Projectile stats; `init(self)` |
+| `weapons/` | `weapon` | `weapon_<name>` | Weapon stats, model, crosshair (no functions) |
+| `menus/` | `menu` | `menu_<name>` | Menu elements, optional `updateMenu`/`initMenu` |
 
 ### g3d library (version 1.6.0, in `g3d/`)
 - Entry point: `g3d = require "g3d"`

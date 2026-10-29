@@ -1,47 +1,60 @@
-local file = { priority = 0 }
+-- Main menu: entry point with continue, level select, settings, and quit.
+local file = {priority = 0}
 
+
+--- Loads the most recent level-start save and starts playing.
 local function loadRecentSave()
 	Game.state = "playing"
-	Persistence:load( "Level start" )
+	Persistence:load("Level start")
 end
 
+
+--- Opens the level select screen.
 local function levelSelect()
 	Game.state = "levelselect"
 end
 
+
+--- Exits the application.
 local function quit()
 	love.event.quit()
 end
 
+
+--- Opens the settings screen.
 local function goToSettings()
 	Game.state = "settings"
 end
 
-local function updateMenu( self )
+
+--- Per-frame menu logic (camera movement, dynamic label updates).
+local function updateMenu(self)
 	local mx,my = Controller:getCursorPos()
 	local factor = .15
 
-	mx = ( mx / Hud.defaultW - .5 ) * factor
-	my = ( -my / Hud.defaultH + .25 ) * factor
+	mx = (mx / Hud.defaultW - .5) * factor
+	my = (-my / Hud.defaultH + .25) * factor
 
-	g3d.camera.lookInDirection( 22.3,-.5,20.7, rad(160) + mx,my )
+	g3d.camera.lookInDirection(22.3,-.5,20.7, rad(160) + mx,my)
 end
 
-local function initMenu( self )
-	if World.levelName ~= "menu" then World:loadLevel( "menu" ) end
-	g3d.camera.lookInDirection( 22.3,-.5,20.7, rad(160),0 )
+
+--- One-time menu initialisation called when this menu first becomes active.
+local function initMenu(self)
+	if World.levelName ~= "menu" then World:loadLevel("menu") end
+	g3d.camera.lookInDirection(22.3,-.5,20.7, rad(160),0)
 end
 
 local menu = {
 	state = "mainmenu",
 
 	elements = {
-	MenuImage:new( lg.newImage( "assets/hud/logo.png" ), 10,10 ),
+	MenuImage:new(lg.newImage("assets/hud/logo.png"), 10,10),
 
-	MenuButton:new( loadRecentSave, "Continue", 15,150 ),
-	MenuButton:new( levelSelect, "Level Select", 15,185 ),
-	MenuButton:new( goToSettings, "Settings", 15,220 ),
-	MenuButton:new( quit, "Quit", 15,255 ),
+	MenuButton:new(loadRecentSave, "Continue", 15,150),
+	MenuButton:new(levelSelect, "Level Select", 15,185),
+	MenuButton:new(goToSettings, "Settings", 15,220),
+	MenuButton:new(quit, "Quit", 15,255),
 	},
 
 	updateMenu = updateMenu,
@@ -50,5 +63,6 @@ local menu = {
 
 
 menu_main = menu
+
 
 return file

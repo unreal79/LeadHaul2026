@@ -3,15 +3,17 @@ local file = {priority = 0}
 
 World = {}
 
+
 --- Creates the World singleton with the texture atlas and empty occlusion data.
 function World:new()
 	local inst = Class:init(World)
 	inst.textureAtlas = lg.newImage("assets/worldAtlas.png")
 	inst.textureSize = 32
 	inst.occlusionArray = {}
-	inst.fillColor = { 1,1,1, .03 }
+	inst.fillColor = {1,1,1, .03}
 	return inst
 end
+
 
 --- Converts the occlusion image into a fast boolean 2-D lookup array.
 function World.buildOcclusionArray(self)
@@ -30,6 +32,8 @@ function World.buildOcclusionArray(self)
 
 	self.occlusionArray = array
 end
+
+
 --- Iterates the elements map and spawns interactive objects via WorldSpawner.
 function World.addElements(self, map)
 	local w,h = map:getWidth(),map:getHeight()
@@ -38,10 +42,12 @@ function World.addElements(self, map)
 		for z = 0, h - 1 do
 			local cr,cg,cb = Canvas.getPixel(map, x,z)
 
-			WorldSpawner:spawnElement({ cr,cg,cb }, x,z)
+			WorldSpawner:spawnElement({cr,cg,cb}, x,z)
 		end
 	end
 end
+
+
 --- Iterates the entity map and spawns enemies and pickups via WorldSpawner.
 function World.addEntities(self, map)
 	local w,h = map:getWidth(),map:getHeight()
@@ -50,10 +56,12 @@ function World.addEntities(self, map)
 		for z = 0, h - 1 do
 			local cr,cg,cb = Canvas.getPixel(map, x,z)
 
-			WorldSpawner:spawnEntity({ cr,cg,cb }, x,z)
+			WorldSpawner:spawnEntity({cr,cg,cb}, x,z)
 		end
 	end
 end
+
+
 --- Iterates the props map and spawns decorative prop sprites.
 function World.addProps(self, map)
 	local w,h = map:getWidth(),map:getHeight()
@@ -68,6 +76,8 @@ function World.addProps(self, map)
 		end
 	end
 end
+
+
 --- Loads all level data files, builds the world mesh, and starts the level music.
 function World.loadLevel(self, level)
 	local path = "levels/"..level
@@ -109,6 +119,7 @@ function World.loadLevel(self, level)
 
 	Player.keys = {}
 end
+
 
 --- Builds the world mesh from the occlusion and texture maps using MeshBuilder.
 function World.build(self, map)
@@ -155,6 +166,7 @@ function World.build(self, map)
 
 end
 
+
 --- Destroys all non-player entities and resets level counters and flags.
 function World.clear(self)
 	for j = 1, 10 do
@@ -173,6 +185,7 @@ function World.clear(self)
 	Enemy.totalCount = 0
 end
 
+
 --- Returns the texture atlas grid coordinates for the given tile position.
 function World.getTexture(self, x,z)
 	local tr,tg,tb,ta = Canvas.getPixel(self.textureMap, x,z)
@@ -181,14 +194,16 @@ function World.getTexture(self, x,z)
 	return floor(tr * step + .5), floor(tg * step + .5)
 end
 
+
 --- Updates the texture of a tile and rebuilds the entire world mesh.
 function World.setTexture(self, x,z, tx,ty)
 	local step = 8
 
-	Canvas.setPixel(self.textureMap, x,z, { tx / step,ty / step, 0 })
+	Canvas.setPixel(self.textureMap, x,z, {tx / step,ty / step, 0})
 
 	self:build()
 end
+
 
 --- Returns true if the given world position is inside a solid wall cell.
 function World.isOccluded(self, x,z)
@@ -197,6 +212,7 @@ function World.isOccluded(self, x,z)
 
 	return self.occlusionArray[floor(x)][floor(z)]
 end
+
 
 --- Returns the numeric ID encoded in the ID map at the given tile position.
 function World.getId(self, x,z)
@@ -207,15 +223,18 @@ function World.getId(self, x,z)
 end
 
 
-
 --- Initializes the World singleton.
 function file:init()
 	World = World:new()
 end
+
+
 --- Draws the world mesh each frame.
 function file:draw()
 	World.model:draw()
 end
 
 -- [[ RETURN ]] --
+
+
 return file

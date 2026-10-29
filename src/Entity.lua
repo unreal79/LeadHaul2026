@@ -11,7 +11,7 @@ function Entity:new(x,y,z)
 	inst.x = x or 0
 	inst.y = y or 0
 	inst.z = z or 0
-	inst.parentOffset = { x = 0, y = 0, z = 0 }
+	inst.parentOffset = {x = 0, y = 0, z = 0}
 
 	table.insert(Entity.list, inst)
 
@@ -96,6 +96,7 @@ function Entity.updateToParent(self)
 	end
 end
 
+
 local function _updateEntities()
 	for i, e in pairs(Entity.list) do
 		if e.update and Game and Game.state == "playing" then
@@ -104,6 +105,7 @@ local function _updateEntities()
 		e:updateToParent()
 	end
 end
+
 
 function file:update()
 	_updateEntities()

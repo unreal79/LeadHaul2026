@@ -1,7 +1,8 @@
 -- Background music controller: play, stop, switch songs, and set volume.
 local file = {priority = 0}
 
-MusicPlayer = { }
+MusicPlayer = {}
+
 
 --- Creates the MusicPlayer singleton and loads the default song.
 function MusicPlayer:new()
@@ -17,6 +18,7 @@ function MusicPlayer.play(self)
 	self.song:play()
 end
 
+
 --- Starts playback only if the song is not already playing.
 function MusicPlayer.resume(self, song)
 	if not self.song:isPlaying() then
@@ -28,10 +30,12 @@ function MusicPlayer.resume(self, song)
 	end
 end
 
+
 --- Stops playback of the current song.
 function MusicPlayer.stop(self)
 	self.song:stop()
 end
+
 
 --- Switches to a new song, stopping the old one if requested.
 function MusicPlayer.setSong(self, song, stop)
@@ -50,6 +54,7 @@ function MusicPlayer.setSong(self, song, stop)
 	end
 end
 
+
 --- Sets the music volume and applies it immediately to the active song.
 function MusicPlayer.setVolume(self, value)
 	self.volume = value
@@ -57,10 +62,11 @@ function MusicPlayer.setVolume(self, value)
 end
 
 
-
 --- Initializes the MusicPlayer singleton.
 function file:init()
 	MusicPlayer = MusicPlayer:new()
 end
 -- [[ RETURN ]] --
+
+
 return file

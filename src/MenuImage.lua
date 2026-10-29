@@ -1,7 +1,8 @@
 -- Simple image element for use inside menus.
 local file = {priority = 15}
 
-MenuImage = { list = {} }
+MenuImage = {list = {}}
+
 
 --- Creates a menu image element at the given screen position.
 function MenuImage:new(img, x,y)
@@ -23,4 +24,6 @@ function MenuImage.draw(self)
 	lg.draw(self.img, self.x,self.y)
 end
 -- [[ RETURN ]] --
+
+
 return file

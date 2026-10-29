@@ -1,12 +1,13 @@
 -- 3-D positional sound wrapper around Love2D audio sources.
 local file = {priority = 0}
 
-Sound = { list = {} }
+Sound = {list = {}}
+
 
 --- Creates a positional sound source at the given position with the given volume.
 function Sound:new(source, volume, x,y,z)
 	x,y,z = x or 0,y or 0,z or 0
-	local inst = Class:init(Sound, Entity, { x,y,z })
+	local inst = Class:init(Sound, Entity, {x,y,z})
 
 	if type(source) == "string" then
 		inst.source = la.newSource(source, "static")
@@ -31,10 +32,12 @@ function Sound.setPos(self, x,y,z)
 	self.source:setPosition(x,y,z)
 end
 
+
 --- Sets the playback pitch.
 function Sound.setPitch(self, pitch)
 	self.source:setPitch(pitch)
 end
+
 
 --- Sets the playback volume.
 function Sound.setVolume(self, volume)
@@ -42,20 +45,24 @@ function Sound.setVolume(self, volume)
 	self.volume = volume
 end
 
+
 --- Enables or disables looping.
 function Sound.setLooping(self, looping)
 	self.source:setLooping(looping)
 end
+
 
 --- Makes the sound position relative to the audio listener.
 function Sound.setRelative(self, relative)
 	self.source:setRelative(relative)
 end
 
+
 --- Sets the reference and maximum distances for linear distance attenuation.
 function Sound.setAttenuationDistances(self, ref, maximum)
 	self.source:setAttenuationDistances(ref, maximum)
 end
+
 
 --- Adjusts pitch so the sound exactly matches the given playback duration.
 function Sound.fitDuration(self, duration)
@@ -75,10 +82,12 @@ function Sound.start(self)
 	self.source:play()
 end
 
+
 --- Stops playback.
 function Sound.stop(self)
 	self.source:stop()
 end
+
 
 --- Plays a one-shot clone of the source, optionally repositioned first.
 function Sound.play(self, x,y,z)
@@ -88,11 +97,13 @@ function Sound.play(self, x,y,z)
 	self.source:clone():play()
 end
 
+
 --- Returns an independent copy of this Sound at the same position and volume.
 function Sound.clone(self)
 	local clone = Sound:new(self.source,self.volume,self.x,self.y,self.z)
 	return clone
 end
+
 
 --- Per-frame update hook (currently empty).
 function Sound.update(self)
@@ -125,4 +136,6 @@ function file:init()
 	la.setDistanceModel("linear")
 end
 -- [[ RETURN ]] --
+
+
 return file

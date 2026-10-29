@@ -1,7 +1,7 @@
 -- Ray-casting helpers for testing rays against world geometry and entity lists.
 local file = {priority = 0}
 
-Collision = { }
+Collision = {}
 
 
 --- Creates a new Collision instance (used as a singleton).

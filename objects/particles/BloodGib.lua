@@ -1,4 +1,5 @@
-local file = { priority = 0 }
+-- Blood gib particle: gravity-affected spinning sprite that bounces and fades.
+local file = {priority = 0}
 
 local particle = {
 	timer = 1,
@@ -7,19 +8,23 @@ local particle = {
 	gravity = 5,
 }
 
-function particle.init( self )
-	self.anim = Animation:new( lg.newImage( "assets/particles/bloodGib.png" ), 1 / self.timerDecrease )
+
+--- Initialises this particle when spawned.
+function particle.init(self)
+	self.anim = Animation:new(lg.newImage("assets/particles/bloodGib.png"), 1 / self.timerDecrease)
 
 	local dir = random() * math.pi * 2
-	self.velocity.x = cos( dir )
-	self.velocity.z = sin( dir )
+	self.velocity.x = cos(dir)
+	self.velocity.z = sin(dir)
 
 	self.velocity.y = random() * -.6 - .9
 end
 
-function particle.update( self )
 
-	self.timer = max( 0, self.timer - self.timerDecrease * hdt )
+--- Per-frame particle AI and behaviour update.
+function particle.update(self)
+
+	self.timer = max(0, self.timer - self.timerDecrease * hdt)
 
 	self.velocity.y = self.velocity.y + self.gravity * hdt
 
@@ -27,14 +32,15 @@ function particle.update( self )
 		self:destroy()
 	end
 
-	self:move( self.velocity.x * hdt,self.velocity.y * hdt,self.velocity.z * hdt )
+	self:move(self.velocity.x * hdt,self.velocity.y * hdt,self.velocity.z * hdt)
 
 	self.anim:play()
-	self.sprite:applyAnimation( self.anim )
-	self.sprite:setScale( self.timer * self.scale )
+	self.sprite:applyAnimation(self.anim)
+	self.sprite:setScale(self.timer * self.scale)
 end
 
 
 particle_bloodGib = particle
+
 
 return file

@@ -1,19 +1,20 @@
 -- Moving projectiles (rockets, etc.) with homing, collision detection, and on-hit explosion.
 local file = {priority = 0}
 
-Projectile = { list = {} }
+Projectile = {list = {}}
+
 
 --- Creates a projectile from an object definition with direction vector and sprite.
 function Projectile:new(object, x,y,z, xDir,yDir,zDir)
-	local inst = Class:init(Projectile, Entity, { x,y,z })
+	local inst = Class:init(Projectile, Entity, {x,y,z})
 
-	inst.dir = { x = xDir, y = yDir, z = zDir }
+	inst.dir = {x = xDir, y = yDir, z = zDir}
 
 	inst.object = object
 
 	for key, value in pairs(object) do
 		if type(value) ~= "function" then
-			inst[ key ] = value
+			inst[key] = value
 		end
 	end
 
@@ -39,6 +40,7 @@ function Projectile.updateAnim(self)
 	self.sprite:applyAnimation(self.anim)
 end
 
+
 --- Moves the projectile along its direction vector each frame.
 function Projectile.moveForward(self)
 	self:move(
@@ -47,6 +49,7 @@ function Projectile.moveForward(self)
 	self.dir.z * self.speed * hdt
 	)
 end
+
 
 --- Steers the projectile horizontally toward the player if homing speed is set.
 function Projectile.homeIn(self)
@@ -67,12 +70,14 @@ function Projectile.homeIn(self)
 	end
 end
 
+
 --- Triggers a hit when the projectile enters an occluded world cell.
 function Projectile.collideWithWorld(self)
 	if World:isOccluded(self.x,self.z) then
 		self:hit()
 	end
 end
+
 
 --- Triggers a hit when the projectile leaves the playable vertical bounds.
 function Projectile.collideWithFloorAndCeiling(self)
@@ -81,6 +86,7 @@ function Projectile.collideWithFloorAndCeiling(self)
 		self:hit()
 	end
 end
+
 
 --- Checks all collision boxes, deals damage to the appropriate faction.
 function Projectile.collideWithBoxes(self)
@@ -103,6 +109,7 @@ function Projectile.collideWithBoxes(self)
 		end
 	end
 end
+
 
 --- Runs per-frame animation, movement, and collision checks.
 function Projectile.update(self)
@@ -135,4 +142,6 @@ function Projectile.destroy(self)
 	removeFromTable(Projectile.list, self)
 end
 -- [[ RETURN ]] --
+
+
 return file

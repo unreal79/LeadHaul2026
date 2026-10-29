@@ -1,12 +1,12 @@
 -- Sliding doors with key-lock support, open/close timers, and an exit-door variant.
 local file = {priority = .1}
 
-Door = { list = {} }
+Door = {list = {}}
 
 
 --- Creates a door at the given tile, optionally locked and optionally an exit door.
 function Door:new(lock, x,z, endDoor)
-	local inst = Class:init(Door, Entity, { x + .5, 0, z + .5 })
+	local inst = Class:init(Door, Entity, {x + .5, 0, z + .5})
 
 	inst.endDoor = endDoor
 
@@ -210,8 +210,8 @@ end
 
 --- Loads locked and no-lock door mesh assets.
 function file:init()
-	mod_door = g3d.newModel("assets/models/door.obj", "assets/textures/doorUnlocked.png", { 2,0,2 }, nil ,{ .5,.5,.5 })
-	mod_doorNoLock = g3d.newModel("assets/models/doornolock.obj", "assets/textures/door.png", { 2,0,2 }, nil ,{ .5,.5,.5 })
+	mod_door = g3d.newModel("assets/models/door.obj", "assets/textures/doorUnlocked.png", {2,0,2}, nil ,{.5,.5,.5})
+	mod_doorNoLock = g3d.newModel("assets/models/doornolock.obj", "assets/textures/door.png", {2,0,2}, nil ,{.5,.5,.5})
 end
 
 

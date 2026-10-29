@@ -1,12 +1,12 @@
 -- Static enemy corpse sprites with a squash-and-stretch spawn animation.
 local file = {priority = 0}
 
-Corpse = { list = {} }
+Corpse = {list = {}}
 
 
 --- Creates a corpse sprite at the given position with initial squash morph.
 function Corpse:new(img, x,y,z)
-	local inst = Class:init(Corpse, Entity, { x,y,z })
+	local inst = Class:init(Corpse, Entity, {x,y,z})
 
 	inst.img = img
 

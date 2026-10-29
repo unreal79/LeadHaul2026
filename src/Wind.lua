@@ -1,7 +1,8 @@
 -- Wind map system that pushes players and enemies using a pixel-based force field.
 local file = {priority = 0}
 
-Wind = { map = lg.newCanvas(300,300):newImageData(), forceCap = 10, maxPriority = 100 }
+Wind = {map = lg.newCanvas(300,300):newImageData(), forceCap = 10, maxPriority = 100}
+
 
 --- Writes a wind direction and force into the wind map canvas at the given tile.
 function Wind:new(dir, force, x,z, priority)
@@ -33,17 +34,25 @@ function Wind.pushEntities(self)
     end
 end
 
+
 --- Runs per-frame wind entity pushing.
 function Wind.update(self)
     self:pushEntities()
 end
+
+
+-- Updates wind each frame.
+
+
 local function updateWind()
     Wind:update()
 end
+
 
 --- Calls Wind:update every frame.
 function file:update()
     updateWind()
 end
--- [[ RETURN ]] --
+
+
 return file

@@ -1,4 +1,5 @@
-local file = { priority = 0 }
+-- Muzzle flash particle: brief sprite shown at the weapon muzzle when firing.
+local file = {priority = 0}
 
 local particle = {
 	timer = 1,
@@ -6,18 +7,23 @@ local particle = {
 	scale = .5
 }
 
-function particle.init( self )
-	self.anim = Animation:new( lg.newImage( "assets/error.png" ), 1 / self.timerDecrease )
+
+--- Initialises this particle when spawned.
+function particle.init(self)
+	self.anim = Animation:new(lg.newImage("assets/error.png"), 1 / self.timerDecrease)
 end
 
-function particle.update( self )
-	self.timer = max( 0, self.timer - self.timerDecrease * hdt )
+
+--- Per-frame particle AI and behaviour update.
+function particle.update(self)
+	self.timer = max(0, self.timer - self.timerDecrease * hdt)
 
 	self.anim:play()
-	self.sprite:applyAnimation( self.anim )
+	self.sprite:applyAnimation(self.anim)
 end
 
 
 particle_muzzleflash = particle
+
 
 return file

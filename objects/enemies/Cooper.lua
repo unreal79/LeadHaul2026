@@ -1,4 +1,5 @@
-local file = { priority = 0 }
+-- Cooper enemy: fires a long rapid burst from alternating sides.
+local file = {priority = 0}
 
 
 local enemy = {
@@ -23,20 +24,22 @@ local enemy = {
 	projectileOffset = .27
 }
 
-function enemy.update( self )
+
+--- Per-frame enemy AI and behaviour update.
+function enemy.update(self)
 	self.timer = self.timer + hdt
 
-	self.projectileX = self.x + cos( -Sprite.dir ) * self.projectileOffset
-	self.projectileZ = self.z + sin( -Sprite.dir ) * self.projectileOffset
+	self.projectileX = self.x + cos(-Sprite.dir) * self.projectileOffset
+	self.projectileZ = self.z + sin(-Sprite.dir) * self.projectileOffset
 
 	if self.state == "idle" then
-		self.sprite:applyAnimation( self.idleAnim )
+		self.sprite:applyAnimation(self.idleAnim)
 	end
 
 	if self.state == "wander" then
 		if self.timer < self.wanderTime then
-			self.sprite:applyAnimation( self.runAnim )
-			self:wander( )
+			self.sprite:applyAnimation(self.runAnim)
+			self:wander()
 		else
 			self.timer = 0
 			self.state = "fireAnticipation"
@@ -45,9 +48,9 @@ function enemy.update( self )
 
 	if self.state == "fireAnticipation" then
 		if self.timer < self.fireWindup then
-			self.sprite:applyAnimation( self.fireAnticipationAnim )
+			self.sprite:applyAnimation(self.fireAnticipationAnim)
 		else
-			local ang = math.angle( self.projectileX,self.projectileZ, Player.x,Player.z )
+			local ang = math.angle(self.projectileX,self.projectileZ, Player.x,Player.z)
 			Projectile:new(
 			projectile_cooper,
 
@@ -55,9 +58,9 @@ function enemy.update( self )
 			-.30,
 			self.projectileZ,
 
-			cos( ang ),
+			cos(ang),
 			0,
-			sin( ang )
+			sin(ang)
 			)
 
 			self.shotSound:play()
@@ -75,7 +78,7 @@ function enemy.update( self )
 				self.fireAnim.timer = self.fireAnim.playTime * .6
 			end
 
-			self.sprite:applyAnimation( self.fireAnim )
+			self.sprite:applyAnimation(self.fireAnim)
 		else
 			if self.shotCount < self.burstCount - 1 then
 				self.timer = 0
@@ -92,7 +95,7 @@ function enemy.update( self )
 
 	if self.state == "fireCooldown" then
 		if self.timer < self.fireCooldown then
-			self.sprite:applyAnimation( self.fireAnticipationAnim )
+			self.sprite:applyAnimation(self.fireAnticipationAnim)
 		else
 			self.timer = 0
 			self.state = "wander"

@@ -2,20 +2,25 @@
 local file = {priority = -1}
 
 -- [ OTHER ] --
+
+
 --- Returns the 2-D Euclidean distance between two points.
 function math.dist(x1,y1,x2,y2)
 	return ((x2-x1)^2+(y2-y1)^2)^0.5
 end
+
 
 --- Returns the 3-D Euclidean distance between two points.
 function math.dist3D(x1,y1,z1, x2,y2,z2)
 	return ((x2-x1)^2+(y2-y1)^2+(z2-z1)^2)^0.5
 end
 
+
 --- Returns the angle in radians from (x1,y1) to (x2,y2).
 function math.angle(x1,y1, x2,y2)
 	return math.atan2(y2-y1, x2-x1)
 end
+
 
 --- Returns true if two axis-aligned rectangles overlap.
 function collision(x1,y1,w1,h1, x2,y2,w2,h2)
@@ -25,32 +30,40 @@ function collision(x1,y1,w1,h1, x2,y2,w2,h2)
 	   y2 < y1+h1
 end
 
+
 --- Returns true if two circles overlap.
 function circleCollision(x1,y1,r1, x2,y2,r2)
 	return math.dist(x1,y1, x2,y2) < r1 + r2
 end
+
 
 --- Converts a boolean to 1 (true), 0 (false), or -1 (false and neg=true).
 function boolToNumb(x, neg)	-- returns 1 if x is true, 0 if x is false, -1 if x is false and neg is true
 	return x and 1 or (neg and -1 or 0)
 end
 
+
 --- Returns n if even, otherwise returns n+1.
 function even(n)
 	return n % 2 == 0 and n or n + 1
 end
 
+
 --- Linearly interpolates from a to b by factor t.
 function lerp(a,b,t) return (1-t)*a + t*b end
+
 
 --- Returns the sign of n: 1, -1, or 0.
 function sign(n) return n>0 and 1 or n<0 and -1 or 0 end
 
+
 --- Returns a random sign: +1 or -1.
 function rsign() return love.math.random(2) == 2 and 1 or -1 end
 
+
 --- Clamps n to the range [low, high].
 function clamp(low, n, high) return min(max(low, n), high) end
+
 
 --- Fisher-Yates shuffles tbl in place and returns it.
 function shuffle(tbl)
@@ -61,6 +74,7 @@ function shuffle(tbl)
 	return tbl
 end
 
+
 --- Returns true and the index if item is found in tbl by deep comparison.
 function contains(tbl, item)
 	for i = 1, #tbl do
@@ -70,6 +84,7 @@ function contains(tbl, item)
 	end
 	return false
 end
+
 
 --- Deep equality comparison for tables and primitive values.
 function compare(t1,t2,ignore_mt)
@@ -92,6 +107,7 @@ function compare(t1,t2,ignore_mt)
 	return true
 end
 
+
 --- Returns the minimum 2-D distance from (x,y) to any entry in tbl.
 function minDist(x,y, tbl)	--each entry in table needs to include an x and y component
 	local dist = math.dist(x,y, tbl[1].x,tbl[1].y)
@@ -108,6 +124,8 @@ end
 
 -- Checks if two lines intersect (or line segments if seg is true)
 -- Lines are given as four numbers (two coordinates)
+
+
 --- Finds the intersection point of two lines, or line segments if seg flags are set.
 function findIntersect(l1p1x,l1p1y, l1p2x,l1p2y, l2p1x,l2p1y, l2p2x,l2p2y, seg1, seg2)
 	local a1,b1,a2,b2 = l1p2y-l1p1y, l1p1x-l1p2x, l2p2y-l2p1y, l2p1x-l2p2x
@@ -128,6 +146,8 @@ function findIntersect(l1p1x,l1p1y, l1p2x,l1p2y, l2p1x,l2p1y, l2p2x,l2p2y, seg1,
 end
 
 -- Save copied tables in `copies`, indexed by original table.
+
+
 --- Returns a deep copy of orig, handling circular references via a copies table.
 function deepcopy(orig, copies)
     copies = copies or {}
@@ -150,16 +170,19 @@ function deepcopy(orig, copies)
     return copy
 end
 
+
 --- Returns a random float in [minimum, maximum] with the given precision scale.
 function floatRand(minimum,maximum,scale)
 	scale = scale or 10000
 	return math.random(minimum * scale, maximum * scale) / scale
 end
 
+
 --- Pauses execution for t seconds (defaults to one frame at 60 fps).
 function freeze(t)
 	lt.sleep(t or (1 / 60))
 end
+
 
 --- Splits a string by a single-character delimiter and returns a table of parts.
 function split(str, split)
@@ -182,10 +205,12 @@ function split(str, split)
 	return list
 end
 
+
 --- Strips leading and trailing whitespace from a string.
 function trim(str)
    return (str:gsub("^%s*(.-)%s*$", "%1"))
 end
+
 
 --- Removes all occurrences of item from tbl by reference equality.
 function removeFromTable(tbl, item)
@@ -197,6 +222,8 @@ function removeFromTable(tbl, item)
 end
 
 audioSources = {}
+
+
 --- Clones and plays a sound source with the given volume and pitch.
 function playSound(sound,volume,pitch,minPitch)
 	pitch = pitch or 1
@@ -216,6 +243,7 @@ function playSound(sound,volume,pitch,minPitch)
 
 end
 
+
 --- Cleans up audio source entries that have been playing for more than 5 seconds.
 function file:update()
 	for i, a in pairs(audioSources) do
@@ -229,4 +257,6 @@ function file:update()
 end
 
 -- [[ RETURN ]] --
+
+
 return file

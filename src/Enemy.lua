@@ -6,13 +6,13 @@ Enemy = {list = {}, killed = 0, totalCount = 0, killedBossTimer = 0}
 
 --- Creates an enemy from an object definition, loading sprites, sounds, and gib animations.
 function Enemy:new(object, x,y,z)
-	local inst = Class:init(Enemy, Pawn, { x,y,z, object.w,object.h })
+	local inst = Class:init(Enemy, Pawn, {x,y,z, object.w,object.h})
 
 	inst.object = object
 
 	for key, value in pairs(object) do
 		if type(value) ~= "function" then
-			inst[ key ] = value
+			inst[key] = value
 		end
 	end
 

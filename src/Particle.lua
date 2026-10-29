@@ -1,19 +1,20 @@
 -- Generic particle container: spawns, updates, and destroys visual effect particles.
 local file = {priority = .1}
 
-Particle = { list = {} }
+Particle = {list = {}}
+
 
 --- Creates a particle from an object definition with velocity and optional animation.
 function Particle:new(object, x,y,z, xv,yv,zv, anim)
-	local inst = Class:init(Particle, Entity, { x,y,z })
+	local inst = Class:init(Particle, Entity, {x,y,z})
 
-	inst.velocity = { x = xv or 0, y = yv or 0, z = zv or 0 }
+	inst.velocity = {x = xv or 0, y = yv or 0, z = zv or 0}
 
 	inst.object = object
 
 	for key, value in pairs(object) do
 		if type(value) ~= "function" then
-			inst[ key ] = value
+			inst[key] = value
 		end
 	end
 
@@ -45,6 +46,7 @@ function Particle.hideAtHighTimer(self)
 	end
 end
 
+
 --- Runs per-frame particle visibility check and object-specific update.
 function Particle.update(self)
 	self:hideAtHighTimer()
@@ -69,4 +71,6 @@ function file:init()
 	i_invis = lg.newImage("assets/invis.png")
 end
 -- [[ RETURN ]] --
+
+
 return file

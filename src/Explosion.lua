@@ -22,7 +22,7 @@ end
 
 --- Creates an explosion, plays the sound, and deals immediate radius damage.
 function Explosion:new(x,y,z, radius, damage)
-	local inst = Class:init(Explosion, Entity, { x,y,z })
+	local inst = Class:init(Explosion, Entity, {x,y,z})
 
 	inst.timer = 0
 	inst.maxTimer = 1
@@ -46,7 +46,7 @@ end
 
 --- Spawns a single random fire or smoke particle inside the explosion volume.
 local function _addParticle(self)
-	local particles = { particle_explosionFire, particle_explosionSmoke }
+	local particles = {particle_explosionFire, particle_explosionSmoke}
 	local radius = self.particleRadius
 
 	local x = -radius
@@ -59,7 +59,7 @@ local function _addParticle(self)
 		z = self.z + random() * rsign() * radius
 	end
 
-	local particle = particles[ random(1, #particles) ]
+	local particle = particles[random(1, #particles)]
 
 	if y < 0 and y > -1 then
 		local p = Particle:new(particle, x,y,z, 0,0,0)

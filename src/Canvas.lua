@@ -13,7 +13,7 @@ end
 
 --- Creates a canvas from an image, applying an optional colour tint.
 function Canvas.fromImage(img, color)
-	color = color or { 1,1,1 }
+	color = color or {1,1,1}
 
 	local canvas = lg.newCanvas(img:getWidth(), img:getHeight())
 	local c_def = lg.getCanvas()

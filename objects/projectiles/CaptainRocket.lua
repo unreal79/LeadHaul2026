@@ -1,4 +1,5 @@
-local file = { priority = 0 }
+-- Captain rocket: homing explosive projectile fired by the Captain boss.
+local file = {priority = 0}
 
 local projectile = {
 	friendly = false,
@@ -13,10 +14,13 @@ local projectile = {
 	}
 }
 
-function projectile.init( self )
-	self.anim = Animation:new( lg.newImage( "assets/projectiles/captainRocket.png" ), .25 )
+
+--- Initialises this projectile when spawned.
+function projectile.init(self)
+	self.anim = Animation:new(lg.newImage("assets/projectiles/captainRocket.png"), .25)
 end
 
 projectile_captainrocket = projectile
+
 
 return file

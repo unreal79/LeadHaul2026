@@ -1,7 +1,8 @@
 -- Manages the off-screen render canvas that the 3-D scene is drawn into each frame.
 local file = {priority = -1}
 
-Screen = { }
+Screen = {}
+
 
 --- Creates the Screen singleton with the off-screen render canvas.
 function Screen:new()
@@ -36,9 +37,10 @@ function Screen.applySettings(self)
 		return
 	end
 
-	lg.setCanvas({ self.canvas, depth = true })
+	lg.setCanvas({self.canvas, depth = true})
 	lg.clear(0,0,0,0)
 end
+
 
 --- Per-frame screen update hook.
 function Screen.update(self)
@@ -57,10 +59,12 @@ function file:init()
 	Screen = Screen:new()
 end
 
+
 --- Calls Screen:update every frame.
 function file:update()
 	Screen:update()
 end
+
 
 --- Calls Screen:draw every frame.
 function file:draw()
@@ -68,4 +72,6 @@ function file:draw()
 end
 
 -- [[ RETURN ]] --
+
+
 return file

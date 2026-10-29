@@ -1,11 +1,12 @@
 -- One-shot trigger that shows a message when the player enters its radius.
 local file = {priority = 0}
 
-ProximityMessage = { list = {} }
+ProximityMessage = {list = {}}
+
 
 --- Creates a proximity trigger at the given position with an optional radius.
 function ProximityMessage:new(msg, x,z, radius)
-	local inst = Class:init(ProximityMessage, Entity, { x,0,z })
+	local inst = Class:init(ProximityMessage, Entity, {x,0,z})
 
 	inst.radius = radius or 2
 	inst.messageString = msg
@@ -27,6 +28,7 @@ function ProximityMessage.show(self)
 	end
 end
 
+
 --- Runs per-frame proximity check.
 function ProximityMessage.update(self)
 	self:show()
@@ -40,4 +42,6 @@ function ProximityMessage.destroy(self)
 	removeFromTable(ProximityMessage.list, self)
 end
 -- [[ RETURN ]] --
+
+
 return file

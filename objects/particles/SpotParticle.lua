@@ -1,4 +1,5 @@
-local file = { priority = 0 }
+-- Spot particle: exclamation mark shown above an enemy that has spotted the player.
+local file = {priority = 0}
 
 local particle = {
 	timer = 1,
@@ -6,15 +7,19 @@ local particle = {
 	scale = .5
 }
 
-function particle.init( self )
-	self.anim = Animation:new( lg.newImage( "assets/particles/playerSpotted.png" ), 1 / self.timerDecrease )
+
+--- Initialises this particle when spawned.
+function particle.init(self)
+	self.anim = Animation:new(lg.newImage("assets/particles/playerSpotted.png"), 1 / self.timerDecrease)
 end
 
-function particle.update( self )
-	self.timer = max( 0, self.timer - self.timerDecrease * hdt )
+
+--- Per-frame particle AI and behaviour update.
+function particle.update(self)
+	self.timer = max(0, self.timer - self.timerDecrease * hdt)
 
 	self.anim:play()
-	self.sprite:applyAnimation( self.anim )
+	self.sprite:applyAnimation(self.anim)
 
 	if self.timer == 0 then
 		self:destroy()
@@ -23,5 +28,6 @@ end
 
 
 particle_playerSpotted = particle
+
 
 return file

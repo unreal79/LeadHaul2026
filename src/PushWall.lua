@@ -1,7 +1,7 @@
 -- Secret push-walls that slide away when the player interacts with them.
-local file = { priority = .1 }
+local file = {priority = .1}
 
-PushWall = { list = {} }
+PushWall = {list = {}}
 
 
 --- Builds a 6-sided wall mesh from the tile's current texture atlas entry.
@@ -18,15 +18,16 @@ function PushWall.buildModel(self, u,v)
 	self.model = g3d.newModel(verts, texture)
 end
 
+
 --- Creates a push-wall at the given tile with collision, fill colour, and move sound.
 function PushWall:new(fillColor, x,z, flashMult)
-	local inst = Class:init(PushWall, Entity, { x + .5, 0, z + .5 })
+	local inst = Class:init(PushWall, Entity, {x + .5, 0, z + .5})
 
 	local u,v = World:getTexture(inst.x,inst.z)
 
 	inst:buildModel(u,v)
 	inst.model:setTranslation(inst.x,inst.y,inst.z)
-	inst.fillColor = fillColor or { 1,1,1, 0 }
+	inst.fillColor = fillColor or {1,1,1, 0}
 	inst.model.fillColor = inst.fillColor
 
 	inst.collisionBox = CollisionBox:new(self.x,0,self.z, 1,2,1)
@@ -76,6 +77,7 @@ function PushWall.checkForInteract(self)
 	end
 end
 
+
 --- Slides the wall each frame and shakes the camera when the player is nearby.
 function PushWall.moveInDir(self)
 	if self.moving then
@@ -88,6 +90,7 @@ function PushWall.moveInDir(self)
 		end
 	end
 end
+
 
 --- Stops the wall when it hits geometry, snaps it to the grid, and shakes the camera.
 function PushWall.stopMoving(self)
@@ -109,15 +112,18 @@ function PushWall.stopMoving(self)
 	end
 end
 
+
 --- Syncs the g3d model translation to the current entity position.
 function PushWall.parentModel(self)
 	self.model:setTranslation(self.x,self.y,self.z)
 end
 
+
 --- Animates a pulsing fill-colour overlay on the push-wall surface.
 function PushWall.updateFlash(self)
-	self.model.fillColor = { 1,1,1, self.fillColor[4] + abs(sin(time * 3.5)) * self.flashMult }
+	self.model.fillColor = {1,1,1, self.fillColor[4] + abs(sin(time * 3.5)) * self.flashMult}
 end
+
 
 --- Runs per-frame push-wall interaction, movement, and flash updates.
 function PushWall.update(self)
@@ -142,4 +148,6 @@ function file:init()
 	sound_wallMoving = Sound:new("assets/audio/wallmoving.wav", 1)
 end
 -- [[ RETURN ]] --
+
+
 return file

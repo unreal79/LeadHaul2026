@@ -1,7 +1,8 @@
 -- Decorative billboard sprites sourced from the shared prop atlas texture.
 local file = {priority = 0}
 
-Prop = { list = {}, atlas = lg.newImage("assets/props/props.png") }
+Prop = {list = {}, atlas = lg.newImage("assets/props/props.png")}
+
 
 --- Builds a g3d quad using the prop atlas UV coordinates for the given grid cell.
 local function buildModel(atlas, u,v)
@@ -15,20 +16,21 @@ local function buildModel(atlas, u,v)
 	local nv = v + vUnit
 
 	local verts = {
-		{ -.5, .5, 0, u,nv },
-		{ .5, .5, 0, nu,nv },
-		{ .5, -.5, 0, nu,v },
-		{ -.5, -.5, 0, u,v },
-		{ -.5, .5, 0, u,nv },
-		{ .5, -.5, 0, nu,v }
+		{-.5, .5, 0, u,nv},
+		{.5, .5, 0, nu,nv},
+		{.5, -.5, 0, nu,v},
+		{-.5, -.5, 0, u,v},
+		{-.5, .5, 0, u,nv},
+		{.5, -.5, 0, nu,v}
 	}
 
 	return g3d.newModel(verts, img)
 end
 
+
 --- Creates a prop sprite at the given tile; adds collision for ground-row entries.
 function Prop:new(x,z, u,v)
-	local inst = Class:init(Prop, Entity, { x + .5, 0, z + .5 })
+	local inst = Class:init(Prop, Entity, {x + .5, 0, z + .5})
 
 	inst.atlas = Prop.atlas
 
@@ -41,7 +43,7 @@ function Prop:new(x,z, u,v)
 
 	inst.sprite = Sprite:new(inst.atlas, inst.x,inst.y,inst.z)
 	inst.sprite:setParent(inst)
-	inst.sprite:applySpriteSheet({ img = inst.atlas, model = inst.model })
+	inst.sprite:applySpriteSheet({img = inst.atlas, model = inst.model})
 
 	if v == 0 then
 		inst.collisionBox = CollisionBox:new(inst.x,inst.y,inst.z, .25,1,.25)
@@ -73,9 +75,12 @@ function Prop.handleVis(self)
 	--self.sprite.hidden = self:dist( Player ) > self.drawDist
 end
 
+
 --- Runs per-frame prop updates.
 function Prop.update(self)
 	self:handleVis()
 end
 -- [[ RETURN ]] --
+
+
 return file

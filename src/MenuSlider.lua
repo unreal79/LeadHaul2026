@@ -4,7 +4,8 @@ local file = {priority = 15}
 i_menuSlider = lg.newImage("assets/hud/slider.png")
 i_menuSliderHover = lg.newImage("assets/hud/sliderHover.png")
 
-MenuSlider = { list = {} }
+MenuSlider = {list = {}}
+
 
 --- Creates a slider with label, range, step size, and a value-change callback.
 function MenuSlider:new(func, label, x,y,w,h, steps, defaultValue)
@@ -42,6 +43,7 @@ function MenuSlider.setHover(self)
 	my < self.y + self.h
 end
 
+
 --- Snaps the value to the nearest step and calls the callback while dragging.
 function MenuSlider.setValue(self)
 	local mx,my = Controller:getCursorPos()
@@ -52,6 +54,7 @@ function MenuSlider.setValue(self)
 		self.func(self.value)
 	end
 end
+
 
 --- Runs hover detection and value update.
 function MenuSlider.update(self)
@@ -76,6 +79,7 @@ function MenuSlider.drawSlide(self)
 	lg.draw(img, slideX,self.y, 0, slideWidth / img:getWidth(),1, 0,0)
 end
 
+
 --- Draws the slider label text to the right of the track.
 function MenuSlider.drawLabel(self)
 	local stringHeight = 14
@@ -85,10 +89,13 @@ function MenuSlider.drawLabel(self)
 	lg.printf(self.label, self.x + self.w + labelOffset,self.y + (self.h - stringHeight) * .5, self.w, "left")
 end
 
+
 --- Draws the slider track and label.
 function MenuSlider.draw(self)
 	self:drawSlide()
 	self:drawLabel()
 end
 -- [[ RETURN ]] --
+
+
 return file

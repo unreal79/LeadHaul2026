@@ -1,11 +1,12 @@
 -- Pickup items (weapons, health, keys) with proximity detection and hover animations.
 local file = {priority = .1}
 
-Pickup = { list = {} }
+Pickup = {list = {}}
+
 
 --- Creates a pickup from an object definition at the given tile position.
 function Pickup:new(object, x,y,z)
-	local inst = Class:init(Pickup, Entity, { x + .5,y,z + .5 })
+	local inst = Class:init(Pickup, Entity, {x + .5,y,z + .5})
 
 	inst.object = object
 
@@ -14,13 +15,13 @@ function Pickup:new(object, x,y,z)
 
 	for key, value in pairs(inst.object) do
 		if type(value) ~= "function" then
-			inst[ key ] = value
+			inst[key] = value
 		end
 	end
 
 	inst.sprite = Sprite:new(inst.img, inst.x, inst.y, inst.z)
 	inst.sprite:setParent(inst)
-	inst.sprite.model.fillColor = { 1,1,1, .05 }
+	inst.sprite.model.fillColor = {1,1,1, .05}
 
 	inst.object.init(inst)
 
@@ -44,6 +45,7 @@ function Pickup.triggerPickup(self)
 	end
 end
 
+
 --- Pulses the sprite fill-colour on key items to draw the player's attention.
 function Pickup.keyItemFlash(self)
 	if self.keyItem then
@@ -51,9 +53,10 @@ function Pickup.keyItemFlash(self)
 
 		local alpha = abs(sin(time * 1.5)) * flashMult
 
-		self.sprite.model.fillColor = { 1,1,1, alpha }
+		self.sprite.model.fillColor = {1,1,1, alpha}
 	end
 end
+
 
 --- Animates a vertical sinusoidal hover for magical items.
 function Pickup.magicalHover(self)
@@ -62,6 +65,7 @@ function Pickup.magicalHover(self)
 		self.y = sin(time * 1.75) * height - height
 	end
 end
+
 
 --- Runs per-frame pickup logic: object update, proximity, flash, and hover.
 function Pickup.update(self)
@@ -85,4 +89,6 @@ function Pickup.destroy(self)
 	removeFromTable(Pickup.list, self)
 end
 -- [[ RETURN ]] --
+
+
 return file

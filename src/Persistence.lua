@@ -3,6 +3,7 @@ local file = {priority = .1}
 
 Persistence = {}
 
+
 --- Creates the Persistence singleton and ensures the save directory exists.
 function Persistence:new()
 	local inst = Class:init(Persistence)
@@ -12,6 +13,7 @@ function Persistence:new()
 
 	return inst
 end
+
 
 --- Serialises player state (level, weapons, ammo, health) to a Lua script file.
 function Persistence.save(self, name, location)
@@ -78,9 +80,12 @@ function Persistence.load(self, name, location)
 	end
 end
 
+
 --- Initializes the Persistence singleton.
 function file:init()
 	Persistence = Persistence:new()
 end
 -- [[ RETURN ]] --
+
+
 return file

@@ -1,7 +1,8 @@
 -- Creates a chain of particles evenly spaced along a line segment (e.g. bullet trail).
 local file = {priority = 0}
 
-Trail = { }
+Trail = {}
+
 
 --- Places particles at even intervals along the line from start to end.
 local function _createTrail(particle, x,y,z, ex,ey,ez, step)
@@ -20,6 +21,7 @@ local function _createTrail(particle, x,y,z, ex,ey,ez, step)
 	end
 end
 
+
 --- Creates a trail of particles between two 3-D points.
 function Trail:new(particle, x,y,z, endX,endY,endZ, step)
 	local inst = Class:init(Trail)
@@ -27,4 +29,6 @@ function Trail:new(particle, x,y,z, endX,endY,endZ, step)
 	return inst
 end
 -- [[ RETURN ]] --
+
+
 return file

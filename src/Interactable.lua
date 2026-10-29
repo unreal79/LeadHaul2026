@@ -1,11 +1,12 @@
 -- Lever and end-switch interactables that set flags or trigger level completion.
 local file = {priority = 10}
 
-Interactable = { list = {}, endSong = la.newSource("assets/audio/music/Song2.wav", "static") }
+Interactable = {list = {}, endSong = la.newSource("assets/audio/music/Song2.wav", "static")}
+
 
 --- Creates a lever or end-switch at the given tile with collision and sounds.
 function Interactable:new(x,z, endLevel)
-	local inst = Class:init(Interactable, Entity, { x + .5,-.42,z + .5 })
+	local inst = Class:init(Interactable, Entity, {x + .5,-.42,z + .5})
 
 	inst.id = World:getId(x,z)
 
@@ -37,6 +38,7 @@ function Interactable:new(x,z, endLevel)
 	return inst
 end
 
+
 --- Positions and rotates the model against the nearest adjacent wall.
 function Interactable.setModelPos(self)
 	local x,z = self.x,self.z
@@ -66,6 +68,7 @@ function Interactable.setModelPos(self)
 	self.model:setRotation(0, ang, 0)
 end
 
+
 --- Activates the interactable when the player is close and presses the interact key.
 function Interactable.interact(self)
 	if Player:dist(self) < self.interactDist and Controller:isInteracting() and not self.isOn then
@@ -87,6 +90,7 @@ function Interactable.interact(self)
 	end
 end
 
+
 --- Runs per-frame interaction check.
 function Interactable.update(self)
 	self:interact()
@@ -107,10 +111,12 @@ end
 
 
 function file:init()
-	mod_leverOn = g3d.newModel("assets/models/leveron.obj", "assets/textures/lever.png", nil, nil, { .5,.5,.5 })
-	mod_leverOff = g3d.newModel("assets/models/leveroff.obj", "assets/textures/lever.png", nil, nil, { .5,.5,.5 })
-	mod_endSwitchOn = g3d.newModel("assets/models/endswitchon.obj", "assets/textures/endswitch.png", nil, nil, { .5,.5,.5 })
-	mod_endSwitchOff = g3d.newModel("assets/models/endswitchoff.obj", "assets/textures/endswitch.png", nil, nil, { .5,.5,.5 })
+	mod_leverOn = g3d.newModel("assets/models/leveron.obj", "assets/textures/lever.png", nil, nil, {.5,.5,.5})
+	mod_leverOff = g3d.newModel("assets/models/leveroff.obj", "assets/textures/lever.png", nil, nil, {.5,.5,.5})
+	mod_endSwitchOn = g3d.newModel("assets/models/endswitchon.obj", "assets/textures/endswitch.png", nil, nil, {.5,.5,.5})
+	mod_endSwitchOff = g3d.newModel("assets/models/endswitchoff.obj", "assets/textures/endswitch.png", nil, nil, {.5,.5,.5})
 end
 -- [[ RETURN ]] --
+
+
 return file

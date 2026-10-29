@@ -1,11 +1,12 @@
 -- Transparent glass pane obstacle with two-sided rendering and world collision.
 local file = {priority = 0}
 
-Glass = { list = {} }
+Glass = {list = {}}
+
 
 --- Creates a glass pane at the given tile, optionally rotated 90 degrees.
 function Glass:new(x,z, rotated)
-	local inst = Class:init(Glass, Entity, { x + .5, 0, z + .5 })
+	local inst = Class:init(Glass, Entity, {x + .5, 0, z + .5})
 
 	inst.rotated = rotated
 
@@ -36,6 +37,7 @@ function Glass.destroy(self)
 	removeFromTable(Glass.list, self)
 end
 
+
 --- Draws the glass model with two-sided mesh culling.
 function Glass.draw(self)
 	lg.setMeshCullMode("none")
@@ -46,7 +48,9 @@ end
 
 --- Loads the glass mesh and texture asset.
 function file:init()
-	mod_glass = g3d.newModel("assets/models/glass.obj", "assets/textures/glass.png", { 2,0,2 }, nil ,{ .5,.5,.5 })
+	mod_glass = g3d.newModel("assets/models/glass.obj", "assets/textures/glass.png", {2,0,2}, nil ,{.5,.5,.5})
 end
 -- [[ RETURN ]] --
+
+
 return file

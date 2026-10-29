@@ -6,7 +6,7 @@ Bars = {list = {}}
 
 --- Creates a bars obstacle at the given tile, optionally rotated 90 degrees.
 function Bars:new(x,z, rotated)
-	local inst = Class:init(Bars, Entity, { x + .5, 0, z + .5 })
+	local inst = Class:init(Bars, Entity, {x + .5, 0, z + .5})
 
 	inst.rotated = rotated
 
@@ -37,6 +37,7 @@ function Bars.destroy(self)
 	removeFromTable(Bars.list, self)
 end
 
+
 --- Draws the bars model with two-sided mesh culling.
 function Bars.draw(self)
 	lg.setMeshCullMode("none")
@@ -47,7 +48,7 @@ end
 
 --- Loads the bars mesh and texture asset.
 function file:init()
-	mod_Bars = g3d.newModel("assets/models/bars.obj", "assets/textures/bars.png", { 2,0,2 }, nil ,{ .5,.5,.5 })
+	mod_Bars = g3d.newModel("assets/models/bars.obj", "assets/textures/bars.png", {2,0,2}, nil ,{.5,.5,.5})
 end
 
 

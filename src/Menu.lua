@@ -1,7 +1,8 @@
 -- Menu system: manages a list of menus keyed by game state, updates and draws the active one.
 local file = {priority = 14, renderAfter = true}
 
-Menu = { list = {} }
+Menu = {list = {}}
+
 
 --- Creates a menu from an object definition and registers it in the global list.
 function Menu:new(object)
@@ -9,14 +10,14 @@ function Menu:new(object)
 	inst.object = object
 
 	for key, value in pairs(inst.object) do
-		inst[ key ] = value
+		inst[key] = value
 	end
 
 	inst.updateMenu = inst.updateMenu or function() end
 	table.insert(Menu.list, inst)
 
 	inst.font = lg.newImageFont("assets/fonts/default.png",
-		"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#.,!?: ]['%/=+ö?", 2)
+		"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#.,!?:]['%/=+ö?", 2)
 	lg.setFont(inst.font)
 
 	return inst
@@ -35,10 +36,12 @@ function Menu.initMenuAtFirstFrame(self)
 
 end
 
+
 --- Disables relative mouse mode so the cursor can navigate the menu.
 function Menu.setMouseMode(self)
 	lm.setRelativeMode(false)
 end
+
 
 --- Calls update() on each menu element that has an update function.
 function Menu.updateElements(self)
@@ -48,6 +51,7 @@ function Menu.updateElements(self)
 		end
 	end
 end
+
 
 --- Runs all per-frame menu logic.
 function Menu.update(self)
@@ -64,6 +68,7 @@ function Menu.applyDrawaingSettings(self)
 	lm.setVisible(false)
 end
 
+
 --- Calls draw() on each menu element that has a draw function.
 function Menu.drawElements(self)
 	for i, e in pairs(self.elements) do
@@ -72,6 +77,7 @@ function Menu.drawElements(self)
 		end
 	end
 end
+
 
 --- Draws the custom cursor sprite with hover and active states.
 function Menu.drawCursor(self)
@@ -91,13 +97,13 @@ function Menu.drawCursor(self)
 	lg.draw(img, mx,my, 0, 1,1, img:getWidth() * .5,img:getHeight() * .5)
 end
 
+
 --- Master menu draw call: applies settings, draws elements, then the cursor.
 function Menu.draw(self)
 	self:applyDrawaingSettings()
 	self:drawElements()
 	self:drawCursor()
 end
-
 
 
 --- Loads cursor images and instantiates all menu objects.
@@ -123,6 +129,7 @@ local function updateMenus()
 	end
 end
 
+
 function file:update()
 	updateMenus()
 end
@@ -136,9 +143,12 @@ local function drawMenus()
 	end
 end
 
+
 function file:draw()
 	drawMenus()
 end
 
 -- [[ RETURN ]] --
+
+
 return file

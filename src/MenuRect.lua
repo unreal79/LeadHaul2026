@@ -1,7 +1,8 @@
 -- Solid-colour rectangle element for use inside menus.
 local file = {priority = 15}
 
-MenuRect = { list = {} }
+MenuRect = {list = {}}
+
 
 --- Creates a solid coloured rectangle element.
 function MenuRect:new(color, x,y,w,h)
@@ -25,9 +26,12 @@ function MenuRect.drawRect(self)
 	lg.rectangle("fill", self.x,self.y, self.w,self.h)
 end
 
+
 --- Entry point for drawing the rect element.
 function MenuRect.draw(self)
 	self:drawRect()
 end
 -- [[ RETURN ]] --
+
+
 return file

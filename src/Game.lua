@@ -3,6 +3,7 @@ local file = {priority = -1}
 
 Game = {}
 
+
 --- Creates the Game singleton; sets initial state to "mainmenu".
 function Game:new()
 	local inst = Class:init(Game)
@@ -24,9 +25,12 @@ function file:init()
 	Game = Game:new()
 end
 
+
 --- Calls Game:update every frame.
 function file:update()
 	Game:update()
 end
 -- [[ RETURN ]] --
+
+
 return file

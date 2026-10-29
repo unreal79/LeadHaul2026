@@ -1,4 +1,5 @@
-local file = { priority = 0 }
+-- Gib particle: physics debris that bounces off the floor and fades out.
+local file = {priority = 0}
 
 local particle = {
 	preShrinkTimer = 7,
@@ -12,29 +13,33 @@ local particle = {
 	timerStart = false,
 }
 
-function particle.init( self )
+
+--- Initialises this particle when spawned.
+function particle.init(self)
 	local dir = random() * math.pi * 2
 	local horSpeed = random()
-	self.xSpeed = cos( dir ) * horSpeed
-	self.zSpeed = sin( dir ) * horSpeed
+	self.xSpeed = cos(dir) * horSpeed
+	self.zSpeed = sin(dir) * horSpeed
 
 	self.ySpeed = -random() * .8 - .4
 end
 
-function particle.update( self )
+
+--- Per-frame particle AI and behaviour update.
+function particle.update(self)
 
 	if self.timerStart then
-		self.preShrinkTimer = max( 0, self.preShrinkTimer - hdt )
+		self.preShrinkTimer = max(0, self.preShrinkTimer - hdt)
 	end
 	if self.preShrinkTimer == 0 then
-		self.timer = max( 0, self.timer - self.timerDecrease * hdt )
-		self.sprite:setScale( min( 1, self.timer ) * self.scale )
+		self.timer = max(0, self.timer - self.timerDecrease * hdt)
+		self.sprite:setScale(min(1, self.timer) * self.scale)
 	end
 
 	self.ySpeed = self.ySpeed + self.gravity * hdt
 
 	self.y = self.y + self.ySpeed * hdt
-	self:move( self.xSpeed * hdt,self.ySpeed * hdt,self.zSpeed * hdt )
+	self:move(self.xSpeed * hdt,self.ySpeed * hdt,self.zSpeed * hdt)
 
 	if self.y > 0 then
 		self.y = 0
@@ -50,10 +55,11 @@ function particle.update( self )
 	end
 
 	self.anim:play()
-	self.sprite:applyAnimation( self.anim )
+	self.sprite:applyAnimation(self.anim)
 end
 
 
 particle_gib = particle
+
 
 return file

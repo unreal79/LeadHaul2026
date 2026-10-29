@@ -1,10 +1,11 @@
 -- 9-slice button widget with hover state and a click callback for menus.
 local file = {priority = 15}
 
-MenuButton = { list = {} }
+MenuButton = {list = {}}
 
 i_menuButton = lg.newImage("assets/hud/button.png")
 i_menuButtonHover = lg.newImage("assets/hud/buttonHover.png")
+
 
 --- Creates a button with label, bounds, and a callback function to fire on click.
 function MenuButton:new(func, label, x,y,w,h)
@@ -55,12 +56,14 @@ function MenuButton.setHover(self)
 	my < self.y + self.h
 end
 
+
 --- Fires the callback when the button is hovered and the select action fires.
 function MenuButton.activateButton(self)
 	if self.hover and Controller:isMenuSelecting() then
 		self.func()
 	end
 end
+
 
 --- Runs hover detection and click activation.
 function MenuButton.update(self)
@@ -90,6 +93,7 @@ function MenuButton.drawBox(self)
 	lg.draw(texture, self.botRightQuad, self.x + self.w - self.quadSize,self.y + self.h - self.quadSize)
 end
 
+
 --- Draws the button label text centred within the button bounds.
 function MenuButton.drawLabel(self)
 	local stringHeight = 14
@@ -98,10 +102,13 @@ function MenuButton.drawLabel(self)
 	lg.printf(self.label, self.x,self.y + (self.h - stringHeight) * .5, self.w, "center")
 end
 
+
 --- Draws the button box and label.
 function MenuButton.draw(self)
 	self:drawBox()
 	self:drawLabel()
 end
 -- [[ RETURN ]] --
+
+
 return file

@@ -1,7 +1,8 @@
 -- Timed on-screen text messages displayed at the centre of the screen.
 local file = {priority = 10, renderAfter = true}
 
-Message = { list = {} }
+Message = {list = {}}
+
 
 --- Creates a new timed on-screen message string.
 function Message:new(str, timer)
@@ -25,6 +26,7 @@ function Message.dissapear(self)
 	end
 end
 
+
 --- Runs per-frame message timer update.
 function Message.update(self)
 	self:dissapear()
@@ -40,8 +42,9 @@ end
 --- Loads the message font.
 function file:init()
 	Message.font = lg.newImageFont("assets/fonts/default.png",
-		"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#.,!?: ]['%/=+ö?", 2)
+		"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#.,!?:]['%/=+ö?", 2)
 end
+
 
 local function _updateMessages()
 	for i, m in pairs(Message.list) do
@@ -49,9 +52,11 @@ local function _updateMessages()
 	end
 end
 
+
 function file:update()
 	_updateMessages()
 end
+
 
 local function _drawMessages()
 	local w,h = Screen.width,Screen.height
@@ -69,9 +74,10 @@ local function _drawMessages()
 	end
 end
 
+
 function file:draw()
 	_drawMessages()
 end
 
--- [[ RETURN ]] --
+
 return file

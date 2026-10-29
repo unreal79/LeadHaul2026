@@ -1,4 +1,5 @@
-local file = { priority = 0 }
+-- Powder Monkey enemy: fast melee attacker that chases the player.
+local file = {priority = 0}
 
 
 local enemy = {
@@ -21,18 +22,20 @@ local enemy = {
 	attackTime = .2
 }
 
-function enemy.update( self )
+
+--- Per-frame enemy AI and behaviour update.
+function enemy.update(self)
 	self.timer = self.timer + hdt
 
-	local dist = math.dist( self.x,self.z, Player.x,Player.z )
+	local dist = math.dist(self.x,self.z, Player.x,Player.z)
 
 	if self.state == "idle" then
-		self.sprite:applyAnimation( self.idleAnim )
+		self.sprite:applyAnimation(self.idleAnim)
 	end
 
 	if self.state == "wander" then
-		self.sprite:applyAnimation( self.runAnim )
-		self:wander( )
+		self.sprite:applyAnimation(self.runAnim)
+		self:wander()
 
 		if dist < self.attackDist then
 			self.timer = 0
@@ -45,8 +48,8 @@ function enemy.update( self )
 	end
 
 	if self.state == "chase" then
-		self.sprite:applyAnimation( self.runAnim )
-		self:chase( )
+		self.sprite:applyAnimation(self.runAnim)
+		self:chase()
 
 		if dist < self.attackDist then
 			self.timer = 0
@@ -60,11 +63,11 @@ function enemy.update( self )
 
 	if self.state == "attackAnticipation" then
 		if self.timer < self.attackWindup then
-			self.sprite:applyAnimation( self.fireAnticipationAnim )
+			self.sprite:applyAnimation(self.fireAnticipationAnim)
 		else
 
 			if dist < self.attackDist then
-				Player:damage( self.meleeDamage )
+				Player:damage(self.meleeDamage)
 			end
 
 			self.timer = 0
@@ -74,7 +77,7 @@ function enemy.update( self )
 
 	if self.state == "attack" then
 		if self.timer < self.attackTime then
-			self.sprite:applyAnimation( self.fireAnim )
+			self.sprite:applyAnimation(self.fireAnim)
 		else
 			self.timer = 0
 			self.state = "wander"

@@ -1,7 +1,7 @@
 -- Player HUD: crosshair, health/armor/ammo bars, key icons, boss health.
 local file = {priority = 11, renderAfter = true}
 
-Hud = { }
+Hud = {}
 
 
 --- Creates the HUD singleton with the image font and default scale state.
@@ -15,7 +15,7 @@ function Hud:new()
 	inst.w,inst.h = inst.defaultW / inst.scale, inst.defaultH / inst.scale
 
 	inst.font = lg.newImageFont("assets/fonts/default.png",
-		"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#.,!?: ]['%/=+ö?", 2)
+		"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#.,!?:]['%/=+ö?", 2)
 	lg.setFont(inst.font)
 
 	return inst
@@ -48,12 +48,14 @@ function Hud.drawScreen(self)
 	lg.setShader()
 end
 
+
 --- Sets the font and scales the transform to HUD-space coordinates.
 function Hud.applyHudDrawingSettings(self)
 	lg.setFont(self.font)
 	self:scaleCoords(Screen.width / self.defaultW * self.scale,
 			Screen.height / self.defaultH * self.scale)
 end
+
 
 --- Draws the weapon crosshair with kick recoil and charge rotation effects.
 function Hud.drawCrosshair(self)
@@ -91,6 +93,7 @@ function Hud.drawCrosshair(self)
 
 end
 
+
 --- Draws the player health bar and numeric value.
 function Hud.drawHealth(self)
 	local fontSpacing = 2
@@ -111,6 +114,7 @@ function Hud.drawHealth(self)
 
 end
 
+
 --- Draws the player armor bar and numeric value.
 function Hud.drawArmor(self)
 	local fontSpacing = 2
@@ -130,6 +134,7 @@ function Hud.drawArmor(self)
 	lg.print(str, x + fontSpacing,y)
 
 end
+
 
 --- Draws the current weapon ammo bar and numeric value.
 function Hud.drawAmmo(self)
@@ -152,10 +157,11 @@ function Hud.drawAmmo(self)
 
 end
 
+
 --- Draws collected key icons in the bottom-right corner.
 function Hud.drawKeys(self)
-	local imgs = { i_hudRedKey,i_hudGreenKey,i_hudBlueKey }
-	local keys = { "red","green","blue" }
+	local imgs = {i_hudRedKey,i_hudGreenKey,i_hudBlueKey}
+	local keys = {"red","green","blue"}
 	local spacing = 18
 	local x,y = self.w - 18, self.h - 30
 
@@ -170,6 +176,7 @@ function Hud.drawKeys(self)
 		end
 	end
 end
+
 
 --- Draws the boss health bar when an active and non-idle boss is present.
 function Hud.drawBossHealth(self)
@@ -192,11 +199,13 @@ function Hud.drawBossHealth(self)
 	end
 end
 
+
 --- Resets the cumulative HUD scale factors to 1.
 function Hud.resetScale(self)
 	self.scaleX = 1
 	self.scaleY = 1
 end
+
 
 --- Draws the end-game graphic after the final boss is killed on the last level.
 function Hud.drawEndGraphic(self)
@@ -207,6 +216,7 @@ function Hud.drawEndGraphic(self)
 		lg.draw(img, self.w * .5,0, 0, 1,1, img:getWidth() * .5,0)
 	end
 end
+
 
 --- Master HUD draw call: resets scale, draws the 3-D scene, then all HUD elements.
 function Hud.draw(self)
@@ -237,10 +247,13 @@ function file:init()
 	Hud = Hud:new()
 end
 
+
 --- Calls Hud:draw every frame.
 function file:draw()
 	Hud:draw()
 end
 
 -- [[ RETURN ]] --
+
+
 return file

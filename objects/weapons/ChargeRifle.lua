@@ -1,7 +1,8 @@
-local file = { priority = .1 }
+-- Charge rifle weapon: penetrating beam that requires a charge-up period.
+local file = {priority = .1}
 
-mod_chargerifle = g3d.newModel( "assets/models/chargerifle.obj", "assets/textures/chargerifle.png",
-	{ 2,0,2 }, nil ,{ .00075,.00075,.00075 } )
+mod_chargerifle = g3d.newModel("assets/models/chargerifle.obj", "assets/textures/chargerifle.png",
+	{2,0,2}, nil ,{.00075,.00075,.00075})
 
 local weapon = {
 	name = "Chargerifle",
@@ -15,16 +16,16 @@ local weapon = {
 	shotCount = 1,
 	chargeTime = .45,
 	penetrating = true,
-	muzzleFlash = Animation:new( "assets/muzzleFlashes/chargerifle.png", .2 ),
+	muzzleFlash = Animation:new("assets/muzzleFlashes/chargerifle.png", .2),
 	muzzleOffset = .004,
 	muzzleFlashTime = 1.25,
-	sound = Sound:new( "assets/audio/chargerifle.wav", 1, 0,0,0 ),
-	chargeSound = Sound:new( "assets/audio/charge.wav", 1, 0,0,0 ),
+	sound = Sound:new("assets/audio/chargerifle.wav", 1, 0,0,0),
+	chargeSound = Sound:new("assets/audio/charge.wav", 1, 0,0,0),
 
 	crosshair = {
-		img = lg.newImage( "assets/hud/crosshairChargerifle.png" ),
+		img = lg.newImage("assets/hud/crosshairChargerifle.png"),
 		count = 4,
-		angPosOffset = rad( 45 ),
+		angPosOffset = rad(45),
 		angRotOffset = math.pi,
 		posOffset = 3
 	},
@@ -32,5 +33,6 @@ local weapon = {
 
 
 weapon_chargerifle = weapon
+
 
 return file

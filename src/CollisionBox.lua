@@ -1,12 +1,12 @@
 -- Axis-aligned bounding boxes for physics, collision, and hit detection.
 local file = {priority = 10}
 
-CollisionBox = { list = {} }
+CollisionBox = {list = {}}
 
 
 --- Creates an AABB centered at (x,y,z) with the given half-dimensions.
 function CollisionBox:new(x,y,z, w,h,l)
-	local inst = Class:init(CollisionBox, Entity, { x,y,z })
+	local inst = Class:init(CollisionBox, Entity, {x,y,z})
 
 	inst.w = w * .5
 	inst.h = h or .5
@@ -110,6 +110,7 @@ end
 function CollisionBox.setCollisionFilter(self, filter)
 	self.collisionFilter = filter
 end
+
 
 function CollisionBox.destroy(self)
 	Entity.destroy(self)

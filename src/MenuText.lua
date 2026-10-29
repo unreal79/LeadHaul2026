@@ -1,14 +1,15 @@
 -- Text label element with a drop shadow for use inside menus.
 local file = {priority = 15}
 
-MenuText = { list = {} }
+MenuText = {list = {}}
+
 
 --- Creates a text element with colour, alignment, position, and optional scale.
 function MenuText:new(label, color, x,y, align, r,sx,sy)
 	local inst = Class:init(MenuText)
 
 	inst.label = label
-	inst.color = color or { 1,1,1,1 }
+	inst.color = color or {1,1,1,1}
 	inst.x = x or "center"
 	inst.y = y or 0
 	inst.align = align or "center"
@@ -39,9 +40,12 @@ function MenuText.drawLabel(self)
 	lg.printf(self.label, x,self.y, w, self.align, self.r, self.sx,self.sy)
 end
 
+
 --- Entry point for drawing the text element.
 function MenuText.draw(self)
 	self:drawLabel()
 end
 -- [[ RETURN ]] --
+
+
 return file

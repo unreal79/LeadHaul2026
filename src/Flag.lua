@@ -1,7 +1,8 @@
 -- Simple boolean event flags used to track level-wide state (e.g. switches activated).
 local file = {priority = .1}
 
-Flag = { list = {} }
+Flag = {list = {}}
+
 
 --- Creates a new flag with the given ID and adds it to the global list.
 function Flag:new(id)
@@ -32,4 +33,6 @@ function Flag.destroy(self)
 	removeFromTable(Flag.list, self)
 end
 -- [[ RETURN ]] --
+
+
 return file

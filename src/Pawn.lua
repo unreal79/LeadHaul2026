@@ -1,11 +1,12 @@
 -- Mobile character base with a collision box and multi-step environment collision.
 local file = {priority = 0}
 
-Pawn = { list = {} }
+Pawn = {list = {}}
+
 
 --- Creates a pawn with a world-filter collision box at the given position.
 function Pawn:new(x,y,z, w,h)
-	local inst = Class:init(Pawn, Entity, { x,y,z })
+	local inst = Class:init(Pawn, Entity, {x,y,z})
 
 	local w,h = w or .1, h or (0.7 * 2)
 	inst.collisionBox = CollisionBox:new(inst.x,inst.y,inst.z, w,h,w)
@@ -40,6 +41,7 @@ function Pawn.collideWithEnvironment(self)
 	self:setPos(x,y,z)
 end
 
+
 --- Runs per-frame environment collision resolution.
 function Pawn.update(self)
 	self:collideWithEnvironment()
@@ -60,6 +62,7 @@ function Pawn.move(self, x,y,z)
 	end
 end
 
+
 --- Removes the pawn and its collision box from the world.
 function Pawn.destroy(self)
 	Entity.destroy(self)
@@ -69,4 +72,6 @@ function Pawn.destroy(self)
 	removeFromTable(Pawn.list, self)
 end
 -- [[ RETURN ]] --
+
+
 return file

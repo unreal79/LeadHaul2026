@@ -1,13 +1,13 @@
 -- Animated ceiling fan that populates wind tiles in all four cardinal directions.
 local file = {priority = 1}
 
-Fan = { list = {} }
+Fan = {list = {}}
 
 
 --- Casts wind tiles in the four cardinal directions until blocked by a wall or door.
 function Fan.addWind(self)
     for dir = 0, math.pi * 1.5, math.pi * .5 do
-        local cursor = { x = self.x + cos(dir),z = self.z + sin(dir) }
+        local cursor = {x = self.x + cos(dir),z = self.z + sin(dir)}
         local priority = 1
 
         while not World:isOccluded(cursor.x,cursor.z) do
@@ -32,7 +32,7 @@ end
 
 --- Creates a fan with force, animated blade model, and a looping swing sound.
 function Fan:new(force, x,z)
-	local inst = Class:init(Fan, Entity, { x,0,z })
+	local inst = Class:init(Fan, Entity, {x,0,z})
 
     inst.force = force
     inst.timer = 0
@@ -40,7 +40,7 @@ function Fan:new(force, x,z)
     inst.model = mod_cube:clone()
     inst.model:setTranslation(inst.x + .5,-.5,inst.z + .5)
 
-    inst.frames = { i_fanFrame1,i_fanFrame2 }
+    inst.frames = {i_fanFrame1,i_fanFrame2}
     inst.frameIndex = 1
     inst.frameTime = 1 / (force * 20) + .04
 
@@ -102,7 +102,7 @@ end
 function file:init()
     sound_fanSwing = Sound:new("assets/audio/fanswing.wav", 1)
 
-    mod_cube = g3d.newModel("assets/models/cube.obj", "assets/textures/doorUnlocked.png", { 2,0,2 }, nil ,{ .52,.52,.52 })
+    mod_cube = g3d.newModel("assets/models/cube.obj", "assets/textures/doorUnlocked.png", {2,0,2}, nil ,{.52,.52,.52})
     i_fanFrame1 = lg.newImage("assets/textures/fan1.png")
     i_fanFrame2 = lg.newImage("assets/textures/fan2.png")
 end

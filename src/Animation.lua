@@ -1,7 +1,7 @@
 -- Sprite-sheet animations mapped to g3d quad models (one model per frame).
 local file = {priority = 0}
 
-Animation = { list = {} }
+Animation = {list = {}}
 
 
 --- Builds a g3d quad model for each animation frame using per-frame UV slices.
@@ -13,15 +13,15 @@ local function buildModels(inst)
 		local nu = i * inst.frameWidth
 
 		local verts = {
-			{ -.5, .5, 0, u,1 },
-			{ .5, .5, 0, nu,1 },
-			{ .5, -.5, 0, nu,0 },
-			{ -.5, -.5, 0, u,0 },
-			{ -.5, .5, 0, u,1 },
-			{ .5, -.5, 0, nu,0 }
+			{-.5, .5, 0, u,1},
+			{.5, .5, 0, nu,1},
+			{.5, -.5, 0, nu,0},
+			{-.5, -.5, 0, u,0},
+			{-.5, .5, 0, u,1},
+			{.5, -.5, 0, nu,0}
 		}
 
-		models[ i ] = g3d.newModel(verts, inst.img)
+		models[i] = g3d.newModel(verts, inst.img)
 	end
 
 	return models
@@ -70,7 +70,7 @@ function Animation.play(self)
 
 	local index = floor(self.timer / self.playTime * self.frames) + 1
 
-	self.model = self.models[ index ]
+	self.model = self.models[index]
 end
 
 

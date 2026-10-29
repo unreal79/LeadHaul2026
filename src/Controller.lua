@@ -167,7 +167,7 @@ function Controller.getSwappedWeapon(self, index)
 	}
 
 	if index then
-		return weapons[ index ]
+		return weapons[index]
 	end
 
 	local newWeapon

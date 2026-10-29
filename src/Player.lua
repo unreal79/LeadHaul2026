@@ -3,9 +3,10 @@ local file = {priority = 0}
 
 Player = {}
 
+
 --- Creates the Player pawn with stats, weapons, ammo, camera, and audio settings.
 function Player:new()
-	local inst = Class:init(Player, Pawn, { 3,0,3 })
+	local inst = Class:init(Player, Pawn, {3,0,3})
 
 	inst.cam = {
 		eyeLevel = .495,
@@ -28,7 +29,7 @@ function Player:new()
 	inst.friction = 10
 	inst.acceleration = 15 + inst.friction
 	inst.maxSpeed = 3.5
-	inst.velocity = { x = 0, y = 0, z = 0 }
+	inst.velocity = {x = 0, y = 0, z = 0}
 	inst.gravity = 5
 
 	inst.stepTimer = 0
@@ -63,10 +64,10 @@ function Player:new()
 	inst.meleeSound:setRelative(true)
 
 	inst.ammo = {
-		{ name = "bullets", count = 300, maxCount = 300 },
-		{ name = "shells", count = 50, maxCount = 50 },
-		{ name = "energy", count = 300, maxCount = 300 },
-		{ name = "explosives", count = 30, maxCount = 30 }
+		{name = "bullets", count = 300, maxCount = 300},
+		{name = "shells", count = 50, maxCount = 50},
+		{name = "energy", count = 300, maxCount = 300},
+		{name = "explosives", count = 30, maxCount = 30}
 	}
 
 	inst.weapons = {
@@ -90,10 +91,12 @@ function Player.hasKey(self, key)
 	return false
 end
 
+
 --- Adds a key colour to the player's key ring.
 function Player.pickupKey(self, key)
 	table.insert(self.keys, key)
 end
+
 
 --- Enables or disables the golden melee upgrade and swaps the ViewModel melee model.
 function Player.setGoldenMelee(self, golden)
@@ -106,13 +109,14 @@ function Player.setGoldenMelee(self, golden)
 	end
 end
 
+
 --- Resets health, armor, weapons, ammo, and keys to their initial values.
 function Player.setToStartState(self)
 	self.health = self.maxHealth
 	self.armor = 0
 	self:setGoldenMelee(false)
 
-	self.weapons = { "Pistol" }
+	self.weapons = {"Pistol"}
 	self.keys = {}
 
 	self.ammo[1].count = 100
@@ -138,8 +142,9 @@ function Player.look(self)
 	local tilt = self.cam.tilt + Juice:getRotation() + .00001
 	tilt = tilt * sin(self.cam.pitch + rad(90))
 
-	g3d.camera.up = { cos(self.cam.dir) * tilt, -sin(self.cam.pitch + rad(90)) / abs(tilt), -sin(self.cam.dir) * tilt }
+	g3d.camera.up = {cos(self.cam.dir) * tilt, -sin(self.cam.pitch + rad(90)) / abs(tilt), -sin(self.cam.dir) * tilt}
 end
+
 
 --- Applies movement key input to player velocity and plays footstep sounds.
 function Player.walk(self)
@@ -178,6 +183,7 @@ function Player.walk(self)
 	end
 end
 
+
 --- Animates the camera height and tilt based on the player's movement speed.
 function Player.viewBob(self)
 	local speed = math.dist(0,0, Player.velocity.x,Player.velocity.z) / Player.maxSpeed
@@ -189,6 +195,7 @@ function Player.viewBob(self)
 	Player.cam.height = Player.cam.eyeLevel + abs(bob) * bobFactor * speed
 	Player.cam.tilt = bob * tiltFactor
 end
+
 
 --- Applies gravity each frame and clamps the player to the floor plane.
 function Player.fall(self)
@@ -206,6 +213,7 @@ function Player.fall(self)
 		self.velocity.y = 0
 	end
 end
+
 
 --- Positions the g3d camera and Love2D audio listener at the player's eye level.
 function Player.parentCamera(self)
@@ -229,6 +237,7 @@ function Player.parentCamera(self)
 
 	g3d.camera.updateProjectionMatrix()
 end
+
 
 --- Handles weapon charging, firing, hitscan/projectile logic, and hit particle effects.
 function Player.fire(self)
@@ -380,6 +389,7 @@ function Player.fire(self)
 
 end
 
+
 --- Handles melee swing timer, enemy range check, and forward dash movement.
 function Player.melee(self)
 	local meleeTime = self.meleeGolden and self.meleeGoldenTime or self.meleeTime
@@ -414,6 +424,7 @@ function Player.melee(self)
 	sin(self.meleeDir) * self.meleeSpeed * hdt)
 end
 
+
 --- Handles weapon switching by hotkey, scroll wheel, or direct index.
 function Player.switchWeapon(self, index)
 	local newWeapon = Controller:getSwappedWeapon(index)
@@ -432,12 +443,14 @@ function Player.switchWeapon(self, index)
 	self.switchWeaponTimer = max(0, self.switchWeaponTimer - hdt / self.switchWeaponTimerMax)
 end
 
+
 --- Transitions the game to the paused state when the pause key is pressed.
 function Player.pause(self)
 	if Controller:toggledPause() then
 		Game.state = "paused"
 	end
 end
+
 
 --- Runs all per-frame player systems in order.
 function Player.update(self)
@@ -489,4 +502,6 @@ function file:init()
 	Player = Player:new()
 end
 -- [[ RETURN ]] --
+
+
 return file

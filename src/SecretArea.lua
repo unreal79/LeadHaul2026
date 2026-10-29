@@ -1,11 +1,12 @@
 -- Secret area triggers that detect player proximity and update the secrets counter.
 local file = {priority = 0}
 
-SecretArea = { list = {}, totalSecrets = 0, secretsFound = 0 }
+SecretArea = {list = {}, totalSecrets = 0, secretsFound = 0}
+
 
 --- Creates a secret area trigger at the given tile.
 function SecretArea:new(x,z)
-	local inst = Class:init(SecretArea, Entity, { x,0,z })
+	local inst = Class:init(SecretArea, Entity, {x,0,z})
 
     inst.radius = 1.2
     inst.triggered = false
@@ -33,6 +34,7 @@ function SecretArea.checkForPlayer(self)
     end
 end
 
+
 --- Runs per-frame proximity check.
 function SecretArea.update(self)
     self:checkForPlayer()
@@ -54,4 +56,6 @@ function file:init()
     sound_secretRevealed = Sound:new("assets/audio/secretrevealed.wav", 1)
 end
 -- [[ RETURN ]] --
+
+
 return file

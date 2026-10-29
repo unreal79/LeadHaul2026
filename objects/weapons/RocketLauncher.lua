@@ -1,7 +1,8 @@
-local file = { priority = .1 }
+-- Rocket launcher weapon: fires explosive projectiles with area damage.
+local file = {priority = .1}
 
-mod_chargerifle = g3d.newModel( "assets/models/rocketlauncher.obj", "assets/textures/rocketlauncher.png",
-	{ 2,0,2 }, nil ,{ .0006,.0006,.0006 } )
+mod_chargerifle = g3d.newModel("assets/models/rocketlauncher.obj", "assets/textures/rocketlauncher.png",
+	{2,0,2}, nil ,{.0006,.0006,.0006})
 
 local weapon = {
 	name = "Cannon",
@@ -17,14 +18,14 @@ local weapon = {
 	shotCount = 1,
 	chargeTime = 0,
 	projectile = projectile_playerrocket,
-	muzzleFlash = Animation:new( "assets/muzzleFlashes/rocketlauncher.png", .2 ),
+	muzzleFlash = Animation:new("assets/muzzleFlashes/rocketlauncher.png", .2),
 	muzzleOffset = .003,
-	sound = Sound:new( "assets/audio/cannon.wav", 1, 0,0,0 ),
+	sound = Sound:new("assets/audio/cannon.wav", 1, 0,0,0),
 
 	crosshair = {
-		img = lg.newImage( "assets/hud/crosshairRocketlauncher.png" ),
+		img = lg.newImage("assets/hud/crosshairRocketlauncher.png"),
 		count = 4,
-		angPosOffset = rad( 45 ),
+		angPosOffset = rad(45),
 		angRotOffset = math.pi,
 		posOffset = 3
 	},
@@ -32,5 +33,6 @@ local weapon = {
 
 
 weapon_rocketlauncher = weapon
+
 
 return file

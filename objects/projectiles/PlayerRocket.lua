@@ -1,4 +1,5 @@
-local file = { priority = 0 }
+-- Player rocket: friendly explosive with area-of-effect damage.
+local file = {priority = 0}
 
 local projectile = {
 	friendly = true,
@@ -13,10 +14,13 @@ local projectile = {
 	}
 }
 
-function projectile.init( self )
-	self.anim = Animation:new( lg.newImage( "assets/projectiles/playerrocket.png" ), .25 )
+
+--- Initialises this projectile when spawned.
+function projectile.init(self)
+	self.anim = Animation:new(lg.newImage("assets/projectiles/playerrocket.png"), .25)
 end
 
 projectile_playerrocket = projectile
+
 
 return file

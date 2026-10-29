@@ -1,4 +1,5 @@
-local file = { priority = 0 }
+-- Cooper bullet: rapid-fire enemy projectile.
+local file = {priority = 0}
 
 local projectile = {
 	friendly = false,
@@ -8,10 +9,13 @@ local projectile = {
 	scale = .5
 }
 
-function projectile.init( self )
-	self.anim = Animation:new( lg.newImage( "assets/projectiles/cooper.png" ), .25 )
+
+--- Initialises this projectile when spawned.
+function projectile.init(self)
+	self.anim = Animation:new(lg.newImage("assets/projectiles/cooper.png"), .25)
 end
 
 projectile_cooper = projectile
+
 
 return file

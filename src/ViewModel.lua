@@ -1,29 +1,30 @@
 -- First-person weapon view model with idle sway, kick, charge, bob, and melee animations.
 local file = {priority = 10}
 
-ViewModel = { }
+ViewModel = {}
 
 local verts = {
-	{ 0, .5, -.5, 0,1 },
-	{ 0, .5, .5, 1,1 },
-	{ 0, -.5, .5, 1,0 },
-	{ 0, .5, -.5, 0,1 },
-	{ 0, -.5, -.5, 0,0 },
-	{ 0, -.5, .5, 1,0 }
+	{0, .5, -.5, 0,1},
+	{0, .5, .5, 1,1},
+	{0, -.5, .5, 1,0},
+	{0, .5, -.5, 0,1},
+	{0, -.5, -.5, 0,0},
+	{0, -.5, .5, 1,0}
 }
+
 
 --- Creates the ViewModel singleton with flash model and zeroed offset/rotation.
 function ViewModel:new()
 	local inst = Class:init(ViewModel)
 
 	inst.flashScale = .003
-	inst.flashModel = g3d.newModel(verts, i_error, nil, nil ,{ inst.flashScale,inst.flashScale,inst.flashScale })
+	inst.flashModel = g3d.newModel(verts, i_error, nil, nil ,{inst.flashScale,inst.flashScale,inst.flashScale})
 
 	inst.meleeModel = mod_melee
 
 	inst.fov = rad(50)
-	inst.offset = { x = 0, y = 0, z = 0 }
-	inst.rotation = { x = 0, y = 0, z = 0 }
+	inst.offset = {x = 0, y = 0, z = 0}
+	inst.rotation = {x = 0, y = 0, z = 0}
 
 	inst.afterKickOffset = 0
 	inst.outOfAmmo = false
@@ -137,6 +138,7 @@ function ViewModel.setOffset(self)
 	self.offset.z = z
 end
 
+
 --- Computes the weapon rotation from after-kick and melee swing.
 function ViewModel.setRotation(self)
 	local x,y,z = 0,0,0
@@ -183,6 +185,7 @@ function ViewModel.setRotation(self)
 
 end
 
+
 --- Scales the muzzle-flash model based on elapsed time since the last shot.
 function ViewModel.updateMuzzleFlash(self)
 	local flashTime = .15 * (Player.weapon.muzzleFlashTime or 1)
@@ -203,6 +206,7 @@ function ViewModel.updateMuzzleFlash(self)
 	end
 end
 
+
 --- Animates the melee blade position and rotation during a swing.
 function ViewModel.updateMeleeModel(self)
 	local x,y,z = 0, .0015, .00095
@@ -219,6 +223,7 @@ function ViewModel.updateMeleeModel(self)
 	self.meleeModel:setTranslation(x,y,z)
 	self.meleeModel:setRotation(xr,yr,zr)
 end
+
 
 --- Runs all per-frame ViewModel offset, rotation, and model updates.
 function ViewModel.update(self)
@@ -254,6 +259,7 @@ function ViewModel.setTranslation(self)
 	Player.weapon.model:setRotation(xr,yr,zr)
 end
 
+
 --- Draws the weapon, muzzle flash, and melee models in first-person view.
 function ViewModel.draw(self)
 	if Game.state == "playing" then
@@ -274,10 +280,12 @@ function file:init()
 	ViewModel = ViewModel:new()
 end
 
+
 --- Calls ViewModel:update every frame.
 function file:update()
 	ViewModel:update()
 end
+
 
 --- Calls ViewModel:draw when the game is in the playing state.
 function file:draw()
@@ -287,4 +295,6 @@ function file:draw()
 end
 
 -- [[ RETURN ]] --
+
+
 return file
