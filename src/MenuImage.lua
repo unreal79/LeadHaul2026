@@ -6,22 +6,22 @@ MenuImage = {list = {}}
 
 --- Creates a menu image element at the given screen position.
 function MenuImage:new(img, x,y)
-	local inst = Class:init(MenuImage)
+    local inst = Class:init(MenuImage)
 
-	inst.img = img
-	inst.x = x
-	inst.y = y
+    inst.img = img
+    inst.x = x
+    inst.y = y
 
-	table.insert(MenuImage.list, inst)
+    table.insert(MenuImage.list, inst)
 
-	return inst
+    return inst
 end
 
 
 --- Draws the image at its stored position.
 function MenuImage.draw(self)
-	lg.setColor(1,1,1)
-	lg.draw(self.img, self.x,self.y)
+    lg.setColor(1,1,1)
+    lg.draw(self.img, self.x,self.y)
 end
 
 

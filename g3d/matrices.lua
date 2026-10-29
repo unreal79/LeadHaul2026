@@ -110,8 +110,8 @@ function matrix:lookAtFrom(pos, target, up, orig_scale)
     local u_x, u_y, u_z = vectorCrossProduct(f_x,f_y,f_z, s_x,s_y,s_z)
 
     self[1], self[2], self[3]   = f_x*sx, s_x*sy, u_x*sz
-    self[5], self[6], self[7]   = f_y*sx, s_y*sy, u_y*sz 
-    self[9], self[10], self[11] = f_z*sx, s_z*sy, u_z*sz 
+    self[5], self[6], self[7]   = f_y*sx, s_y*sy, u_y*sz
+    self[9], self[10], self[11] = f_z*sx, s_z*sy, u_z*sz
 end
 
 ----------------------------------------------------------------------------------------------------

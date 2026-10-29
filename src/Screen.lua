@@ -6,39 +6,39 @@ Screen = {}
 
 --- Creates the Screen singleton with the off-screen render canvas.
 function Screen:new()
-	local inst = Class:init(Screen)
+    local inst = Class:init(Screen)
 
-	inst.baseWidth = 1280
-	inst.baseHeight = 720
-	inst.width = 640 * 3
-	inst.height = 360 * 3
+    inst.baseWidth = 1280
+    inst.baseHeight = 720
+    inst.width = 640 * 3
+    inst.height = 360 * 3
 
-	inst.canvas = lg.newCanvas(inst.width, inst.height)
+    inst.canvas = lg.newCanvas(inst.width, inst.height)
 
-	return inst
+    return inst
 end
 
 
 --- Resizes the canvas to the given fraction of 1920x1080.
 function Screen.setResolutionScale(self, scale)
-	local baseW,baseH = 1920,1080
-	self.width = baseW * scale
-	self.height = baseH * scale
+    local baseW,baseH = 1920,1080
+    self.width = baseW * scale
+    self.height = baseH * scale
 
-	self.canvas = lg.newCanvas(self.width, self.height)
+    self.canvas = lg.newCanvas(self.width, self.height)
 end
 
 
 --- Sets the off-screen canvas as the active Love2D render target.
 function Screen.applySettings(self)
-	-- Respect an already active render target (used by the full-screen post-process pipeline).
-	-- If main.lua has already set begotten_canvas, we must not swap the draw target here.
-	if lg.getCanvas() ~= nil then
-		return
-	end
+    -- Respect an already active render target (used by the full-screen post-process pipeline).
+    -- If main.lua has already set begotten_canvas, we must not swap the draw target here.
+    if lg.getCanvas() ~= nil then
+        return
+    end
 
-	lg.setCanvas({self.canvas, depth = true})
-	lg.clear(0,0,0,0)
+    lg.setCanvas({self.canvas, depth = true})
+    lg.clear(0,0,0,0)
 end
 
 
@@ -50,25 +50,25 @@ end
 
 --- Called each draw frame to activate the off-screen render canvas.
 function Screen.draw(self)
-	self:applySettings()
+    self:applySettings()
 end
 
 
 --- Initializes the Screen singleton.
 function file:init()
-	Screen = Screen:new()
+    Screen = Screen:new()
 end
 
 
 --- Calls Screen:update every frame.
 function file:update()
-	Screen:update()
+    Screen:update()
 end
 
 
 --- Calls Screen:draw every frame.
 function file:draw()
-	Screen:draw()
+    Screen:draw()
 end
 
 

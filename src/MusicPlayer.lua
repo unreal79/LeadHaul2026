@@ -6,65 +6,65 @@ MusicPlayer = {}
 
 --- Creates the MusicPlayer singleton and loads the default song.
 function MusicPlayer:new()
-	local inst = Class:init(MusicPlayer)
-	inst.volume = 1
-	inst:setSong(la.newSource("assets/audio/music/Song2.wav", "static"))
-	return inst
+    local inst = Class:init(MusicPlayer)
+    inst.volume = 1
+    inst:setSong(la.newSource("assets/audio/music/Song2.wav", "static"))
+    return inst
 end
 
 
 --- Starts playback of the current song.
 function MusicPlayer.play(self)
-	self.song:play()
+    self.song:play()
 end
 
 
 --- Starts playback only if the song is not already playing.
 function MusicPlayer.resume(self, song)
-	if not self.song:isPlaying() then
-		if song then
-			self:setSong(song)
-		end
+    if not self.song:isPlaying() then
+        if song then
+            self:setSong(song)
+        end
 
-		self:play()
-	end
+        self:play()
+    end
 end
 
 
 --- Stops playback of the current song.
 function MusicPlayer.stop(self)
-	self.song:stop()
+    self.song:stop()
 end
 
 
 --- Switches to a new song, stopping the old one if requested.
 function MusicPlayer.setSong(self, song, stop)
-	if song ~= self.song then
-		if stop then
-			self:stop()
-		end
+    if song ~= self.song then
+        if stop then
+            self:stop()
+        end
 
-		self.song = song
-		self.song:setVolume(self.volume)
-		self.song:setLooping(true)
+        self.song = song
+        self.song:setVolume(self.volume)
+        self.song:setLooping(true)
 
-		if self.song:getChannelCount() == 1 then
-			self.song:setRelative(true)
-		end
-	end
+        if self.song:getChannelCount() == 1 then
+            self.song:setRelative(true)
+        end
+    end
 end
 
 
 --- Sets the music volume and applies it immediately to the active song.
 function MusicPlayer.setVolume(self, value)
-	self.volume = value
-	self.song:setVolume(self.volume)
+    self.volume = value
+    self.song:setVolume(self.volume)
 end
 
 
 --- Initializes the MusicPlayer singleton.
 function file:init()
-	MusicPlayer = MusicPlayer:new()
+    MusicPlayer = MusicPlayer:new()
 end
 
 

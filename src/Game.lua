@@ -6,12 +6,12 @@ Game = {}
 
 --- Creates the Game singleton; sets initial state to "mainmenu".
 function Game:new()
-	local inst = Class:init(Game)
+    local inst = Class:init(Game)
 
-	lg.setMeshCullMode("back")
-	inst.state = "mainmenu" -- playing, gameover, mainmenu, paused, endscreen, settings, levelselect
+    lg.setMeshCullMode("back")
+    inst.state = "mainmenu" -- playing, gameover, mainmenu, paused, endscreen, settings, levelselect
 
-	return inst
+    return inst
 end
 
 
@@ -22,13 +22,13 @@ end
 
 --- Initializes the Game singleton.
 function file:init()
-	Game = Game:new()
+    Game = Game:new()
 end
 
 
 --- Calls Game:update every frame.
 function file:update()
-	Game:update()
+    Game:update()
 end
 
 

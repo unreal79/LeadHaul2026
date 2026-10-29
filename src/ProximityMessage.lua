@@ -6,40 +6,40 @@ ProximityMessage = {list = {}}
 
 --- Creates a proximity trigger at the given position with an optional radius.
 function ProximityMessage:new(msg, x,z, radius)
-	local inst = Class:init(ProximityMessage, Entity, {x,0,z})
+    local inst = Class:init(ProximityMessage, Entity, {x,0,z})
 
-	inst.radius = radius or 2
-	inst.messageString = msg
-	inst.sound = Sound:new("assets/audio/helpclick.wav")
-	inst.sound:setRelative(true)
+    inst.radius = radius or 2
+    inst.messageString = msg
+    inst.sound = Sound:new("assets/audio/helpclick.wav")
+    inst.sound:setRelative(true)
 
-	table.insert(ProximityMessage.list, inst)
+    table.insert(ProximityMessage.list, inst)
 
-	return inst
+    return inst
 end
 
 
 --- Displays the message and destroys this trigger when the player is close enough.
 function ProximityMessage.show(self)
-	if self:dist(Player) < self.radius then
-		Message:new(self.messageString, 7)
-		self.sound:play()
-		self:destroy()
-	end
+    if self:dist(Player) < self.radius then
+        Message:new(self.messageString, 7)
+        self.sound:play()
+        self:destroy()
+    end
 end
 
 
 --- Runs per-frame proximity check.
 function ProximityMessage.update(self)
-	self:show()
+    self:show()
 end
 
 
 --- Removes the trigger from the world and entity list.
 function ProximityMessage.destroy(self)
-	Entity.destroy(self)
+    Entity.destroy(self)
 
-	removeFromTable(ProximityMessage.list, self)
+    removeFromTable(ProximityMessage.list, self)
 end
 
 

@@ -4,13 +4,13 @@ function love.conf(t)
         DEBUG = false
     end
 
-	t.identity = "Lead haul"
-	t.title = "Lead haul"
-	t.console = true
-	t.window.vsync = true
-	t.window.depth = 16
-	t.window.msaa = 0
-	t.window.icon = "assets/icon.png"
-	t.window.width = 1280
-	t.window.height = 720
+    t.identity = "Lead haul"
+    t.title = "Lead haul"
+    t.console = true
+    t.window.vsync = true
+    t.window.depth = 16
+    t.window.msaa = 0
+    t.window.icon = "assets/icon.png"
+    t.window.width = 1280
+    t.window.height = 720
 end

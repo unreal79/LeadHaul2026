@@ -243,20 +243,20 @@ end
 
 -- quick and dirty clone function
 function model:clone()
-	local clone = g3d.newModel(
+    local clone = g3d.newModel(
         self.verts,
         self.texture,
         { self.translation[1],self.translation[2],self.translation[3] },
         { self.rotation[1],self.rotation[2],self.rotation[3] },
         { self.scale[1],self.scale[2],self.scale[3] }
-	)
+    )
 
-	return clone
+    return clone
 end
 
 function model:setTexture( texture )
-	self.texture = texture
-	self.mesh:setTexture(self.texture)
+    self.texture = texture
+    self.mesh:setTexture(self.texture)
 end
 
 return newModel

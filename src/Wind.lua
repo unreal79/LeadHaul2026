@@ -6,14 +6,14 @@ Wind = {map = lg.newCanvas(300,300):newImageData(), forceCap = 10, maxPriority =
 
 --- Writes a wind direction and force into the wind map canvas at the given tile.
 function Wind:new(dir, force, x,z, priority)
-	local inst = Class:init(Wind)
+    local inst = Class:init(Wind)
 
     local cr,cg,cb,ca = Wind.map:getPixel(x,z)
     if ca < priority then
         Wind.map:setPixel(x,z, (cos(dir) + 1) / 2, (sin(dir) + 1) / 2, force / Wind.forceCap, priority)
     end
 
-	return inst
+    return inst
 end
 
 

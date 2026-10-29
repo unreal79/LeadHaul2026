@@ -32,7 +32,7 @@ end
 
 --- Creates a fan with force, animated blade model, and a looping swing sound.
 function Fan:new(force, x,z)
-	local inst = Class:init(Fan, Entity, {x,0,z})
+    local inst = Class:init(Fan, Entity, {x,0,z})
 
     inst.force = force
     inst.timer = 0
@@ -52,9 +52,9 @@ function Fan:new(force, x,z)
     inst.swingSound:setAttenuationDistances(0, 5)
     inst.swingSound:start()
 
-	table.insert(Fan.list, inst)
+    table.insert(Fan.list, inst)
 
-	return inst
+    return inst
 end
 
 

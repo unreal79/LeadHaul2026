@@ -2,8 +2,8 @@
 local file = {priority = 0}
 
 local pickup = {
-	img = lg.newImage("assets/pickups/chargerifle.png"),
-	sound = Sound:new("assets/audio/weaponpickup.wav", 1),
+    img = lg.newImage("assets/pickups/chargerifle.png"),
+    sound = Sound:new("assets/audio/weaponpickup.wav", 1),
 }
 
 
@@ -14,21 +14,21 @@ end
 
 --- Applies the pickup effect to the player and destroys this instance.
 function pickup.pickup(self)
-	local amount = 50
-	local index = 3
-	local weapon = "Chargerifle"
+    local amount = 50
+    local index = 3
+    local weapon = "Chargerifle"
 
-	if Player.ammo[index].count < Player.ammo[index].maxCount or not contains(Player.weapons, weapon) then
-		Player.ammo[index].count = min(Player.ammo[index].maxCount, Player.ammo[index].count + amount)
+    if Player.ammo[index].count < Player.ammo[index].maxCount or not contains(Player.weapons, weapon) then
+        Player.ammo[index].count = min(Player.ammo[index].maxCount, Player.ammo[index].count + amount)
 
-		if not contains(Player.weapons, weapon) then
-			table.insert(Player.weapons, weapon)
-		end
+        if not contains(Player.weapons, weapon) then
+            table.insert(Player.weapons, weapon)
+        end
 
-		Player:switchWeapon(4)
+        Player:switchWeapon(4)
 
-		self:destroy()
-	end
+        self:destroy()
+    end
 end
 
 

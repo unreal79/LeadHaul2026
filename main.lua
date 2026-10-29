@@ -55,14 +55,14 @@ audioSources = {}
 
 
 function love.load()
-	lg.setDefaultFilter("nearest")
+    lg.setDefaultFilter("nearest")
 
-	FileHandler:requireFiles("src")
-	FileHandler:requireFiles("libs")
-	FileHandler:requireFiles("objects")
-	FileHandler:initScripts()
+    FileHandler:requireFiles("src")
+    FileHandler:requireFiles("libs")
+    FileHandler:requireFiles("objects")
+    FileHandler:initScripts()
 
-	love.window.setFullscreen(true)
+    love.window.setFullscreen(true)
 
     local w, h = lg.getDimensions()
     begotten_canvas = lg.newCanvas(w, h)
@@ -81,9 +81,9 @@ end
 
 
 function love.update(dt)
-	hdt = min(dt, 1 / 60) -- affects animation speed. 300 = slowmo
+    hdt = min(dt, 1 / 60) -- affects animation speed. 300 = slowmo
     time = time + hdt
-	FileHandler:updateScripts()
+    FileHandler:updateScripts()
 end
 
 
@@ -97,7 +97,7 @@ function love.draw(dt)
         lg.clear(0, 0, 0, 1)
         lg.setColor(1, 1, 1, 1)
 
-		FileHandler:drawScripts()
+        FileHandler:drawScripts()
     lg.setCanvas()
 
     -- === Apply Begotten post-process shader to the full canvas ===
@@ -114,23 +114,23 @@ function love.draw(dt)
     lg.push()
         lg.origin()
         lg.scale(1, 1)
-        lg.setShader(begotten_shader)
+        -- lg.setShader(begotten_shader)
             lg.setColor(1, 1, 1, 1)
             lg.draw(begotten_canvas, 0, 0, 0, lg.getWidth() / begotten_canvas:getWidth(), lg.getHeight() / begotten_canvas:getHeight())
-        lg.setShader()
+        -- lg.setShader()
     lg.pop()
 
     -- === Copy raw scene to prev_canvas for temporal ghosting next frame ===
     lg.setCanvas(prev_canvas)
-		lg.clear(0, 0, 0, 1)
-		lg.draw(begotten_canvas, 0, 0)
+        lg.clear(0, 0, 0, 1)
+        lg.draw(begotten_canvas, 0, 0)
     lg.setCanvas()
 
     -- === Draw HUD and overlay elements after the Begotten pass, without applying the shader again ===
     FileHandler:drawScriptsAfter()
 
-	-- FPS counter
-	lg.setColor(0, 0, 0.8)
-	lg.setFont(font_mplusrounded12)
-	lg.print("FPS: "..love.timer.getFPS()..", X: "..floor(Player.x)..", Z: "..floor(Player.z), 10,10)
+    -- FPS counter
+    lg.setColor(0, 0, 0.8)
+    lg.setFont(font_mplusrounded12)
+    lg.print("FPS: "..love.timer.getFPS()..", X: "..floor(Player.x)..", Z: "..floor(Player.z), 10,10)
 end
