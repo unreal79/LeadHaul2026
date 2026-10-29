@@ -27,7 +27,7 @@ font_mplusrounded16 = lg.newFont("assets/fonts/MPLUSRounded1c-Regular.ttf", 16)
 
 require("libs.errorhandler")
 utf8 = require("utf8")
-g3d = require( "g3d" )
+g3d = require("g3d")
 require("utils")
 
 fileHandler = require("libs.fileHandler")
@@ -36,6 +36,8 @@ local FLICKER_INTENSITY  = 0.03   -- 0 = no flicker,      1 = full flicker
 local WAVE_INTENSITY     = 2.5    -- 0 = no jitter,        1 = big wave distortion
 local CONTRAST_A         = 0.8    -- layer A: semi-contrasty (0=soft, 1=full binary)
 local CONTRAST_B         = 0.0    -- layer B: soft grayscale, blended at 50%/50%
+local COLOR_DARK        = {78/255, 23/255, 24/255}  -- sandal wood red
+local COLOR_LIGHT         = {212/255, 175/255, 55/255}  -- muted gold
 
 local begotten_canvas = nil
 local prev_canvas     = nil
@@ -51,22 +53,29 @@ function love.load()
 	fileHandler:requireFiles("objects")
 	fileHandler:initScripts()
 
-	love.window.setFullscreen( true )
+	love.window.setFullscreen(true)
 
     local w, h = lg.getDimensions()
     begotten_canvas = lg.newCanvas(w, h)
     prev_canvas     = lg.newCanvas(w, h)
     begotten_shader = lg.newShader("assets/shaders/begotten.glsl")
+    begotten_shader:send("flickerIntensity", FLICKER_INTENSITY)
+    begotten_shader:send("waveIntensity",    WAVE_INTENSITY)
+    begotten_shader:send("contrastA",        CONTRAST_A)
+    begotten_shader:send("contrastB",        CONTRAST_B)
+    begotten_shader:send("colorDark",        COLOR_DARK)
+    begotten_shader:send("colorLight",       COLOR_LIGHT)
     lg.setCanvas(prev_canvas)
         lg.clear(0, 0, 0, 1)
     lg.setCanvas()
 end
 
+
 function love.update(dt)
-	hdt = min( dt, 1 / 30 )
-	-- time = time + hdt -- TODO del
+	hdt = min(dt, 1 / 60) -- affects animation speed. 300 = slowmo
 	fileHandler:updateScripts()
 end
+
 
 function love.draw(dt)
     if not begotten_canvas or not prev_canvas or not begotten_shader then
@@ -85,10 +94,6 @@ function love.draw(dt)
     begotten_shader:send("time",             love.timer.getTime())
     begotten_shader:send("resolution",       {lg.getWidth(), lg.getHeight()})
     begotten_shader:send("prevFrame",        prev_canvas)
-    begotten_shader:send("flickerIntensity", FLICKER_INTENSITY)
-    begotten_shader:send("waveIntensity",    WAVE_INTENSITY)
-    begotten_shader:send("contrastA",        CONTRAST_A)
-    begotten_shader:send("contrastB",        CONTRAST_B)
     color_drift = math.sin(love.timer.getTime()) * 0.7 -- oscillates between -0.7 and 0.7
     -- print_log("Color drift: " .. color_drift)
     begotten_shader:send("colorDrift",       color_drift)
@@ -115,7 +120,7 @@ function love.draw(dt)
     fileHandler:drawScriptsAfter()
 
 	-- FPS counter
-	lg.setColor( 1, 0, 1 )
+	lg.setColor(0, 0, 0.5)
 	lg.setFont(font_mplusrounded16)
-	lg.print( "FPS: "..love.timer.getFPS()..", X: "..floor(Player.x)..", Z: "..floor(Player.z), 10,10 )
+	lg.print("FPS: "..love.timer.getFPS()..", X: "..floor(Player.x)..", Z: "..floor(Player.z), 10,10)
 end

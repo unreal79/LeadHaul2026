@@ -1,15 +1,17 @@
 // Begotten (1990) film aesthetic — E. Elias Merhige
 // Pipeline: grayscale → Gaussian blur → halation → adaptive threshold (×2) →
-//           organic grain → temporal ghosting → scratches/hair/mold → vignette
+//           organic grain → temporal ghosting → scratches/hair/mold → vignette→
 
 extern float time;
-extern vec2  resolution;
+extern vec2  resolution = vec2(800.0, 600.0);
 extern Image prevFrame;
-extern float flickerIntensity;   // 0 = stable exposure,  1 = full projector-lamp flicker
-extern float waveIntensity;      // 0 = no spatial jitter, 1 = big wave distortion
-extern float colorDrift;        // -1 = negative color drift, 0 =no color drift, 1 = color drift
-extern float contrastA;  // contrast of layer A (e.g. 0.6 — semi-binary)
-extern float contrastB;  // contrast of layer B (e.g. 0.0 — soft grayscale)
+extern float flickerIntensity = 0.03; // 0 = stable exposure,  1 = full projector-lamp flicker
+extern float waveIntensity = 1; // 0 = no spatial jitter, 1 = big wave distortion
+extern float colorDrift = 0.0; // -1 = negative color drift, 0 =no color drift, 1 = color drift
+extern float contrastA = 0.8; // contrast of layer A (e.g. 0.6 — semi-binary)
+extern float contrastB = 0.0; // contrast of layer B (e.g. 0.0 — soft grayscale)
+extern vec3  colorDark = vec3(0.0, 0.0, 0.0); // replaces black  (Love2D: {r, g, b} in 0..1)
+extern vec3  colorLight = vec3(1.0, 1.0, 1.0); // replaces white  (Love2D: {r, g, b} in 0..1)
 
 // ---------------------------------------------------------------------------
 // Hash / noise primitives
@@ -141,7 +143,7 @@ vec4 effect(vec4 color, Image texture, vec2 uv, vec2 screen_coords) {
     // ========================================================================
     float prevT = time - (1.0 / 24.0);
     vec2  jPrev = vec2(
-        fbm(vec2(uv.y * 7.0,        prevT * 0.35))         * 2.0 - 1.0,
+        fbm(vec2(uv.y * 7.0,        prevT * 0.35))        * 2.0 - 1.0,
         fbm(vec2(uv.x * 7.0 + 53.1, prevT * 0.35 + 21.7)) * 2.0 - 1.0
     ) * 0.0025;
     vec2 juvP = clamp(uv + jPrev, vec2(0.001), vec2(0.999));
@@ -309,5 +311,5 @@ vec4 effect(vec4 color, Image texture, vec2 uv, vec2 screen_coords) {
     float vignette = pow(max(1.0 - dot(vc, vc) * 0.5, 0.0), 1.5);
     filmVal *= vignette;
 
-    return vec4(vec3(filmVal), 1.0);
+    return vec4(mix(colorDark, colorLight, filmVal), 1.0);
 }

@@ -7,7 +7,6 @@ function Screen:new( )
 
 	inst.baseWidth = 1280
 	inst.baseHeight = 720
-
 	inst.width = 640 * 3
 	inst.height = 360 * 3
 

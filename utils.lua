@@ -552,6 +552,16 @@ function print_log(text, console_only)
             print("[LOG] Failed to create log file: " .. tostring(err))
             return
         end
+        -- delete oldest log files if more than 10 exist
+        local log_dir = source_dir .. separator .. "_output"
+        local log_files = {}
+        for _, name in ipairs(love.filesystem.getDirectoryItems("_output")) do
+            if name:match("%.log$") then log_files[#log_files + 1] = name end
+        end
+        table.sort(log_files)
+        while #log_files > 10 do
+            os.remove(log_dir .. separator .. table.remove(log_files, 1))
+        end
 
         log_file_handle = handle
         local creation_timestamp = string.format("%04d.%02d.%02d at %02d:%02d:%02d.%03d",
