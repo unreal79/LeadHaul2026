@@ -1,9 +1,9 @@
-local clock = os.clock
-
 --- Simple profiler written in Lua.
 -- @module profile
 -- @alias profile
 local profile = {}
+
+local clock = os.clock
 
 -- function labels
 local _labeled = {}

@@ -74,7 +74,7 @@ function CollisionBox.separate(box1, box2) -- box1 is assumed to be moveable unl
         end
     end
 
-    return rx,box1.y,rz
+    return rx, box1.y, rz
 end
 
 
@@ -96,7 +96,7 @@ function CollisionBox.separateFromWorld(self)
         end
     end
 
-    return self.x,self.y,self.z
+    return self.x, self.y, self.z
 end
 
 

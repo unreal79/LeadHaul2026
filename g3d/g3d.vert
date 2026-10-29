@@ -10,6 +10,13 @@ uniform bool isCanvasEnabled;  // detect when this model is being rendered to a 
 
 extern vec4 fillColor; // rgba; a=0 means no fill, a>0 overlays the color
 
+// --- dynamic point lighting ---
+#define MAX_LIGHTS 64
+extern vec3 lightPositions[MAX_LIGHTS]; // world-space XYZ of each light
+extern vec3 lightColors[MAX_LIGHTS];    // RGB intensity (values > 1 allowed)
+extern float lightRadii[MAX_LIGHTS];    // effective radius in world units (0 = slot unused)
+extern vec3 ambientLight;               // scene-wide minimum brightness
+
 // define some varying vectors that are useful for writing custom fragment shaders
 varying vec4 worldPosition;
 varying vec4 viewPosition;
@@ -44,12 +51,26 @@ varying vec4 vertexColor;
         vec4 texcolor = Texel(tex, texcoord);
 
         // discard fully transparent pixels
-        if (texcolor.a < 0.001) { discard; }
+        if (texcolor.a < 0.001) {
+            discard;
+        }
 
-        // overlay fill color (used for hit flash, tinting, etc.)
+        // accumulate point lights using smooth quadratic falloff
+        // loop bound is a compile-time constant so the GPU can unroll it
+        vec3 lighting = ambientLight;
+        vec3 wp = worldPosition.xyz;
+        for (int i = 0; i < MAX_LIGHTS; i++) {
+            vec3  delta = wp - lightPositions[i];
+            float dist2 = dot(delta, delta);
+            float r2    = lightRadii[i] * lightRadii[i] + 0.0001;
+            float atten = max(0.0, 1.0 - dist2 / r2);
+            lighting   += lightColors[i] * (atten * atten);
+        }
+        texcolor.rgb = min(texcolor.rgb * lighting, vec3(2.0));
+
+        // fillColor overlay (hit flash, tinting) is applied on top of lit result
         if (fillColor.a > 0.0) {
-            vec3 fCol = vec3(fillColor.r, fillColor.g, fillColor.b) * fillColor.a;
-            return vec4(fCol.r + texcolor.r, fCol.g + texcolor.g, fCol.b + texcolor.b, texcolor.a);
+            texcolor.rgb += fillColor.rgb * fillColor.a;
         }
 
         return texcolor;

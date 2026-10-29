@@ -1,12 +1,12 @@
--- Player character: movement, camera, firing, melee, weapon switching, and damage.
+-- PlayerClass character: movement, camera, firing, melee, weapon switching, and damage.
 local file = {priority = 0}
 
-local PlayerPlayer = {}
+local PlayerClass = {}
 
 
---- Creates the PlayerPlayer pawn with stats, weapons, ammo, camera, and audio settings.
-function PlayerPlayer:new()
-    local inst = Class:init(PlayerPlayer, Pawn, {3,0,3})
+--- Creates the PlayerClass pawn with stats, weapons, ammo, camera, and audio settings.
+function PlayerClass:new()
+    local inst = Class:init(PlayerClass, Pawn, {3,0,3})
 
     inst.cam = {
         eyeLevel = .495,
@@ -37,7 +37,7 @@ function PlayerPlayer:new()
     inst.stepSound = Sound:new("assets/audio/footstep.wav", .14)
     inst.stepSound:setRelative(true)
 
-    inst.hitSound = Sound:new("assets/audio/Playerdamage.wav", 1)
+    inst.hitSound = Sound:new("assets/audio/playerdamage.wav", 1)
     inst.hitSound:setRelative(true)
 
     inst.attackTimer = 0
@@ -80,8 +80,8 @@ function PlayerPlayer:new()
 end
 
 
---- Returns the matching key string if the Player holds it, otherwise false.
-function PlayerPlayer.hasKey(self, key)
+--- Returns the matching key string if the PlayerClass holds it, otherwise false.
+function PlayerClass.hasKey(self, key)
     for i, k in pairs(self.keys) do
         if k == key then
             return k
@@ -92,14 +92,14 @@ function PlayerPlayer.hasKey(self, key)
 end
 
 
---- Adds a key colour to the Player's key ring.
-function PlayerPlayer.pickupKey(self, key)
+--- Adds a key colour to the PlayerClass's key ring.
+function PlayerClass.pickupKey(self, key)
     table.insert(self.keys, key)
 end
 
 
---- Enables or disables the golden melee upgrade and swaps the Player's ViewModel melee model.
-function PlayerPlayer.setGoldenMelee(self, golden)
+--- Enables or disables the golden melee upgrade and swaps the PlayerClass's ViewModel melee model.
+function PlayerClass.setGoldenMelee(self, golden)
     self.meleeGolden = golden
 
     if golden then
@@ -110,8 +110,8 @@ function PlayerPlayer.setGoldenMelee(self, golden)
 end
 
 
---- Resets the Player's health, armor, weapons, ammo, and keys to their initial values.
-function PlayerPlayer.setToStartState(self)
+--- Resets the PlayerClass's health, armor, weapons, ammo, and keys to their initial values.
+function PlayerClass.setToStartState(self)
     self.health = self.maxHealth
     self.armor = 0
     self:setGoldenMelee(false)
@@ -129,7 +129,7 @@ end
 
 
 --- Applies mouse delta to camera yaw and pitch; updates the g3d camera up vector.
-function PlayerPlayer.look(self)
+function PlayerClass.look(self)
     -- capture the mouse
     lm.setRelativeMode(true)
 
@@ -146,8 +146,8 @@ function PlayerPlayer.look(self)
 end
 
 
---- Applies movement key input to Player velocity and plays footstep sounds.
-function PlayerPlayer.walk(self)
+--- Applies movement key input to PlayerClass velocity and plays footstep sounds.
+function PlayerClass.walk(self)
     local dir = Controller:getMoveDir()
 
     if dir and self.meleeTimer == 1 then
@@ -184,8 +184,8 @@ function PlayerPlayer.walk(self)
 end
 
 
---- Animates the camera height and tilt based on the Player's movement speed.
-function PlayerPlayer.viewBob(self)
+--- Animates the camera height and tilt based on the PlayerClass's movement speed.
+function PlayerClass.viewBob(self)
     local speed = math.dist(0,0, self.velocity.x,self.velocity.z) / self.maxSpeed
     local bobFrequency = 1 / self.stepTimerMax * 2
     local bobFactor = .025
@@ -197,8 +197,8 @@ function PlayerPlayer.viewBob(self)
 end
 
 
---- Applies gravity each frame and clamps the Player to the floor plane.
-function PlayerPlayer.fall(self)
+--- Applies gravity each frame and clamps the PlayerClass to the floor plane.
+function PlayerClass.fall(self)
     self.velocity.y = self.velocity.y + self.gravity * hdt
 
     self:move(
@@ -215,8 +215,8 @@ function PlayerPlayer.fall(self)
 end
 
 
---- Positions the g3d camera and Love2D audio listener at the Player's eye level.
-function PlayerPlayer.parentCamera(self)
+--- Positions the g3d camera and Love2D audio listener at the PlayerClass's eye level.
+function PlayerClass.parentCamera(self)
     local x,y,z = self.x,self.y - self.cam.height,self.z
     local jx,jy,jz = Juice:getOffset()
     x = x + jx
@@ -240,7 +240,7 @@ end
 
 
 --- Handles weapon charging, firing, hitscan/projectile logic, and hit particle effects.
-function PlayerPlayer.fire(self)
+function PlayerClass.fire(self)
     local particleOffset = .15
 
     self.attackTimer = min(self.weapon.attackTimerMax, self.attackTimer + hdt)
@@ -391,7 +391,7 @@ end
 
 
 --- Handles melee swing timer, enemy range check, and forward dash movement.
-function PlayerPlayer.melee(self)
+function PlayerClass.melee(self)
     local meleeTime = self.meleeGolden and self.meleeGoldenTime or self.meleeTime
 
     self.meleeTimer = min(self.meleeTimer + hdt / meleeTime, self.meleeTimerMax)
@@ -427,7 +427,7 @@ end
 
 
 --- Handles weapon switching by hotkey, scroll wheel, or direct index.
-function PlayerPlayer.switchWeapon(self, index)
+function PlayerClass.switchWeapon(self, index)
     local newWeapon = Controller:getSwappedWeapon(index)
 
     if newWeapon and newWeapon ~= self.weapon and self.switchWeaponTimer == 0 and self.attackTimer == self.weapon.attackTimerMax and contains(self.weapons, newWeapon.name) then
@@ -446,15 +446,15 @@ end
 
 
 --- Transitions the game to the paused state when the pause key is pressed.
-function PlayerPlayer.pause(self)
+function PlayerClass.pause(self)
     if Controller:toggledPause() then
         Game.state = "paused"
     end
 end
 
 
---- Runs all per-frame Player systems in order.
-function PlayerPlayer.update(self)
+--- Runs all per-frame PlayerClass systems in order.
+function PlayerClass.update(self)
     self:walk()
 
     Pawn.update(self)
@@ -472,7 +472,7 @@ end
 
 
 --- Applies damage (reduced by armor), triggers camera effects, and checks for death.
-function PlayerPlayer.damage(self, damage)
+function PlayerClass.damage(self, damage)
     if self.armor > 0 then
         self.armor = floor(max(0, self.armor - max(0, damage * self.armorMult)))
 
@@ -498,9 +498,9 @@ function PlayerPlayer.damage(self, damage)
 end
 
 
---- Initializes the PlayerPlayer singleton.
+--- Initializes the PlayerClass singleton.
 function file:init()
-    Player = PlayerPlayer:new()
+    Player = PlayerClass:new()
 end
 
 

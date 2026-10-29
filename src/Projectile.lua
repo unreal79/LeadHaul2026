@@ -9,7 +9,6 @@ function Projectile:new(object, x,y,z, xDir,yDir,zDir)
     local inst = Class:init(Projectile, Entity, {x,y,z})
 
     inst.dir = {x = xDir, y = yDir, z = zDir}
-
     inst.object = object
 
     for key, value in pairs(object) do
@@ -27,6 +26,12 @@ function Projectile:new(object, x,y,z, xDir,yDir,zDir)
 
     inst.sprite = Sprite:new(inst.anim.img, x,y,z, inst.scale, true)
     inst.sprite:setParent(inst)
+
+    -- light color: object definition may override; friendly = player (yellow-white), enemy = orange-red
+    if not inst.lightColor then
+        inst.lightColor = inst.friendly and {0.80, 0.75, 0.40} or {0.8, 0.20, 0.10}
+    end
+    inst.lightRadius = inst.lightRadius or 3.5
 
     table.insert(Projectile.list, inst)
 
