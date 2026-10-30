@@ -10,13 +10,13 @@ local MAX_LIGHTS = 32
 AMBIENT_COLOR = {0.145, 0.140, 0.152}
 
 -- Pre-allocated arrays; always sent to the shader padded to MAX_LIGHTS.
-local _pos   = {}
-local _col   = {}
+local _position = {}
+local _color = {}
 local _radii = {}
 
 for i = 1, MAX_LIGHTS do
-    _pos[i]   = {0, 0, 0}
-    _col[i]   = {0, 0, 0}
+    _position[i] = {0, 0, 0}
+    _color[i] = {0, 0, 0}
     _radii[i] = 0
 end
 
@@ -93,19 +93,19 @@ function LightingClass.update(self)
     for i = 1, MAX_LIGHTS do
         if i <= count then
             local l = lights[i]
-            _pos[i]   = {l.x, l.y, l.z}
-            _col[i]   = l.color
+            _position[i] = {l.x, l.y, l.z}
+            _color[i] = l.color
             _radii[i] = l.radius
         else
-            _pos[i]   = {0, 0, 0}
-            _col[i]   = {0, 0, 0}
+            _position[i] = {0, 0, 0}
+            _color[i] = {0, 0, 0}
             _radii[i] = 0
         end
     end
 
     if self.shader:hasUniform("lightPositions") then
-        self.shader:send("lightPositions", unpack(_pos))
-        self.shader:send("lightColors",    unpack(_col))
+        self.shader:send("lightPositions", unpack(_position))
+        self.shader:send("lightColors",    unpack(_color))
         self.shader:send("lightRadii",     unpack(_radii))
         self.shader:send("ambientLight",   self.ambientColor)
     end
@@ -118,8 +118,8 @@ function file:init()
 
     Lighting.shader = g3d.shader
     if Lighting.shader:hasUniform("lightPositions") then
-        Lighting.shader:send("lightPositions", unpack(_pos))
-        Lighting.shader:send("lightColors",    unpack(_col))
+        Lighting.shader:send("lightPositions", unpack(_position))
+        Lighting.shader:send("lightColors",    unpack(_color))
         Lighting.shader:send("lightRadii",     unpack(_radii))
         Lighting.shader:send("ambientLight",   Lighting.ambientColor)
     else

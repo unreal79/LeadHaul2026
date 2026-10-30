@@ -1,14 +1,17 @@
 -- Decorative billboard sprites sourced from the shared prop atlas texture.
 local file = {priority = 0}
 
-Prop = {list = {}, atlas = lg.newImage("assets/props/props.png")}
+Prop = {
+    list = {},
+    atlas = lg.newImage("assets/props/props.png")
+}
 
 
 --- Builds a g3d quad using the prop atlas UV coordinates for the given grid cell.
 local function buildModel(atlas, u,v)
     local img = Prop.atlas
-    local uUnit = 1 / (img:getWidth() / 32)
-    local vUnit = 1 / (img:getHeight() / 32)
+    local uUnit = 1 / 8 --(img:getWidth() / 32)
+    local vUnit = 1 / 2 --(img:getHeight() / 32)
 
     u = u * uUnit
     v = v * vUnit

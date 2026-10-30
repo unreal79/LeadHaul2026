@@ -7,11 +7,8 @@ World = {}
 --- Creates the World singleton with the texture atlas and empty occlusion data.
 function World:new()
     local inst = Class:init(World)
-    -- inst.textureAtlas = pic_webp("assets/worldAtlas.webp")
-    inst.textureAtlas = pic_webp("assets/8e905a94907c49debba369404887dbc4.webp")
-    -- inst.textureSize = 512 -- 32 * 16 (was 32)
-    -- inst.textureAtlas = lg.newImage("assets/f5eb2d4f4e12494fa9d549717cbf9ab0.jpeg")
-    inst.textureSize = 4096/16
+    inst.textureAtlas = pic_webp("assets/worldAtlas.webp")
+    inst.textureSize = inst.textureAtlas:getWidth()/16
     inst.occlusionArray = {}
     inst.fillColor = {1,1,1, .03}
     return inst

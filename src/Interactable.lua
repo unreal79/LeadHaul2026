@@ -111,14 +111,34 @@ end
 
 
 function file:init()
-    mod_leverOn = g3d.newModel("assets/models/leveron.obj", "assets/textures/lever.png",
-            nil, nil, {.5,.5,.5})
-    mod_leverOff = g3d.newModel("assets/models/leveroff.obj", "assets/textures/lever.png",
-            nil, nil, {.5,.5,.5})
-    mod_endSwitchOn = g3d.newModel("assets/models/endswitchon.obj", "assets/textures/endswitch.png",
-            nil, nil, {.5,.5,.5})
-    mod_endSwitchOff = g3d.newModel("assets/models/endswitchoff.obj", "assets/textures/endswitch.png",
-            nil, nil, {.5,.5,.5})
+    mod_leverOn = g3d.newModel(
+        "assets/models/leveron.obj",
+        "assets/textures/lever.png",
+        nil,
+        nil,
+        {.5,.5,.5}
+    )
+    mod_leverOff = g3d.newModel(
+        "assets/models/leveroff.obj",
+        "assets/textures/lever.png",
+        nil,
+        nil,
+        {.5,.5,.5}
+    )
+    mod_endSwitchOn = g3d.newModel(
+        "assets/models/endswitchon.obj",
+        "assets/textures/endswitch.png",
+        nil,
+        nil,
+        {.5,.5,.5}
+    )
+    mod_endSwitchOff = g3d.newModel(
+        "assets/models/endswitchoff.obj",
+        "assets/textures/endswitch.png",
+        nil,
+        nil,
+        {.5,.5,.5}
+    )
 end
 
 

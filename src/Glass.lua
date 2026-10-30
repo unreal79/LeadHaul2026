@@ -48,7 +48,13 @@ end
 
 --- Loads the glass mesh and texture asset.
 function file:init()
-    mod_glass = g3d.newModel("assets/models/glass.obj", "assets/textures/glass.png", {2,0,2}, nil ,{.5,.5,.5})
+    mod_glass = g3d.newModel(
+        "assets/models/glass.obj",
+        "assets/textures/glass.png",
+        {2,0,2},
+        nil,
+        {.5,.5,.5}
+    )
 end
 
 

@@ -49,9 +49,9 @@ end
 --- Moves the projectile along its direction vector each frame.
 function Projectile.moveForward(self)
     self:move(
-    self.dir.x * self.speed * hdt,
-    self.dir.y * self.speed * hdt,
-    self.dir.z * self.speed * hdt
+        self.dir.x * self.speed * hdt,
+        self.dir.y * self.speed * hdt,
+        self.dir.z * self.speed * hdt
     )
 end
 
@@ -97,7 +97,6 @@ end
 function Projectile.collideWithBoxes(self)
     for i, box in pairs(CollisionBox.list) do
         if box ~= self.collisionBox and self.collisionBox:collides(box) then
-
             if not self.friendly and box.parent and box.parent.isPlayer then
                 self:hit()
                 Player:damage(self.damage)
@@ -110,7 +109,6 @@ function Projectile.collideWithBoxes(self)
             if not box.parent and box.collisionFilter == "world" then
                 self:hit()
             end
-
         end
     end
 end
