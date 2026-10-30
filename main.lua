@@ -27,18 +27,21 @@ font_mplusrounded16 = lg.newFont("assets/fonts/MPLUSRounded1c-Regular.ttf", 16)
 
 require("libs.errorhandler")
 utf8 = require("utf8")
-g3d = require("g3d")
-Webp = require("libs.love-webp")
 require("utils")
 
+io.popen("chcp 65001") -- set console code page to UTF-8
+set_UI_language() -- switch to English (United States) for error messages
+
+g3d = require("g3d")
+Webp = require("libs.love-webp")
 FileHandler = require("src.FileHandler")
 
 local FLICKER_INTENSITY  = 0.03 -- 0 = no flicker, 1 = full flicker
 local WAVE_INTENSITY     = 2.5 -- 0 = no jitter, 1 = big wave distortion
 local CONTRAST_A         = 0.8 -- layer A: semi-contrasty (0=soft, 1=full binary)
 local CONTRAST_B         = 0.0 -- layer B: soft grayscale, blended at 50%/50%
-local COLOR_DARK        = {78/255, 23/255, 24/255} -- sandal wood red
-local COLOR_LIGHT         = {212/255, 175/255, 55/255} -- muted gold
+local COLOR_DARK         = {78/255, 23/255, 24/255} -- sandal wood red
+local COLOR_LIGHT        = {212/255, 175/255, 55/255} -- muted gold
 
 local begotten_canvas = nil
 local prev_canvas     = nil
@@ -83,7 +86,7 @@ end
 
 
 function love.update(dt)
-    hdt = min(dt, 1 / 60) -- affects animation speed. 300 = slowmo
+    hdt = math.min(dt, 1 / 30) -- affects animation speed. 300 = slowmo
     time = time + hdt
     FileHandler:updateScripts()
 end

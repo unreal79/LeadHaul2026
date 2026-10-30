@@ -30,7 +30,7 @@ if webp_loaded then
   return
 end
 
-local WEBP_PATH = "misc/webp"
+local WEBP_PATH = "misc/webp" --WebP_x64
 local WEBP_DEMUX_PATH = "misc/webpdemux"
 
 local ffi = require("ffi")
@@ -40,7 +40,6 @@ if not ok then
   error("Failed to load `" .. WEBP_PATH .. ".dll` library")
 else
   print("Loaded `" .. WEBP_PATH .. ".dll` library")
-  webp_loaded = true
 end
 
 local ok_demux, webpdemux = pcall(ffi.load, WEBP_DEMUX_PATH)
@@ -49,6 +48,7 @@ if not ok_demux then
   error("Failed to load `" .. WEBP_DEMUX_PATH .. ".dll` library")
 else
   print("Loaded `" .. WEBP_DEMUX_PATH .. ".dll` library")
+  webp_loaded = true
 end
 
 ffi.cdef([[
