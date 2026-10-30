@@ -9,10 +9,12 @@ local projectile = {
     scale = .5
 }
 
+local captainWaveAnim = Animation:new(lg.newImage("assets/projectiles/captainWave.png"), .25)
+
 
 --- Initialises this projectile when spawned.
 function projectile.init(self)
-    self.anim = Animation:new(lg.newImage("assets/projectiles/captainWave.png"), .25)
+    self.anim = captainWaveAnim
 end
 
 projectile_captainwavebullet = projectile

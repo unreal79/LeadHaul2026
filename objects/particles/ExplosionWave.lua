@@ -10,10 +10,12 @@ local particle = {
     speed = 3
 }
 
+local img_wave = lg.newImage("assets/particles/explosionWave.png")
+
 
 --- Initialises this particle when spawned.
 function particle.init(self)
-    self.anim = Animation:new(lg.newImage("assets/particles/explosionWave.png"), 1 / self.timerDecrease)
+    self.anim = Animation:new(img_wave, 1 / self.timerDecrease)
 end
 
 

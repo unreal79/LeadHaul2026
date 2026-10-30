@@ -8,7 +8,6 @@ local particle = {
     gravity = 5,
 }
 
--- Shared animation (created once, reused by all instances)
 local gibAnim = Animation:new(lg.newImage("assets/particles/bloodGib.png"), 1)
 
 

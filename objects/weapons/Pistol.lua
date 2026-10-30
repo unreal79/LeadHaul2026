@@ -1,8 +1,13 @@
 -- Pistol weapon: starter sidearm with low spread and moderate fire rate.
 local file = {priority = .1}
 
-mod_pistol = g3d.newModel("assets/models/pistol.obj", "assets/textures/pistol.png",
-    {2,0,2}, nil ,{.001,.001,.001})
+mod_pistol = g3d.newModel(
+    "assets/models/pistol.obj",
+    "assets/textures/pistol.png",
+    {2,0,2},
+    nil,
+    {.001,.001,.001}
+)
 
 local weapon = {
     name = "Pistol",

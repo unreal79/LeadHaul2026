@@ -1,8 +1,13 @@
 -- Shotgun weapon: fires 8 pellets in a spread at close range.
 local file = {priority = .1}
 
-mod_shotgun = g3d.newModel("assets/models/shotgun.obj", "assets/textures/shotgun.png",
-    {2,0,2}, nil ,{.0006,.0006,.0006})
+mod_shotgun = g3d.newModel(
+    "assets/models/shotgun.obj",
+    "assets/textures/shotgun.png",
+    {2,0,2},
+    nil,
+    {.0006,.0006,.0006}
+)
 
 local weapon = {
     name = "Shotgun",

@@ -7,17 +7,18 @@ local projectile = {
     speed = 7,
     size = .25,
     scale = .5,
-
     explosion = {
-    radius = .8,
-    damage = 20
+        radius = .8,
+        damage = 20
     }
 }
+
+local captainRocketAnim = Animation:new(lg.newImage("assets/projectiles/captainRocket.png"), .25)
 
 
 --- Initialises this projectile when spawned.
 function projectile.init(self)
-    self.anim = Animation:new(lg.newImage("assets/projectiles/captainRocket.png"), .25)
+    self.anim = captainRocketAnim
 end
 
 projectile_captainrocket = projectile

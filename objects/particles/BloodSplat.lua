@@ -7,7 +7,6 @@ local particle = {
     scale = .75
 }
 
--- Shared animation (created once, reused by all instances)
 local bloodSplatAnim = Animation:new(lg.newImage("assets/particles/bloodSplat.png"), 1 / 3)
 
 

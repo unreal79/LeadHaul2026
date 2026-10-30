@@ -17,9 +17,9 @@ local particle = {
 --- Initialises this particle when spawned.
 function particle.init(self)
     local dir = random() * math.pi * 2
-    local horSpeed = random()
-    self.xSpeed = cos(dir) * horSpeed
-    self.zSpeed = sin(dir) * horSpeed
+    local horizontalSpeed = random()
+    self.xSpeed = cos(dir) * horizontalSpeed
+    self.zSpeed = sin(dir) * horizontalSpeed
 
     self.ySpeed = -random() * .8 - .4
 end

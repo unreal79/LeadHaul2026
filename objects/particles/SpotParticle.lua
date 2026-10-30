@@ -7,10 +7,12 @@ local particle = {
     scale = .5
 }
 
+local img_playerSpotted = lg.newImage("assets/particles/playerSpotted.png")
+
 
 --- Initialises this particle when spawned.
 function particle.init(self)
-    self.anim = Animation:new(lg.newImage("assets/particles/playerSpotted.png"), 1 / self.timerDecrease)
+    self.anim = Animation:new(img_playerSpotted, 1 / self.timerDecrease)
 end
 
 

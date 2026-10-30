@@ -116,7 +116,9 @@ end
 
 --- Applies the correct texture based on the current lock and open state.
 function Door.setTexture(self)
-    self:setTextureSet()
+    if  self.unlockedTexture == nil then
+        self:setTextureSet()
+    end
 
     if self.isLocked then
         self.model:setTexture(self.lockedTexture)

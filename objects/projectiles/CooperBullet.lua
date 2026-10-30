@@ -9,10 +9,12 @@ local projectile = {
     scale = .5
 }
 
+local cooperAnim = Animation:new(lg.newImage("assets/projectiles/cooper.png"), .25)
+
 
 --- Initialises this projectile when spawned.
 function projectile.init(self)
-    self.anim = Animation:new(lg.newImage("assets/projectiles/cooper.png"), .25)
+    self.anim = cooperAnim
 end
 
 projectile_cooper = projectile

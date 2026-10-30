@@ -7,10 +7,12 @@ local particle = {
     scale = .5
 }
 
+local img_enemyHit = lg.newImage("assets/particles/enemyHit.png")
+
 
 --- Initialises this particle when spawned.
 function particle.init(self)
-    self.anim = Animation:new(lg.newImage("assets/particles/enemyHit.png"), 1 / self.timerDecrease)
+    self.anim = Animation:new(img_enemyHit, 1 / self.timerDecrease)
 end
 
 

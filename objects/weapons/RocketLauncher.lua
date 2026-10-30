@@ -1,12 +1,17 @@
 -- Rocket launcher weapon: fires explosive projectiles with area damage.
 local file = {priority = .1}
 
-mod_chargerifle = g3d.newModel("assets/models/rocketlauncher.obj", "assets/textures/rocketlauncher.png",
-    {2,0,2}, nil ,{.0006,.0006,.0006})
+mod_rocketlauncher = g3d.newModel(
+    "assets/models/rocketlauncher.obj",
+    "assets/textures/rocketlauncher.png",
+    {2,0,2},
+    nil,
+    {.0006,.0006,.0006}
+)
 
 local weapon = {
     name = "Cannon",
-    model = mod_chargerifle,
+    model = mod_rocketlauncher,
     ammoIndex = 4,    -- explosives
     ammoCost = 1,
     damage = 50,

@@ -1,8 +1,13 @@
 -- Charge rifle weapon: penetrating beam that requires a charge-up period.
 local file = {priority = .1}
 
-mod_chargerifle = g3d.newModel("assets/models/chargerifle.obj", "assets/textures/chargerifle.png",
-    {2,0,2}, nil ,{.00075,.00075,.00075})
+mod_chargerifle = g3d.newModel(
+    "assets/models/chargerifle.obj",
+    "assets/textures/chargerifle.png",
+    {2,0,2},
+    nil,
+    {.00075,.00075,.00075}
+)
 
 local weapon = {
     name = "Chargerifle",
@@ -21,7 +26,6 @@ local weapon = {
     muzzleFlashTime = 1.25,
     sound = Sound:new("assets/audio/chargerifle.wav", 1, 0,0,0),
     chargeSound = Sound:new("assets/audio/charge.wav", 1, 0,0,0),
-
     crosshair = {
         img = lg.newImage("assets/hud/crosshairChargerifle.png"),
         count = 4,

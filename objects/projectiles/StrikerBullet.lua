@@ -10,10 +10,12 @@ local projectile = {
     homeSpeed = rad(180)
 }
 
+local strikerAnim = Animation:new(lg.newImage("assets/projectiles/striker.png"), .25)
+
 
 --- Initialises this projectile when spawned.
 function projectile.init(self)
-    self.anim = Animation:new(lg.newImage("assets/projectiles/striker.png"), .25)
+    self.anim = strikerAnim
 end
 
 projectile_striker = projectile

@@ -6,11 +6,11 @@ local particle = {
     timerDecrease = 4,
     scale = .5
 }
-
+local img_error = lg.newImage("assets/error.png") -- replaced for every gun muzzle flash sprite
 
 --- Initialises this particle when spawned.
 function particle.init(self)
-    self.anim = Animation:new(lg.newImage("assets/error.png"), 1 / self.timerDecrease)
+    self.anim = Animation:new(img_error, 1 / self.timerDecrease)
 end
 
 
