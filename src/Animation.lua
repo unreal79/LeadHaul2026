@@ -3,14 +3,17 @@ local file = {priority = 0}
 
 Animation = {list = {}}
 
+-- Model cache: key = image userdata, value = {models, frames, frameWidth}
+local modelCache = {}
+
 
 --- Builds a g3d quad model for each animation frame using per-frame UV slices.
-local function buildModels(inst)
+local function buildModels(img, frames, frameWidth)
     local models = {}
 
-    for i = 1, inst.frames do
-        local u = (i - 1) * inst.frameWidth
-        local nu = i * inst.frameWidth
+    for i = 1, frames do
+        local u = (i - 1) * frameWidth
+        local nu = i * frameWidth
 
         local verts = {
             {-.5, .5, 0, u,1},
@@ -21,7 +24,7 @@ local function buildModels(inst)
             {.5, -.5, 0, nu,0}
         }
 
-        models[i] = g3d.newModel(verts, inst.img)
+        models[i] = g3d.newModel(verts, img)
     end
 
     return models
@@ -45,7 +48,21 @@ function Animation:new(img, playTime)
     inst.frames = inst.img:getWidth() / inst.img:getHeight()
     inst.frameWidth = 1 / inst.frames
 
-    inst.models = buildModels(inst)
+    -- Reuse cached models for identical sprite sheets
+    local cacheKey = inst.img
+    if modelCache[cacheKey] then
+        inst.models = modelCache[cacheKey].models
+        inst.frames = modelCache[cacheKey].frames
+        inst.frameWidth = modelCache[cacheKey].frameWidth
+    else
+        inst.models = buildModels(inst.img, inst.frames, inst.frameWidth)
+        modelCache[cacheKey] = {
+            models = inst.models,
+            frames = inst.frames,
+            frameWidth = inst.frameWidth
+        }
+    end
+
     inst.model = inst.models[1]
 
     return inst

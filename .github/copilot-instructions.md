@@ -154,3 +154,21 @@ Love2D GLSL fragment shader. Entry: `vec4 effect(vec4 color, Image texture, vec2
 
 ## Love2D version
 11.5 on Windows 10 x64. Shader language: GLSL 1.20 compatible (Love2D default).
+
+## Lua validation & running the game
+
+### Check Lua syntax (luac)
+```powershell
+D:\gamedev\Love2D\Lua5.1\luac.exe -p path\to\file.lua
+```
+Returns exit code 0 on success, non-zero on syntax error.
+
+### Run the game (Love2D)
+```powershell
+D:\gamedev\Love2D\love-11.5-win64\love.exe .
+```
+
+### Quick syntax check for all Lua files
+```powershell
+Get-ChildItem -Recurse -Filter *.lua | ForEach-Object { D:\gamedev\Love2D\Lua5.1\luac.exe -p $_.FullName }
+```

@@ -7,11 +7,14 @@ local particle = {
     scale = .75
 }
 
+-- Shared animation (created once, reused by all instances)
+local bloodSplatAnim = Animation:new(lg.newImage("assets/particles/bloodSplat.png"), 1 / 3)
+
 
 --- Initialises this particle when spawned.
 function particle.init(self)
-    self.anim = Animation:new(lg.newImage("assets/particles/bloodSplat.png"), 1 / self.timerDecrease)
-    self.sprite.model.fillColor = {1, 230 / 255, 90 / 255, 1}
+    self.anim = bloodSplatAnim
+    self.sprite.model.fillColor = {1, 230/255, 90/255, 1} -- blood color
 end
 
 

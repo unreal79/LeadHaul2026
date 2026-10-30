@@ -84,7 +84,6 @@ end
 --- Applies squash-flash visual effect after the enemy takes damage.
 function Enemy.updateHit(self)
     self.hit = max(0, self.hit - self.hitDecrease * hdt)
-
     self.sprite:setScale(1 + self.hit * 1.25, 1 - self.hit, 1)
     self.sprite.parentOffset.y = -.5 + self.hit * .5
 
@@ -100,18 +99,17 @@ end
 function Enemy.spawnDeathEffects(self)
     local gibCount = 12
     for i = 1, gibCount do
-        Particle:new(particle_gib, self.x,-.5,self.z, 0,0,0, deepcopy(self.gibs[random(1, #self.gibs)]))
+        Particle:new(particle_gib, self.x,-.5,self.z, 0,0,0, self.gibs[random(1, #self.gibs)])
     end
 
     local splatCount = 5
     local splatOffset = .24
     for i = 1, splatCount do
         Particle:new(
-        particle_bloodsplat,
-
-        self.x + random() * rsign() * splatOffset,
-        -.5 + random() * rsign() * splatOffset,
-        self.z + random() * rsign() * splatOffset
+            particle_bloodsplat,
+            self.x + random() * rsign() * splatOffset,
+            -.5 + random() * rsign() * splatOffset,
+            self.z + random() * rsign() * splatOffset
         )
     end
 end
@@ -133,11 +131,10 @@ function Enemy.die(self)
 
         for i = 1, min(self.maxHealth, 300) * .5 do
             Particle:new(
-            particle_bloodGib,
-
-            self.x,
-            self.y - random() * self.collisionBox.h * .9,
-            self.z
+                particle_bloodGib,
+                self.x,
+                self.y - random() * self.collisionBox.h * .9,
+                self.z
             )
         end
 
@@ -175,11 +172,10 @@ function Enemy.wakeUp(self)
             self.spottedSound:play()
 
             Particle:new(
-            particle_playerSpotted,
-
-            self.x,
-            self.y - self.collisionBox.h - .1,
-            self.z
+                particle_playerSpotted,
+                self.x,
+                self.y - self.collisionBox.h - .1,
+                self.z
             )
         end
     end
@@ -240,7 +236,6 @@ function Enemy.damage(self, damage)
     for i = 1, damage * .6 do
         Particle:new(
             particle_bloodGib,
-
             self.x,
             self.y - random() * self.collisionBox.h * .9,
             self.z

@@ -27,7 +27,6 @@ end
 
 --- Per-frame particle AI and behaviour update.
 function particle.update(self)
-
     if self.timerStart then
         self.preShrinkTimer = max(0, self.preShrinkTimer - hdt)
     end
