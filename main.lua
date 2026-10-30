@@ -28,6 +28,7 @@ font_mplusrounded16 = lg.newFont("assets/fonts/MPLUSRounded1c-Regular.ttf", 16)
 require("libs.errorhandler")
 utf8 = require("utf8")
 g3d = require("g3d")
+Webp = require("libs.love-webp")
 require("utils")
 
 FileHandler = require("src.FileHandler")

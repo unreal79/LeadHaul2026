@@ -5,14 +5,14 @@ local flagAfterName = "renderAfter" -- The flag used to determine if a script sh
 
 
 function handler:requireFiles(dir)
-    local items = lf.getDirectoryItems( dir )
+    local items = lf.getDirectoryItems(dir)
 
     for i = 1, #items do
         local item = items[i]
 
         if item:sub(item:len()-3) == ".lua" then
             if item ~= "fileHandler.lua" then
-                print_log("required: " .. item .. " in "..dir)
+                print_log("required: " .. item .. " in " .. dir)
                 local script = require(dir .. "/" .. item:sub(1, item:len() - 4))
                 if script and script ~= true and not script.ignore then
                     table.insert(handler.scriptList, script)

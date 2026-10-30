@@ -321,20 +321,20 @@ function pic(path)
 end
 
 
--- -- loads webp image from 'assets/pics/''
--- --- @param path string relative path to the image file inside assets/pics/ (e.g. "characters/hero.webp")
--- --- @return love.Image loaded image object
--- function pic_webp(path)
---     local file_data = love.filesystem.newFileData("assets/pics/" .. path)
---     if not file_data then
---         error("Failed to load WebP image: " .. path)
---     end
---     local image_data = Webp.loadImage(file_data)
---     if not image_data then
---         error("Failed to decode WebP image: " .. path)
---     end
---     return love.graphics.newImage(image_data)
--- end
+-- loads webp images
+--- @param path string path to the image file
+--- @return love.Image loaded image object
+function pic_webp(path)
+    local file_data = love.filesystem.newFileData(path)
+    if not file_data then
+        error("Failed to load WebP image: " .. path)
+    end
+    local image_data = Webp.loadImage(file_data)
+    if not image_data then
+        error("Failed to decode WebP image: " .. path)
+    end
+    return love.graphics.newImage(image_data)
+end
 
 
 -- loads sound from 'assets/sounds/'

@@ -7,8 +7,8 @@ World = {}
 --- Creates the World singleton with the texture atlas and empty occlusion data.
 function World:new()
     local inst = Class:init(World)
-    inst.textureAtlas = lg.newImage("assets/worldAtlas.png")
-    inst.textureSize = 32
+    inst.textureAtlas = pic_webp("assets/worldAtlas.webp")
+    inst.textureSize = 512 -- 32 * 16 (was 32)
     inst.occlusionArray = {}
     inst.fillColor = {1,1,1, .03}
     return inst
@@ -18,7 +18,7 @@ end
 --- Converts the occlusion image into a fast boolean 2-D lookup array.
 function World.buildOcclusionArray(self)
     local map = self.occlusionMap
-    local w,h = map:getWidth(), map:getHeight()
+    local w, h = map:getWidth(), map:getHeight()
     local array = {}
 
     for x = 0, w - 1 do

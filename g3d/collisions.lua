@@ -44,6 +44,8 @@ end
 --     https://github.com/excessive/cpml/blob/master/modules/intersect.lua
 --     http://www.lighthouse3d.com/tutorials/maths/ray-triangle-intersection/
 local tiny = 2.2204460492503131e-16 -- the smallest possible value for a double, "double epsilon"
+
+
 local function triangleRay(
         tri_0_x, tri_0_y, tri_0_z,
         tri_1_x, tri_1_y, tri_1_z,
@@ -80,12 +82,11 @@ local function triangleRay(
         return
     end
 
-    -- at this stage we can compute t to find out where
-    -- the intersection point is on the line
+    -- at this stage we can compute t to find out where the intersection point is on the line
     local thisLength = vectorDotProduct(q1,q2,q3, e21,e22,e23) / a
 
     -- if hit this triangle and it's closer than any other hit triangle
-    if thisLength >= tiny and (not finalLength or thisLength < finalLength) then
+    if thisLength >= tiny then -- and (not finalLength or thisLength < finalLength) then
         --local norm_x, norm_y, norm_z = vectorCrossProduct(e11,e12,e13, e21,e22,e23)
 
         return thisLength, src_x + dir_x*thisLength, src_y + dir_y*thisLength, src_z + dir_z*thisLength, n_x,n_y,n_z

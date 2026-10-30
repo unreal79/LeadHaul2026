@@ -2,7 +2,13 @@
 
 ## Project goal
 
+The goal of this project is to create a 3D game using Love2D with efficient collision detection, physics, and rendering systems, while maintaining modular and reusable code for various game entities and mechanics.
+
 ## Project structure
+
+The project is organized into several directories, each containing Lua modules that handle specific aspects of the game, such as entities, physics, rendering, and user interface. The `src/` directory contains the core game modules, while the `objects/` subdirectories contain data-table definitions for various game elements.
+
+Central part of the project is the `g3d` library, which contains the main game logic and modules that are loaded by `main.lua`. This includes the core 3D math utilities, collision detection functions, and rendering helpers essential for the game's 3D environment. The `g3d` library is designed to be highly efficient, minimizing memory allocations and leveraging low-level vector operations to ensure smooth performance in a real-time 3D game context.
 
 ### `src/` module reference
 Each file is a self-contained module loaded by the file-priority system in `main.lua`.
@@ -57,6 +63,30 @@ Each file is a self-contained module loaded by the file-priority system in `main
 | `World.lua` | Level loading, world mesh construction, occlusion lookup, texture management |
 | `WorldSpawner.lua` | Maps pixel colours on level images to constructor calls for objects and enemies |
 
+### `menu/` module reference
+Each file is a self-contained module loaded by the file-priority system in `main.lua`.
+
+| File | Responsibility |
+|------|---------------|
+| `menus/` | `menu` | `menu_<name>` | Menu elements, optional `updateMenu`/`initMenu` |
+| `Menu.lua` | Menu system: manages menus keyed by game state, updates and draws the active one |
+| `MenuButton.lua` | 9-slice button widget with hover state and click callback |
+| `MenuImage.lua` | Static image element for menus |
+| `MenuRect.lua` | Solid-colour rectangle element for menus |
+| `MenuSlider.lua` | Horizontal slider widget for numeric settings |
+| `MenuText.lua` | Text label with drop shadow for menus |
+
+### `objects/` sub-directories
+Each subdirectory contains data-table definitions loaded at startup.  The local variable names follow the directory convention:
+
+| Directory | Local var | Export global | Description |
+|-----------|-----------|---------------|-------------|
+| `enemies/` | `enemy` | `enemy_<name>` | AI state, speed, health, `update(self)` |
+| `particles/` | `particle` | `particle_<name>` | Visual effect; `init(self)` + `update(self)` |
+| `pickups/` | `pickup` | `pickup_<name>` | Item data; `init(self)` + `pickup(self)` |
+| `projectiles/` | `projectile` | `projectile_<name>` | Projectile stats; `init(self)` |
+| `weapons/` | `weapon` | `weapon_<name>` | Weapon stats, model, crosshair (no functions) |
+
 ## Lua conventions used here
 - `lg = love.graphics` alias used throughout
 - `math.clamp` is added by `utils.lua`
@@ -72,18 +102,6 @@ Each file is a self-contained module loaded by the file-priority system in `main
 - **2 blank lines** before the final `return file` at the end of every module
 - File header: single `--` comment on **line 1** describing the module's responsibility
 - Function doc comment: `---` (LDoc) **single line** immediately above `function`, describing what the function does — no `@param`/`@return` tags needed
-
-### `objects/` sub-directories
-Each subdirectory contains data-table definitions loaded at startup.  The local variable names follow the directory convention:
-
-| Directory | Local var | Export global | Description |
-|-----------|-----------|---------------|-------------|
-| `enemies/` | `enemy` | `enemy_<name>` | AI state, speed, health, `update(self)` |
-| `particles/` | `particle` | `particle_<name>` | Visual effect; `init(self)` + `update(self)` |
-| `pickups/` | `pickup` | `pickup_<name>` | Item data; `init(self)` + `pickup(self)` |
-| `projectiles/` | `projectile` | `projectile_<name>` | Projectile stats; `init(self)` |
-| `weapons/` | `weapon` | `weapon_<name>` | Weapon stats, model, crosshair (no functions) |
-| `menus/` | `menu` | `menu_<name>` | Menu elements, optional `updateMenu`/`initMenu` |
 
 ### g3d library (version 1.6.0, in `g3d/`)
 - Entry point: `g3d = require "g3d"`
