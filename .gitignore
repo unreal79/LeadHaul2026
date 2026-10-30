@@ -4,6 +4,10 @@ _scripts/
 _release/
 _makelove-build/
 __pycache__/
+misc/
+!webp.dll
+!webpdemux.dll
+!WebP-LICENSE.txt
 *.pyc
 *.zip
 *.log
