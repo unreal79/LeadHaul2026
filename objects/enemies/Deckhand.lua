@@ -48,21 +48,27 @@ function enemy.update(self)
         if self.timer < self.fireWindup then
             self.sprite:applyAnimation(self.fireAnticipationAnim)
         else
-            local ang = math.angle(self.projectileX,self.projectileZ, Player.x,Player.z)
-            Projectile:new(projectile_deckhand,
-                self.projectileX,
-                -.22,
-                self.projectileZ,
+            if not self:canSeePlayer() then
+                self.timer = 0
+                self.state = "wander"
+            else
+                local ang = math.angle(self.projectileX,self.projectileZ, Player.x,Player.z)
+                Projectile:new(projectile_deckhand,
+                    self.projectileX,
+                    -.22,
+                    self.projectileZ,
 
-                cos(ang),
-                0,
-                sin(ang)
-            )
+                    cos(ang),
+                    0,
+                    sin(ang),
+                    self
+                )
 
-            self.shotSound:play()
+                self.shotSound:play()
 
-            self.timer = 0
-            self.state = "fire"
+                self.timer = 0
+                self.state = "fire"
+            end
         end
     end
 

@@ -5,11 +5,12 @@ Projectile = {list = {}}
 
 
 --- Creates a projectile from an object definition with direction vector and sprite.
-function Projectile:new(object, x,y,z, xDir,yDir,zDir)
+function Projectile:new(object, x,y,z, xDir,yDir,zDir, owner)
     local inst = Class:init(Projectile, Entity, {x,y,z})
 
     inst.dir = {x = xDir, y = yDir, z = zDir}
     inst.object = object
+    inst.owner = owner
 
     for key, value in pairs(object) do
         if type(value) ~= "function" then
@@ -100,6 +101,9 @@ function Projectile.collideWithBoxes(self)
             if not self.friendly and box.parent and box.parent.isPlayer then
                 self:hit()
                 Player:damage(self.damage)
+            end
+            if not self.friendly and box.parent and box.parent.isEnemy and box.parent ~= self.owner then
+                self:hit()
             end
             if self.friendly and box.parent and box.parent.isEnemy then
                 self:hit()

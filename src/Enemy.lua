@@ -182,6 +182,20 @@ function Enemy.wakeUp(self)
 end
 
 
+--- Returns true when this enemy has unobstructed line-of-sight to the player.
+function Enemy.canSeePlayer(self)
+    local step = .15
+    local wx,wy,wz = Collision.worldRay(self.x,self.y,self.z, Player.x,Player.y,Player.z, step)
+    local door, dx,dy,dz = Collision.entityRay(self.x,self.y,self.z, Player.x,Player.y,Player.z, step, Door.list)
+
+    local playerDist = self:dist(Player)
+    local worldDist = math.dist(wx,wz, self.x,self.z)
+    local doorDist = door and math.dist(dx,dz, self.x,self.z) or 10^9
+
+    return playerDist <= worldDist and playerDist <= doorDist
+end
+
+
 --- Plays a footstep sound at the correct interval during wander/chase states.
 function Enemy.playStepSound(self)
     if self.state == "wander" or self.state == "chase" then
