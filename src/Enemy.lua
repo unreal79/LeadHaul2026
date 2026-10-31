@@ -20,6 +20,8 @@ function Enemy:new(object, x,y,z)
     inst.state = "idle"
 
     inst.isEnemy = true
+    inst.lastKnownX = nil
+    inst.lastKnownZ = nil
     inst.sprite = Sprite:new(nil, x,y,z)
     inst.sprite:setParent(inst)
     inst.sprite.model.fillColor = {1,1,1, 0}
@@ -229,6 +231,8 @@ function Enemy.update(self)
         self:react()
         self:updateAnimations()
         self:updateHit()
+        self:updateLastKnown()
+        self:openDoors()
         self:playStepSound()
         self:die()
 
@@ -281,9 +285,47 @@ function Enemy.destroy(self)
 end
 
 
---- Moves the enemy in a random direction, periodically choosing a new one.
+--- Records the player's position whenever the enemy has line-of-sight.
+function Enemy.updateLastKnown(self)
+    if self.state ~= "idle" and self:canSeePlayer() then
+        self.lastKnownX = Player.x
+        self.lastKnownZ = Player.z
+    end
+end
+
+
+--- Opens any nearby unlocked door that blocks the enemy's path.
+function Enemy.openDoors(self)
+    if self.state == "idle" then return end
+
+    for i, door in pairs(Door.list) do
+        if not door.isLocked and math.dist(self.x,self.z, door.x,door.z) < door.interactDist then
+            if door.openOffset == 0 then
+                door.openSound:play()
+            end
+            door.openTimer = door.openTimerMax
+            door.hasBeenOpened = true
+            door:setTexture()
+        end
+    end
+end
+
+
+--- Moves toward the last known player position, then wanders randomly when reached.
 function Enemy.wander(self, changeDirInterval)
     changeDirInterval = changeDirInterval or .8
+
+    if self.lastKnownX then
+        local distToKnown = math.dist(self.x,self.z, self.lastKnownX,self.lastKnownZ)
+        if distToKnown > .5 then
+            local ang = math.angle(self.x,self.z, self.lastKnownX,self.lastKnownZ)
+            self:move(cos(ang) * self.speed * hdt, 0, sin(ang) * self.speed * hdt)
+            return
+        else
+            self.lastKnownX = nil
+            self.lastKnownZ = nil
+        end
+    end
 
     self.wanderDir = self.wanderDir or random() * math.pi * 2
     self.wanderTimer = (self.wanderTimer or 0) + hdt
@@ -297,10 +339,14 @@ function Enemy.wander(self, changeDirInterval)
 end
 
 
---- Moves the enemy directly toward a target (default: the player).
+--- Moves toward the target, falling back to last known player position when out of sight.
 function Enemy.chase(self, target)
     target = target or Player
-    local ang = math.angle(self.x,self.z, target.x,target.z)
+    local destX, destZ = target.x, target.z
+    if target == Player and self.lastKnownX and not self:canSeePlayer() then
+        destX, destZ = self.lastKnownX, self.lastKnownZ
+    end
+    local ang = math.angle(self.x,self.z, destX,destZ)
     self:move(cos(ang) * self.speed * hdt, 0, sin(ang) * self.speed * hdt)
 end
 
