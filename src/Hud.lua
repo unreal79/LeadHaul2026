@@ -67,19 +67,19 @@ function Hud.drawCrosshair(self)
     local crosshair = Player.weapon.crosshair
 
     local img = crosshair.img
-    local count = crosshair.count
-    local angPosOffset = crosshair.angPosOffset
-    local angRotOffset = crosshair.angRotOffset
-    local posOffset = crosshair.posOffset
-    local midX,midY = self.w * .5, self.h * .5
+    local count = crosshair.count -- Number of crosshair elements.
+    local angPosOffset = crosshair.angPosOffset -- Angular position offset for each crosshair element.
+    local angRotOffset = crosshair.angRotOffset -- Angular rotation offset for each crosshair element.
+    local posOffset = crosshair.posOffset -- Radial position offset for each crosshair element.
+    local midX,midY = self.w * .5, self.h * .5 -- Center coordinates of the HUD.
 
-    local kickFactor = 1.5
-    local kickPower = 2.5
+    local kickFactor = 1.5 -- Multiplier for the weapon kick effect.
+    local kickPower = 2.5 -- Exponent for the weapon kick effect calculation.
     local attackTimerMax = Player.weapon.kickTime or Player.weapon.attackTimerMax
     local attack = min(1, Player.attackTimer / attackTimerMax)
     local kick =  (1 - (attack ^ kickPower)) * kickFactor * Player.weapon.kick
 
-    local charge = 0
+    local charge = 0 -- Rotation angle for the weapon charge effect.
     if Player.weapon.chargeTime > 0 then
         charge = Player.chargeTimer / Player.weapon.chargeTime * rad(90)
     end
@@ -95,7 +95,6 @@ function Hud.drawCrosshair(self)
 
         lg.draw(img, x,y, ang + angRotOffset, 1,1, img:getWidth() * .5, img:getHeight() * .5)
     end
-
 end
 
 
@@ -106,17 +105,16 @@ function Hud.drawHealth(self)
     local x,y = 10, self.h - 10 - h
     local str = "+"..floor(Player.health)
 
-    -- bg
+    -- background for the health bar.
     lg.setColor(25 / 255, 30 / 255, 60 / 255)
     lg.rectangle("fill", x,y, w,h)
 
-    -- bar
+    -- health bar.
     lg.setColor(215 / 255, 45 / 255, 45 / 255)
     lg.rectangle("fill", x,y, w * Player.health / Player.maxHealth, h)
 
     lg.setColor(1,1,1)
     lg.print(str, x + fontSpacing,y)
-
 end
 
 
@@ -127,17 +125,16 @@ function Hud.drawArmor(self)
     local x,y = 10, self.h - 28 - h
     local str = "?"..floor(Player.armor)
 
-    -- bg
+    -- background for the armor bar.
     lg.setColor(25 / 255, 30 / 255, 60 / 255)
     lg.rectangle("fill", x,y, w,h)
 
-    -- bar
+    -- armor bar.
     lg.setColor(65 / 255, 205 / 255, 115 / 255)
     lg.rectangle("fill", x,y, w * Player.armor / Player.maxArmor, h)
 
     lg.setColor(1,1,1)
     lg.print(str, x + fontSpacing,y)
-
 end
 
 
@@ -149,17 +146,16 @@ function Hud.drawAmmo(self)
     local x,y = self.w - w - 10, self.h - 10 - h
     local str = floor(ammo.count).."ö"
 
-    -- bg
+    -- background for the ammo bar.
     lg.setColor(25 / 255, 30 / 255, 60 / 255)
     lg.rectangle("fill", x,y, w,h)
 
-    -- bar
+    -- ammo bar.
     lg.setColor(255 / 255, 170 / 255, 50 / 255)
     lg.rectangle("fill", x + w - w * ammo.count / ammo.maxCount,y, w * ammo.count / ammo.maxCount, h)
 
     lg.setColor(1,1,1)
     lg.printf(str, x,y, w, "right")
-
 end
 
 
@@ -175,7 +171,7 @@ function Hud.drawKeys(self)
         for j, k in pairs(keys) do
             if k == pk then
                 local img = imgs[j]
-
+                -- draw the key icon.
                 lg.draw(img, x - spacing * (i - 1),y, 0, 2,2, img:getWidth() * .5,img:getHeight())
             end
         end
@@ -193,11 +189,11 @@ function Hud.drawBossHealth(self)
             local y = 10
             local x = self.w * .5 - width * .5
 
-            -- bg
+            -- background for the boss health bar.
             lg.setColor(25 / 255, 30 / 255, 60 / 255)
             lg.rectangle("fill", x, y, width,height)
 
-            -- bar
+            -- boss health bar.
             lg.setColor(215 / 255, 45 / 255, 45 / 255)
             lg.rectangle("fill", x,y, width * e.health / e.maxHealth,height)
         end

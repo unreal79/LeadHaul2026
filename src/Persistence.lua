@@ -21,7 +21,7 @@ function Persistence.save(self, name, location)
     location = location or self.location
     lf.createDirectory(location)
 
-    local path = location.."/"..name
+    local path = location .. "/" .. name -- Full path to the save file.
 
     local saveString = "return function ()\n\n print('loading...')\n\n"
 

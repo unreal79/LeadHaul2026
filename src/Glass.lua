@@ -11,7 +11,7 @@ function Glass:new(x,z, rotated)
     inst.rotated = rotated
 
     inst.model = mod_glass:clone()
-    inst.model:setTranslation(inst.x,inst.y,inst.z)
+    inst.model:setTranslation(inst.x, inst.y, inst.z)
 
     inst.collisionBox = CollisionBox:new(inst.x,0,inst.z, 1,2,.25)
     inst.collisionBox:setCollisionFilter("world")

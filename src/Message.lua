@@ -8,7 +8,7 @@ Message = {list = {}}
 function Message:new(str, timer)
     local inst = Class:init(Message)
 
-    inst.str = str
+    inst.str = str -- The message text.
     inst.timer = timer or 4
 
     table.insert(Message.list, inst)

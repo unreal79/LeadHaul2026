@@ -10,9 +10,9 @@ local MAX_LIGHTS = 32
 AMBIENT_COLOR = {0.145, 0.140, 0.152}
 
 -- Pre-allocated arrays; always sent to the shader padded to MAX_LIGHTS.
-local _position = {}
-local _color = {}
-local _radii = {}
+local _position = {} -- Pre-allocated array for light positions.
+local _color = {} -- Pre-allocated array for light colors.
+local _radii = {} -- Pre-allocated array for light radii.
 
 for i = 1, MAX_LIGHTS do
     _position[i] = {0, 0, 0}

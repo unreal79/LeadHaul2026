@@ -4,6 +4,7 @@ local handler = {scriptList = {}}
 local flagAfterName = "renderAfter" -- The flag used to determine if a script should be rendered after others
 
 
+-- Requires all Lua files in a directory and its subdirectories, excluding the file handler itself.
 function handler:requireFiles(dir)
     local items = lf.getDirectoryItems(dir)
 

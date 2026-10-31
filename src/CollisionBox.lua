@@ -8,9 +8,9 @@ CollisionBox = {list = {}}
 function CollisionBox:new(x,y,z, w,h,l)
     local inst = Class:init(CollisionBox, Entity, {x,y,z})
 
-    inst.w = w * .5
-    inst.h = h or .5
-    inst.l = l or inst.w
+    inst.w = w * .5 -- Half-width of the box
+    inst.h = h or .5 -- Half-height of the box
+    inst.l = l or inst.w -- Half-length of the box
     if inst.l == l then inst.l = l * .5 end
     if inst.h == h then inst.h = h * .5 end
 
@@ -51,9 +51,9 @@ end
 
 --- Pushes box1 out of box2 along the axis of least overlap; returns resolved position.
 function CollisionBox.separate(box1, box2) -- box1 is assumed to be moveable unlike box2
-    local x1,z1,w1,l1 = box1.x,box1.z, box1.w,box1.l
-    local x2,z2,w2,l2 = box2.x,box2.z, box2.w,box2.l
-    local rx,rz = x1,z1
+    local x1, z1, w1, l1 = box1.x, box1.z, box1.w, box1.l
+    local x2, z2, w2, l2 = box2.x, box2.z, box2.w, box2.l
+    local rx, rz = x1, z1
     local diff = w2
 
     if CollisionBox.collides(box1, box2) then
@@ -85,14 +85,12 @@ function CollisionBox.separateFromWorld(self)
 
     for i = 1, 10 do
         for ang = angStep, math.pi * 2, angStep do
-
             local x = self.x + cos(ang) * self.w
             local z = self.z + sin(ang) * self.l
 
             if World:isOccluded(x,z) then
                 self:move(cos(ang + math.pi) * step, 0, sin(ang + math.pi) * step)
             end
-
         end
     end
 
@@ -114,7 +112,6 @@ end
 
 function CollisionBox.destroy(self)
     Entity.destroy(self)
-
     removeFromTable(CollisionBox.list, self)
 end
 

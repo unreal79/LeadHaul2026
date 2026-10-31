@@ -16,12 +16,12 @@ function Enemy:new(object, x,y,z)
         end
     end
 
-    inst.wakeState = inst.state
-    inst.state = "idle"
+    inst.wakeState = inst.state -- The state the enemy will return to when waking up from idle.
+    inst.state = "idle" -- Initial state of the enemy.
 
     inst.isEnemy = true
-    inst.lastKnownX = nil
-    inst.lastKnownZ = nil
+    inst.lastKnownX = nil -- Last known player X position
+    inst.lastKnownZ = nil -- Last known player Z position
     inst.sprite = Sprite:new(nil, x,y,z)
     inst.sprite:setParent(inst)
     inst.sprite.model.fillColor = {1,1,1, 0}
@@ -29,12 +29,12 @@ function Enemy:new(object, x,y,z)
 
     inst.maxHealth = inst.health
 
-    inst.hit = 0
-    inst.hitDecrease = 1
-    inst.hitMax = .16
-    inst.flashTime = .06
-    inst.wakeDist = 12
-    inst.updateDist = 14
+    inst.hit = 0 -- Current hit effect intensity
+    inst.hitDecrease = 1 -- Rate at which the hit effect diminishes
+    inst.hitMax = .16 -- Maximum hit effect intensity
+    inst.flashTime = .06 -- Duration of the flash effect after being hit
+    inst.wakeDist = 12 -- Distance at which the enemy wakes up from idle
+    inst.updateDist = 14 -- Distance at which the enemy updates its AI
 
     inst.runAnim = Animation:new(inst.object.filePath.."run.png", .75)
     inst.idleAnim = Animation:new(inst.object.filePath.."idle.png", 1)
@@ -42,8 +42,8 @@ function Enemy:new(object, x,y,z)
     inst.fireAnticipationAnim = Animation:new(inst.object.filePath.."fireAnticipation.png", 1)
     inst.corpse = lg.newImage(inst.object.filePath.."corpse.png")
 
-    inst.stepTimer = 0
-    inst.stepTimerMax = inst.runAnim.playTime * .5
+    inst.stepTimer = 0 -- Timer for tracking step sound intervals
+    inst.stepTimerMax = inst.runAnim.playTime * .5 -- Maximum interval between step sounds
     inst.stepSound = sound_enemyStep:clone()
     inst.stepSound:setParent(inst)
     inst.stepSound:setPitch(.85)

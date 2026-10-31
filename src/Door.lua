@@ -8,7 +8,7 @@ Door = {list = {}}
 function Door:new(lock, x,z, endDoor)
     local inst = Class:init(Door, Entity, {x + .5, 0, z + .5})
 
-    inst.endDoor = endDoor
+    inst.endDoor = endDoor -- Whether this door is an exit door.
 
     inst.model = mod_door:clone()
     if lock == "none" then
@@ -24,14 +24,14 @@ function Door:new(lock, x,z, endDoor)
     inst.collisionBox = CollisionBox:new(self.x,0,self.z, 1,2,.25)
     inst.collisionBox:setCollisionFilter("world")
 
-    inst.openOffset = 0
-    inst.openOffsetMax = 31 / 32
-    inst.speed = 2
-    inst.interactDist = 1
-    inst.holdOpenDist = .7
-    inst.openTimerMax = 3
-    inst.openTimer = 0
-    inst.hasBeenOpened = false
+    inst.openOffset = 0 -- Current open offset of the door.
+    inst.openOffsetMax = 31 / 32 -- Maximum open offset of the door.
+    inst.speed = 2 -- Speed at which the door opens and closes.
+    inst.interactDist = 1 -- Distance at which the player can interact with the door.
+    inst.holdOpenDist = .7 -- Distance at which the door remains open when the player is nearby.
+    inst.openTimerMax = 3 -- Maximum time the door stays open.
+    inst.openTimer = 0 -- Current open timer.
+    inst.hasBeenOpened = false -- Whether the door has been opened at least once.
 
     inst.openSound = Sound:new("assets/audio/dooropen.wav", 1, inst.x,-.5,inst.z)
     inst.openSound:fitDuration(1 / inst.speed)

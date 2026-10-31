@@ -7,10 +7,10 @@ Input = {}
 -- Creates a new input system instance.
 function Input:new()
     local inst = Class:init(Input)
-    inst.presses = {}
-    inst.releases = {}
-    inst.textInput = {}
-    inst.mouse = {x = 0, y = 0, worldX = 0, worldY = 0}
+    inst.presses = {} -- List of keys pressed this frame.
+    inst.releases = {} -- List of keys released this frame.
+    inst.textInput = {} -- List of text input events this frame.
+    inst.mouse = {x = 0, y = 0, worldX = 0, worldY = 0} -- Mouse position in screen and world coordinates.
 
     return inst
 end
@@ -58,11 +58,11 @@ end
 function Input:updateMouse()
     local x, y = lm.getPosition()
 
-    self.mouse.x = x
-    self.mouse.y = y
+    self.mouse.x = x -- Screen-space X coordinate of the mouse.
+    self.mouse.y = y -- Screen-space Y coordinate of the mouse.
 
-    self.mouse.worldX = x
-    self.mouse.worldY = y
+    self.mouse.worldX = x -- World-space X coordinate of the mouse.
+    self.mouse.worldY = y -- World-space Y coordinate of the mouse.
 end
 
 

@@ -12,8 +12,8 @@ function Corpse:new(img, x,y,z)
 
     inst.sprite = Sprite:new(inst.img, x,y,z)
 
-    inst.morph = .3
-    inst.morphChange = 1
+    inst.morph = .3 -- Initial squash morph value.
+    inst.morphChange = 1 -- Rate at which the morph value changes each frame.
 
     table.insert(Corpse.list, inst)
 

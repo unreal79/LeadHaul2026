@@ -28,10 +28,9 @@ function Collision.worldRay(x1,y1,z1, x2,y2,z2, step)
         if World:isOccluded(x,z) or y < -1 or y > 0 then
             return x,y,z
         end
-
     end
 
-    return x2,y2,z2
+    return x2, y2, z2
 end
 
 
@@ -57,7 +56,6 @@ function Collision.entityRay(x1,y1,z1, x2,y2,z2, step, list)
                 return entity, x,y,z
             end
         end
-
     end
 
     return nil, x2,y2,z2

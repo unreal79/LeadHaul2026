@@ -26,12 +26,12 @@ function Explosion:new(x,y,z, radius, damage)
 
     inst.timer = 0
     inst.maxTimer = 1
-    inst.particleTimer = 0
-    inst.radius = radius
-    inst.particleRadius = radius * .65
-    inst.damage = damage
-    inst.volume = 4 / 3 * math.pi * (inst.radius ^ 3)
-    inst.particleVolume = 4 / 3 * math.pi * (inst.particleRadius ^ 3)
+    inst.particleTimer = 0 -- Timer for controlling particle emission.
+    inst.radius = radius -- Explosion radius.
+    inst.particleRadius = radius * .65 -- Radius for particle emission.
+    inst.damage = damage -- Damage dealt by the explosion.
+    inst.volume = 4 / 3 * math.pi * (inst.radius ^ 3) -- Volume of the explosion sphere.
+    inst.particleVolume = 4 / 3 * math.pi * (inst.particleRadius ^ 3) -- Volume for particle emission.
 
     sound_explosion:setPos(inst.x,inst.y,inst.z)
     sound_explosion:play()

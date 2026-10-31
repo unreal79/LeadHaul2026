@@ -16,16 +16,16 @@ function Canvas.fromImage(img, color)
     color = color or {1,1,1}
 
     local canvas = lg.newCanvas(img:getWidth(), img:getHeight())
-    local c_def = lg.getCanvas()
-    local cr,cg,cb,ca = lg.getColor()
+    local canvas_def = lg.getCanvas()
+    local canvas_r, canvas_g, canvas_b, canvas_a = lg.getColor()
 
     lg.setCanvas(canvas)
         lg.scale(1 / Hud.scaleX, 1 / Hud.scaleY)
         lg.setColor(color)
         lg.draw(img, 0,0)
         lg.scale(Hud.scaleX, Hud.scaleY)
-    lg.setCanvas(c_def)
-    lg.setColor(cr,cg,cb,ca)
+    lg.setCanvas(canvas_def)
+    lg.setColor(canvas_r, canvas_g, canvas_b, canvas_a)
 
     return canvas
 end
@@ -42,7 +42,7 @@ function Canvas.getPixel(data, x,y)
         max(0, min(h - .00001, y))
     )
 
-    return r,g,b,a
+    return r, g, b, a
 end
 
 

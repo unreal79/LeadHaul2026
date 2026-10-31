@@ -37,7 +37,6 @@ function Controller:new()
         x = 0,
         y = 0
     }
-
     return inst
 end
 

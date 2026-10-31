@@ -10,8 +10,8 @@ function Interactable:new(x,z, endLevel)
 
     inst.id = World:getId(x,z)
 
-    inst.endLevel = endLevel
-    inst.isOn = false
+    inst.endLevel = endLevel -- Whether this interactable triggers the end of the level.
+    inst.isOn = false -- Whether the interactable is currently activated.
 
     if inst.endLevel then
         inst.modelOn = mod_endSwitchOn:clone()
@@ -23,8 +23,8 @@ function Interactable:new(x,z, endLevel)
 
     inst.model = inst.modelOff
 
-    inst.interactDist = .6
-    inst.interactSound = Sound:new("assets/audio/switch.wav", .8, inst.x,inst.y,inst.z)
+    inst.interactDist = .6 -- Maximum distance from the player to interact.
+    inst.interactSound = Sound:new("assets/audio/switch.wav", .8, inst.x,inst.y,inst.z) -- Sound played upon interaction.
 
     inst.w = 9 / 32
     inst.l = 4 / 32

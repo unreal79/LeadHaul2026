@@ -7,9 +7,7 @@ MeshBuilder = {}
 --- Creates the MeshBuilder singleton; computes the UV step from the atlas size.
 function MeshBuilder:new()
     local inst = Class:init(MeshBuilder)
-
     inst.textureStep = World.textureSize / World.textureAtlas:getWidth()
-
     return inst
 end
 
@@ -26,7 +24,6 @@ function MeshBuilder.buildFloor(self, verts, x,z, w, quadX,quadY)
     local u,v,nu,nv = self:getUVs(quadX,quadY)
     u = u + .5
     nu = nu + .5
-
 
     verts[#verts + 1] = {x,0,z, u,v}
     verts[#verts + 1] = {x + w,0,z, nu,v}
@@ -47,7 +44,6 @@ function MeshBuilder.buildCeiling(self, verts, x,z, w, quadX,quadY)
     nu = nu + .5
     v = v + .5
     nv = nv + .5
-
 
     verts[#verts + 1] = {x + w,-w,z, nu,v}
     verts[#verts + 1] = {x,-w,z, u,v}

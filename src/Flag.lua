@@ -7,11 +7,8 @@ Flag = {list = {}}
 --- Creates a new flag with the given ID and adds it to the global list.
 function Flag:new(id)
     local inst = Class:init(Flag)
-
     inst.id = id
-
     table.insert(Flag.list, inst)
-
     return inst
 end
 
@@ -23,7 +20,6 @@ function Flag.isSet(self, id)
             return f
         end
     end
-
     return false
 end
 
