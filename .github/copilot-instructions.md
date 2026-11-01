@@ -87,6 +87,149 @@ Each subdirectory contains data-table definitions loaded at startup.  The local 
 | `projectiles/` | `projectile` | `projectile_<name>` | Projectile stats; `init(self)` |
 | `weapons/` | `weapon` | `weapon_<name>` | Weapon stats, model, crosshair (no functions) |
 
+## Level file reference
+
+Each level lives in `levels/<name>/` and contains six PNG maps (one pixel = one world tile), plus plain-text config files and an optional startup script.
+
+| File | Purpose |
+|------|---------|
+| `occ.png` | Occlusion / geometry map |
+| `texture.png` | Texture atlas coordinates per tile |
+| `elements.png` | Interactive objects (doors, switches, fans, …) |
+| `entities.png` | Enemies and pickups |
+| `props.png` | Decorative billboard sprites |
+| `ids.png` | Numeric IDs linking levers to flag-locked doors |
+| `nextlevel.txt` | Name of the next level (e.g. `e1m2`) |
+| `song.txt` | Music filename inside `assets/audio/music/` |
+| `onstart.lua` | *(optional)* Lua script executed once on level load |
+
+### `occ.png` — occlusion map
+
+| Pixel colour | Meaning |
+|---|---|
+| Black `(0, 0, 0)` | Solid wall — blocks movement and line-of-sight |
+| White `(255, 255, 255)` | Walkable room — floor and ceiling are rendered |
+
+### `texture.png` — wall / floor / ceiling textures
+
+Selects which tile from the 8 × 8 world texture atlas (`assets/worldAtlas.webp`) is applied at each position.
+
+| Channel | Meaning |
+|---|---|
+| R | Atlas **column** (0 – 7) |
+| G | Atlas **row** (0 – 7) |
+| B | Unused, always 0 |
+
+Pixel value per atlas coordinate:
+
+| Column or row index | R / G value in image |
+|---|---|
+| 0 | 0 |
+| 1 | 32 |
+| 2 | 64 |
+| 3 | 96 |
+| 4 | 128 |
+| 5 | 160 |
+| 6 | 192 |
+| 7 | 224 |
+
+### `elements.png` — interactive objects
+
+| RGB | Object |
+|---|---|
+| `(64, 64, 64)` | Door — lock ID read from `ids.png` (flag-locked; opened by a lever with the same ID) |
+| `(128, 128, 128)` | Door — always unlocked (no lock) |
+| `(76, 255, 0)` | Door — locked with green key |
+| `(255, 0, 0)` | Door — locked with red key |
+| `(0, 38, 255)` | Door — locked with blue key |
+| `(91, 127, 0)` | Exit door — unlocked; transitions to next level |
+| `(127, 201, 255)` | Glass pane (north–south orientation) |
+| `(127, 146, 255)` | Glass pane (east–west orientation) |
+| `(63, 100, 127)` | Metal bars (north–south orientation) |
+| `(63, 73, 127)` | Metal bars (east–west orientation) |
+| `(127, 51, 0)` | Lever — activates the flag whose ID matches `ids.png` at this tile |
+| `(127, 0, 0)` | End-switch — activates flag and completes the level |
+| `(192, 192, 192)` | Push-wall secret (subtle tint, slow push) |
+| `(255, 255, 255)` | Push-wall secret (stronger tint, faster push) |
+| `(0, 255, 255)` | Secret area trigger |
+| `(178, 0, 255)` | Fan — weak wind (force 1.25) |
+| `(255, 0, 110)` | Fan — medium wind (force 2) |
+| `(255, 0, 220)` | Fan — strong wind (force 5.5) |
+| `(182, 255, 0)` | Player spawn position |
+| `(38, 127, 0)` | Player look-at target (sets initial camera direction) |
+
+### `entities.png` — enemies and pickups
+
+**Keys**
+
+| RGB | Item |
+|---|---|
+| `(76, 255, 0)` | Green key |
+| `(255, 0, 0)` | Red key |
+| `(0, 38, 255)` | Blue key |
+
+**Ammo and special items**
+
+| RGB | Item |
+|---|---|
+| `(255, 178, 127)` | Bullets |
+| `(255, 127, 127)` | Shells |
+| `(127, 201, 255)` | Energy cells |
+| `(218, 255, 127)` | Explosives |
+| `(255, 233, 127)` | Golden melee item |
+| `(214, 127, 255)` | Loot chest |
+| `(255, 127, 237)` | Vitality chest |
+
+**Health items**
+
+| RGB | Item |
+|---|---|
+| `(127, 255, 197)` | Medkit |
+| `(165, 255, 127)` | Med pouch |
+| `(63, 127, 98)` | Rum |
+| `(82, 127, 63)` | Barrel of rum |
+
+**Weapons**
+
+| RGB | Item |
+|---|---|
+| `(127, 63, 63)` | Shotgun |
+| `(127, 89, 63)` | Machine gun |
+| `(63, 100, 127)` | Charge rifle |
+| `(127, 63, 118)` | Rocket launcher |
+
+**Enemies**
+
+| RGB | Enemy |
+|---|---|
+| `(255, 0, 110)` | Deckhand |
+| `(255, 0, 220)` | Boatswain |
+| `(178, 0, 255)` | Powder Monkey |
+| `(72, 0, 255)` | Cooper |
+| `(127, 0, 55)` | Striker |
+| `(20, 105, 195)` | Captain (boss) |
+
+### `props.png` — decorative sprites
+
+Only pixels with **alpha > 0** spawn a prop. Set alpha = 255 for all prop pixels.
+
+| Channel | Meaning |
+|---|---|
+| R | Prop sprite column in `assets/props/props.png` (0 – 7); value ≈ column × 16 |
+| G | Row: `0` = ground row (solid, has collision box); any value > 0 = upper row (no collision) |
+| A | Must be > 0; transparent pixels are skipped |
+
+### `ids.png` — flag / door link IDs
+
+Encodes a numeric ID at each tile: `id = R/255 + (G/255) × 10 + (B/255) × 100`.
+
+**Practical usage:** paint the flag-locked door tile and its lever tile in `ids.png` with the **same unique pixel colour**. The exact colour does not matter as long as it is unique per door–lever pair.
+
+Workflow to link a lever to a door:
+1. In `elements.png` paint the door tile `(64, 64, 64)` and the lever tile `(127, 51, 0)`.
+2. In `ids.png` paint **both** tiles with the same colour (e.g. `(255, 0, 0)` for pair 1, `(0, 255, 0)` for pair 2, `(0, 0, 255)` for pair 3, …).
+3. When the player activates the lever the matching flag-locked door unlocks.
+
 ## Lua conventions used here
 - `lg = love.graphics` alias used throughout
 - `math.clamp` is added by `utils.lua`
