@@ -516,11 +516,11 @@ function print_to_screen(text, not_print_to_console)
     end
 
     print_to_screen_lines[#print_to_screen_lines + 1] = text
-    lg.setFont(font_mplusrounded16)
+    lg.setFont(font_iosevkaCharon16)
     lg.setColor(0.75, 0.75, 0.75, 1)
 
     local w, h = lg.getDimensions()
-    local line_height = font_mplusrounded16:getHeight()
+    local line_height = font_iosevkaCharon16:getHeight()
     local max_lines = math.floor(h / line_height)
     if #print_to_screen_lines >= max_lines then
         table.remove(print_to_screen_lines, 1) -- remove oldest line if exceeding max_lines

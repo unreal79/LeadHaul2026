@@ -34,8 +34,7 @@ end
 
 --- Loads the message font.
 function file:init()
-    Message.font = lg.newImageFont("assets/fonts/default.png",
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#.,!?: ]['%/=+ö?", 2)
+    Message.font = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 18)
 end
 
 

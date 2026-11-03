@@ -16,8 +16,7 @@ function Menu:new(object)
     inst.updateMenu = inst.updateMenu or function() end
     table.insert(Menu.list, inst)
 
-    inst.font = lg.newImageFont("assets/fonts/default.png",
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#.,!?: ]['%/=+ö?", 2)
+    inst.font = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 16)
     lg.setFont(inst.font)
 
     return inst

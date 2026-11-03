@@ -82,8 +82,8 @@ end
 
 --- Draws the slider label text to the right of the track.
 function MenuSlider.drawLabel(self)
-    local stringHeight = 14
-    local labelOffset = 6
+    local stringHeight = 22
+    local labelOffset = 10
 
     lg.setColor(1,1,1)
     lg.printf(self.label, self.x + self.w + labelOffset,self.y + (self.h - stringHeight) * .5, self.w, "left")

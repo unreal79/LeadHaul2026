@@ -55,9 +55,8 @@ function Prop:new(x,z, u,v)
         inst.collisionBox:setCollisionFilter("world")
     end
 
-    -- default warm torch-like glow; set lightRadius = 0 on a specific prop to disable
-    inst.lightColor  = {0.7, 0.40, 0.10}
-    inst.lightRadius = 3.0
+    inst.lightColor  = {0.4, 0.25, 0.0}
+    inst.lightRadius = 2.0
 
     table.insert(Prop.list, inst)
 

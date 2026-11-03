@@ -16,14 +16,15 @@ function Player:new()
         tilt = 0,
         fov = rad(90)
     }
-
-    inst.weapon = weapon_pistol
+    inst.lightColor = {0.5, 0.4, 0.3}
+    inst.lightRadius = 2.5
 
     inst.health = 100
     inst.maxHealth = 100
     inst.armor = 0
     inst.maxArmor = 100
     inst.armorMult = .33
+    inst.weapon = weapon_pistol
 
     inst.isPlayer = true
     inst.friction = 10

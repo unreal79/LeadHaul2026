@@ -96,7 +96,7 @@ end
 
 --- Draws the button label text centred within the button bounds.
 function MenuButton.drawLabel(self)
-    local stringHeight = 14
+    local stringHeight = 24
 
     lg.setColor(200 / 255,225 / 255,235 / 255)
     lg.printf(self.label, self.x,self.y + (self.h - stringHeight) * .5, self.w, "center")

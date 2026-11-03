@@ -16,8 +16,7 @@ function Hud:new()
     inst.scaleY = 1
     inst.w, inst.h = inst.defaultW / inst.scale, inst.defaultH / inst.scale
 
-    inst.font = lg.newImageFont("assets/fonts/default.png",
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#.,!?: ]['%/=+ö?", 2)
+    inst.font = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 14)
     lg.setFont(inst.font)
 
     return inst
@@ -44,13 +43,14 @@ function Hud.drawScreen(self)
     local w,h = lg.getDimensions()
     self:scaleCoords(w / Screen.width, h / Screen.height)
 
-    -- lg.setShader(shader_screen) -- TODO
+    shader_screen:send("resolution", {w, h})
+    lg.setShader(shader_screen)
         -- shader_screen:send("time", time)
         -- shader_screen:send("health", Player.health)
         -- shader_screen:send("maxHealth", Player.maxHealth)
         lg.setColor(1, 1, 1)
         lg.draw(Screen.canvas, 0,0)
-    -- lg.setShader()
+    lg.setShader()
 end
 
 
@@ -103,7 +103,7 @@ function Hud.drawHealth(self)
     local fontSpacing = 2
     local w,h = 100, 14
     local x,y = 10, self.h - 10 - h
-    local str = "+"..floor(Player.health)
+    local str = "♥" .. floor(Player.health)
 
     -- background for the health bar.
     lg.setColor(25 / 255, 30 / 255, 60 / 255)
@@ -114,7 +114,7 @@ function Hud.drawHealth(self)
     lg.rectangle("fill", x,y, w * Player.health / Player.maxHealth, h)
 
     lg.setColor(1,1,1)
-    lg.print(str, x + fontSpacing,y)
+    lg.print(str, x + fontSpacing,y - 3)
 end
 
 
@@ -123,7 +123,7 @@ function Hud.drawArmor(self)
     local fontSpacing = 2
     local w,h = 100, 14
     local x,y = 10, self.h - 28 - h
-    local str = "?"..floor(Player.armor)
+    local str = "⦸" .. floor(Player.armor)
 
     -- background for the armor bar.
     lg.setColor(25 / 255, 30 / 255, 60 / 255)
@@ -134,7 +134,7 @@ function Hud.drawArmor(self)
     lg.rectangle("fill", x,y, w * Player.armor / Player.maxArmor, h)
 
     lg.setColor(1,1,1)
-    lg.print(str, x + fontSpacing,y)
+    lg.print(str, x + fontSpacing,y - 3)
 end
 
 
@@ -144,7 +144,7 @@ function Hud.drawAmmo(self)
     local fontSpacing = 2
     local w,h = 100, 14
     local x,y = self.w - w - 10, self.h - 10 - h
-    local str = floor(ammo.count).."ö"
+    local str = floor(ammo.count) .. "⋰"
 
     -- background for the ammo bar.
     lg.setColor(25 / 255, 30 / 255, 60 / 255)
@@ -155,7 +155,7 @@ function Hud.drawAmmo(self)
     lg.rectangle("fill", x + w - w * ammo.count / ammo.maxCount,y, w * ammo.count / ammo.maxCount, h)
 
     lg.setColor(1,1,1)
-    lg.printf(str, x,y, w, "right")
+    lg.printf(str, x,y - 3, w, "right")
 end
 
 

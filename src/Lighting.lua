@@ -7,7 +7,7 @@ local MAX_LIGHTS = 32
 
 -- Ambient colour for the whole level (acts as scene-wide minimum brightness).
 -- Adjust per level or per game state as desired.
-AMBIENT_COLOR = {0.145, 0.140, 0.152}
+AMBIENT_COLOR = {0.14, 0.13, 0.15}
 
 -- Pre-allocated arrays; always sent to the shader padded to MAX_LIGHTS.
 local _position = {} -- Pre-allocated array for light positions.
@@ -71,8 +71,8 @@ local function gatherLights()
     -- Player: weak carried light (lantern / muzzle glow)
     lights[#lights + 1] = {
         x = player_x, y = player_y, z = player_z,
-        color  = {0.3, 0.3, 0.5},
-        radius = 2.5,
+        color  = Player.lightColor,
+        radius = Player.lightRadius,
         dist2  = 0,
     }
 
