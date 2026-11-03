@@ -184,7 +184,7 @@ function Enemy.wakeUp(self)
 end
 
 
---- Returns true when this enemy has unobstructed line-of-sight to the player.
+--- Returns true when this enemy can visually detect the player, even through glass.
 function Enemy.canSeePlayer(self)
     local step = .15
     local wx,wy,wz = Collision.worldRay(self.x,self.y,self.z, Player.x,Player.y,Player.z, step)
@@ -195,6 +195,22 @@ function Enemy.canSeePlayer(self)
     local doorDist = door and math.dist(dx,dz, self.x,self.z) or 10^9
 
     return playerDist <= worldDist and playerDist <= doorDist
+end
+
+
+--- Returns true when the enemy has a clear firing lane to the player.
+function Enemy.canShootPlayer(self)
+    local step = .15
+    local wx,wy,wz = Collision.worldRay(self.x,self.y,self.z, Player.x,Player.y,Player.z, step)
+    local door, dx,dy,dz = Collision.entityRay(self.x,self.y,self.z, Player.x,Player.y,Player.z, step, Door.list)
+    local glass, gx,gy,gz = Collision.entityRay(self.x,self.y,self.z, Player.x,Player.y,Player.z, step, Glass.list)
+
+    local playerDist = self:dist(Player)
+    local worldDist = math.dist(wx,wz, self.x,self.z)
+    local doorDist = door and math.dist(dx,dz, self.x,self.z) or 10^9
+    local glassDist = glass and math.dist(gx,gz, self.x,self.z) or 10^9
+
+    return playerDist <= worldDist and playerDist <= doorDist and playerDist <= glassDist
 end
 
 
@@ -314,6 +330,11 @@ end
 --- Moves toward the last known player position, then wanders randomly when reached.
 function Enemy.wander(self, changeDirInterval)
     changeDirInterval = changeDirInterval or .8
+
+    if self:canSeePlayer() and not self:canShootPlayer() then
+        self:chase()
+        return
+    end
 
     if self.lastKnownX then
         local distToKnown = math.dist(self.x,self.z, self.lastKnownX,self.lastKnownZ)

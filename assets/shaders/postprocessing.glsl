@@ -7,9 +7,9 @@ extern float health;
 extern float maxHealth;
 extern vec2 resolution = vec2(1280.0, 720.0);
 
-const float BLOOM_THRESHOLD = 0.25;
+const float BLOOM_THRESHOLD = 0.5;
 const float BLOOM_SOFTNESS = 0.75;
-const float BLOOM_STRENGTH = 2.8;
+const float BLOOM_STRENGTH = 1.8;
 const int BLOOM_RADIUS = 6;
 
 float luminance(vec3 rgb) {

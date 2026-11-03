@@ -48,7 +48,7 @@ function enemy.update(self)
         if self.timer < self.fireWindup then
             self.sprite:applyAnimation(self.fireAnticipationAnim)
         else
-            if not self:canSeePlayer() then
+            if not self:canShootPlayer() then
                 self.timer = 0
                 self.state = "wander"
             else
