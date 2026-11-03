@@ -8,6 +8,11 @@ uniform mat4 viewMatrix;       // handled by the camera
 uniform mat4 modelMatrix;      // models send their own model matrices when drawn
 uniform bool isCanvasEnabled;  // detect when this model is being rendered to a canvas
 
+extern vec3 cameraPosition = vec3(0.0, 0.0, 0.0);
+extern vec3 fogColor = vec3(0.68, 0.81, 0.91);
+extern float fogNear = 2.0;
+extern float fogFar = 32.0;
+extern float fogDensity = 0.85;
 extern vec4 fillColor; // rgba; a=0 means no fill, a>0 overlays the color
 
 // --- dynamic point lighting ---
@@ -47,6 +52,14 @@ varying vec4 vertexColor;
 #endif
 
 #ifdef PIXEL
+    vec3 applyFog(vec3 color, vec3 worldPos) {
+        float distanceToCamera = length(worldPos - cameraPosition);
+        float fogRange = max(fogFar - fogNear, 0.0001);
+        float fogFactor = clamp((distanceToCamera - fogNear) / fogRange, 0.0, 1.0);
+        float fogAmount = fogFactor * fogDensity;
+        return mix(color, fogColor, fogAmount);
+    }
+
     vec4 effect(vec4 color, Image tex, vec2 texcoord, vec2 pixcoord) {
         vec4 texcolor = Texel(tex, texcoord);
 
@@ -72,6 +85,9 @@ varying vec4 vertexColor;
         if (fillColor.a > 0.0) {
             texcolor.rgb += fillColor.rgb * fillColor.a;
         }
+
+        // fog in world-space: near is clear, far gets denser and blue
+        texcolor.rgb = applyFog(texcolor.rgb, wp);
 
         return texcolor;
     }

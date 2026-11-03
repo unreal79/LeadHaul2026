@@ -50,6 +50,11 @@ local prev_canvas     = nil
 local begotten_shader = nil
 local begotten_color_drift = 0.0 -- -1 = negative color drift, 0 = no color drift, 1 = color drift
 
+local FOG_COLOR = {170/255, 200/255, 230/255} -- light blue atmospheric fog
+local FOG_NEAR = 2.0
+local FOG_FAR = 32.0
+local FOG_DENSITY = 0.85
+
 -- Global variables
 hdt = 0 -- half delta time, clamped to avoid large jumps
 time = 0 -- accumulated time since the start of the game
@@ -85,6 +90,12 @@ function love.load()
         lg.setCanvas(prev_canvas)
             lg.clear(0, 0, 0, 1)
         lg.setCanvas()
+    else
+        g3d.shader:send("cameraPosition", g3d.camera.position)
+        g3d.shader:send("fogColor", FOG_COLOR)
+        g3d.shader:send("fogNear", FOG_NEAR)
+        g3d.shader:send("fogFar", FOG_FAR)
+        g3d.shader:send("fogDensity", FOG_DENSITY)
     end
 end
 
@@ -109,6 +120,7 @@ function love.draw(dt)
         lg.setCanvas({begotten_canvas, depth = true})
     else
         lg.setCanvas({Screen.canvas, depth = true})
+        g3d.shader:send("cameraPosition", g3d.camera.position)
     end
         lg.clear(0, 0, 0, 1)
         lg.setColor(1, 1, 1, 1)
@@ -136,15 +148,14 @@ function love.draw(dt)
             lg.setShader()
         lg.pop()
 
-        -- === Copy raw scene to prev_canvas for temporal ghosting next frame ===
         lg.setCanvas(prev_canvas)
             lg.clear(0, 0, 0, 1)
             lg.draw(begotten_canvas, 0, 0)
         lg.setCanvas()
     end
 
-    -- === Draw HUD and overlay elements after the main render pass. The screen shader
-    -- is applied inside Hud.drawScreen() and is the actual bloom pass. ===
+    -- Draw HUD and overlay elements after the main render pass. The screen shader
+    -- is applied inside Hud.drawScreen() and is the actual bloom pass.
     FileHandler:drawScriptsAfter()
 
     -- FPS counter
