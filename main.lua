@@ -91,7 +91,6 @@ function love.load()
             lg.clear(0, 0, 0, 1)
         lg.setCanvas()
     else
-        g3d.shader:send("cameraPosition", g3d.camera.position)
         g3d.shader:send("fogColor", FOG_COLOR)
         g3d.shader:send("fogNear", FOG_NEAR)
         g3d.shader:send("fogFar", FOG_FAR)
@@ -120,12 +119,11 @@ function love.draw(dt)
         lg.setCanvas({begotten_canvas, depth = true})
     else
         lg.setCanvas({Screen.canvas, depth = true})
-        g3d.shader:send("cameraPosition", g3d.camera.position)
     end
-        lg.clear(0, 0, 0, 1)
-        lg.setColor(1, 1, 1, 1)
+    lg.clear(0, 0, 0, 1)
+    lg.setColor(1, 1, 1, 1)
 
-        FileHandler:drawScripts()
+    FileHandler:drawScripts()
     lg.setCanvas()
 
     if BEGOTTEN_SHADER_ACTIVE and begotten_shader and begotten_canvas and prev_canvas then

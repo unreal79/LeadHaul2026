@@ -1,7 +1,6 @@
+// this vertex shader is what projects 3d vertices in models onto your 2d screen
 // written by groverbuger for g3d
 // MIT license
-
-// this vertex shader is what projects 3d vertices in models onto your 2d screen
 
 uniform mat4 projectionMatrix; // handled by the camera
 uniform mat4 viewMatrix;       // handled by the camera
@@ -9,11 +8,13 @@ uniform mat4 modelMatrix;      // models send their own model matrices when draw
 uniform bool isCanvasEnabled;  // detect when this model is being rendered to a canvas
 
 extern vec3 cameraPosition = vec3(0.0, 0.0, 0.0);
+extern vec4 fillColor; // texture overlay color in rgba; a=0 means no fill, a>0 overlays the color
+
+// --- fog ---
 extern vec3 fogColor = vec3(0.68, 0.81, 0.91);
 extern float fogNear = 2.0;
 extern float fogFar = 32.0;
 extern float fogDensity = 0.85;
-extern vec4 fillColor; // rgba; a=0 means no fill, a>0 overlays the color
 
 // --- dynamic point lighting ---
 #define MAX_LIGHTS 32
@@ -52,8 +53,8 @@ varying vec4 vertexColor;
 #endif
 
 #ifdef PIXEL
-    vec3 applyFog(vec3 color, vec3 worldPos) {
-        float distanceToCamera = length(worldPos - cameraPosition);
+    vec3 applyFog(vec3 color) {
+        float distanceToCamera = length(viewPosition.xyz);
         float fogRange = max(fogFar - fogNear, 0.0001);
         float fogFactor = clamp((distanceToCamera - fogNear) / fogRange, 0.0, 1.0);
         float fogAmount = fogFactor * fogDensity;
@@ -71,9 +72,10 @@ varying vec4 vertexColor;
         // accumulate point lights using smooth quadratic falloff
         // loop bound is a compile-time constant so the GPU can unroll it
         vec3 lighting = ambientLight;
-        vec3 wp = worldPosition.xyz;
+        vec3 vp = viewPosition.xyz;
         for (int i = 0; i < MAX_LIGHTS; i++) {
-            vec3  delta = wp - lightPositions[i];
+            vec4 lightViewPos = viewMatrix * vec4(lightPositions[i], 1.0);
+            vec3 delta = vp - lightViewPos.xyz;
             float dist2 = dot(delta, delta);
             float r2    = lightRadii[i] * lightRadii[i] + 0.0001;
             float atten = max(0.0, 1.0 - dist2 / r2);
@@ -86,8 +88,7 @@ varying vec4 vertexColor;
             texcolor.rgb += fillColor.rgb * fillColor.a;
         }
 
-        // fog in world-space: near is clear, far gets denser and blue
-        texcolor.rgb = applyFog(texcolor.rgb, wp);
+        texcolor.rgb = applyFog(texcolor.rgb);
 
         return texcolor;
     }
