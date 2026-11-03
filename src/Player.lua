@@ -388,6 +388,22 @@ function Player.fire(self)
 end
 
 
+--- Returns true when the player has a clear sight line to the enemy and it is not behind glass.
+function Player.canSeeEnemy(self, enemy)
+    local step = .15
+    local wx,wy,wz = Collision.worldRay(self.x,self.y,self.z, enemy.x,enemy.y,enemy.z, step)
+    local door, dx,dy,dz = Collision.entityRay(self.x,self.y,self.z, enemy.x,enemy.y,enemy.z, step, Door.list)
+    local glass, gx,gy,gz = Collision.entityRay(self.x,self.y,self.z, enemy.x,enemy.y,enemy.z, step, Glass.list)
+
+    local enemyDist = self:dist(enemy)
+    local worldDist = math.dist(wx,wz, self.x,self.z)
+    local doorDist = door and math.dist(dx,dz, self.x,self.z) or 10^9
+    local glassDist = glass and math.dist(gx,gz, self.x,self.z) or 10^9
+
+    return enemyDist <= worldDist and enemyDist <= doorDist and enemyDist <= glassDist
+end
+
+
 --- Handles melee swing timer, enemy range check, and forward dash movement.
 function Player.melee(self)
     local meleeTime = self.meleeGolden and self.meleeGoldenTime or self.meleeTime
@@ -408,7 +424,7 @@ function Player.melee(self)
             vy = vy * self.meleeRange - self.cam.height
             vz = vz * self.meleeRange + self.z
 
-            if e.collisionBox:inBounds(vx,vy,vz) then
+            if e.collisionBox:inBounds(vx,vy,vz) and self:canSeeEnemy(e) then
                 e:damage(self.meleeGolden and self.meleeGoldenDamage or self.meleeDamage)
             end
         end
