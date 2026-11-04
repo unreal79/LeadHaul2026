@@ -3,6 +3,8 @@ local file = {priority = .1}
 
 Particle = {list = {}}
 
+local i_invis = lg.newImage("assets/invis.png")
+
 
 --- Creates a particle from an object definition with velocity and optional animation.
 function Particle:new(object, x,y,z, xv,yv,zv, anim)
@@ -65,10 +67,7 @@ function Particle.destroy(self)
 end
 
 
---- Loads the error and invisible placeholder textures.
 function file:init()
-    i_error = lg.newImage("assets/error.png")
-    i_invis = lg.newImage("assets/invis.png")
 end
 
 

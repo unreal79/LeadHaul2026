@@ -3,6 +3,8 @@ local file = {priority = 0}
 
 SecretArea = {list = {}, totalSecrets = 0, secretsFound = 0}
 
+local secretRevealedSound = la.newSource("assets/audio/secretrevealed.wav", "static")
+
 
 --- Creates a secret area trigger at the given tile.
 function SecretArea:new(x,z)
@@ -53,7 +55,7 @@ end
 
 --- Loads the secret-revealed sound asset.
 function file:init()
-    sound_secretRevealed = Sound:new("assets/audio/secretrevealed.wav", 1)
+    sound_secretRevealed = Sound:new(secretRevealedSound, 1)
 end
 
 

@@ -161,20 +161,20 @@ function WorldSpawner:new()
 end
 
 
---- Looks up the colour in the element table and spawns the matching object.
+--- Looks up the color in the element table and spawns the matching object.
 function WorldSpawner.spawnElement(self, color, x,z)
     self:spawnThing(self.elements, self.elementColors, color, x,z)
 end
 
 
---- Looks up the colour in the entity table and spawns the matching entity.
+--- Looks up the color in the entity table and spawns the matching entity.
 function WorldSpawner.spawnEntity(self, color, x,z)
     self:spawnThing(self.entities, self.entityColors, color, x,z)
 end
 
 
---- Resolves a colour to a spawn entry, substitutes cursor coords, and calls the constructor.
-function WorldSpawner.spawnThing(self, thingTbl,colorTbl, color, x,z)
+--- Resolves a color to a spawn entry, substitutes cursor coords, and calls the constructor.
+function WorldSpawner.spawnThing(self, thingTbl, colorTbl, color, x,z)
     color = {color[1] * 255, color[2] * 255, color[3] * 255}
 
     self.cursor.x = x
@@ -189,15 +189,14 @@ function WorldSpawner.spawnThing(self, thingTbl,colorTbl, color, x,z)
                 args[j] = thingTbl[i].args[j]
             end
 
-            for i, arg in pairs(args) do
-                if arg == "/x" then args[i] = self.cursor.x end
-                if arg == "/z" then args[i] = self.cursor.z end
-                if arg == "/xp.5" then args[i] = self.cursor.x + .5 end
-                if arg == "/zp.5" then args[i] = self.cursor.z + .5 end
+            for k, arg in pairs(args) do
+                if arg == "/x" then args[k] = self.cursor.x end
+                if arg == "/z" then args[k] = self.cursor.z end
+                if arg == "/xp.5" then args[k] = self.cursor.x + .5 end
+                if arg == "/zp.5" then args[k] = self.cursor.z + .5 end
             end
 
             thingTbl[i].func(unpack(args))
-
         end
     end
 end

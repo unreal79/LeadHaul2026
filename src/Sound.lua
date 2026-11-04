@@ -1,4 +1,4 @@
--- 3-D positional sound wrapper around Love2D audio sources.
+-- 3D positional sound wrapper around Love2D audio sources.
 local file = {priority = 0}
 
 Sound = {list = {}}
@@ -11,6 +11,9 @@ function Sound:new(source, volume, x,y,z)
 
     if type(source) == "string" then
         inst.source = la.newSource(source, "static")
+        if DEBUG then
+            print("Loading sound from file:", source)
+        end
     else
         inst.source = source:clone()
     end

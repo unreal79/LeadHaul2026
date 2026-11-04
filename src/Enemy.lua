@@ -3,6 +3,9 @@ local file = {priority = 0}
 
 Enemy = {list = {}, killed = 0, totalCount = 0, killedBossTimer = 0}
 
+local hitSound = la.newSource("assets/audio/hit.wav", "static")
+local enemyDeathSound = la.newSource("assets/audio/enemydeath.wav", "static")
+
 
 --- Creates an enemy from an object definition, loading sprites, sounds, and gib animations.
 function Enemy:new(object, x,y,z)
@@ -374,8 +377,8 @@ end
 
 --- Loads the shared enemy hit and death sound assets.
 function file:init()
-    sound_enemyHit = Sound:new("assets/audio/hit.wav", 1, 0,0,0)
-    sound_enemyDeath = Sound:new("assets/audio/enemydeath.wav", 1, 0,0,0)
+    sound_enemyHit = Sound:new(hitSound, 1, 0,0,0)
+    sound_enemyDeath = Sound:new(enemyDeathSound, 1, 0,0,0)
     sound_enemyDeath:setAttenuationDistances(3, 25)
 end
 

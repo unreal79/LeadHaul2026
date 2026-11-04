@@ -3,6 +3,8 @@ local file = {priority = .1}
 
 PushWall = {list = {}}
 
+local wallMovingSound = la.newSource("assets/audio/wallmoving.wav", "static")
+
 
 --- Builds a 6-sided wall mesh from the tile's current texture atlas entry.
 function PushWall.buildModel(self, u,v)
@@ -145,7 +147,7 @@ end
 
 --- Loads the wall-moving sound asset.
 function file:init()
-    sound_wallMoving = Sound:new("assets/audio/wallmoving.wav", 1)
+    sound_wallMoving = Sound:new(wallMovingSound, 1)
 end
 
 

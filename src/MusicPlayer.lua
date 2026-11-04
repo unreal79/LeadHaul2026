@@ -3,12 +3,14 @@ local file = {priority = 0}
 
 MusicPlayer = {}
 
+local song2Sound = la.newSource("assets/audio/music/Song2.wav", "static")
+
 
 --- Creates the MusicPlayer singleton and loads the default song.
 function MusicPlayer:new()
     local inst = Class:init(MusicPlayer)
     inst.volume = 1
-    inst:setSong(la.newSource("assets/audio/music/Song2.wav", "static"))
+    inst:setSong(song2Sound)
     return inst
 end
 

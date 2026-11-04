@@ -3,6 +3,10 @@ local file = {priority = .1}
 
 Door = {list = {}}
 
+local openSound = la.newSource("assets/audio/dooropen.wav", "static")
+local closeSound = la.newSource("assets/audio/doorclose.wav", "static")
+local lockedSound = la.newSource("assets/audio/locked.wav", "static")
+
 
 --- Creates a door at the given tile, optionally locked and optionally an exit door.
 function Door:new(lock, x,z, endDoor)
@@ -33,11 +37,11 @@ function Door:new(lock, x,z, endDoor)
     inst.openTimer = 0 -- Current open timer.
     inst.hasBeenOpened = false -- Whether the door has been opened at least once.
 
-    inst.openSound = Sound:new("assets/audio/dooropen.wav", 1, inst.x,-.5,inst.z)
+    inst.openSound = Sound:new(openSound, 1, inst.x,-.5,inst.z)
     inst.openSound:fitDuration(1 / inst.speed)
-    inst.closeSound = Sound:new("assets/audio/doorclose.wav", 1, inst.x,-.5,inst.z)
+    inst.closeSound = Sound:new(closeSound, 1, inst.x,-.5,inst.z)
     inst.closeSound:fitDuration(1 / inst.speed)
-    inst.lockedSound = Sound:new("assets/audio/locked.wav", 1, inst.x,-.5,inst.z)
+    inst.lockedSound = Sound:new(lockedSound, 1, inst.x,-.5,inst.z)
 
     inst.rotated = World:isOccluded(x,z + 1)
     if inst.rotated then

@@ -3,6 +3,7 @@ local file = {priority = 0}
 
 Explosion = {list = {}}
 
+local explosionSound = la.newSource("assets/audio/explosion.wav", "static")
 
 --- Applies damage to all pawns within the explosion radius.
 local function _damageEntities(self)
@@ -11,7 +12,7 @@ local function _damageEntities(self)
             local dist = math.dist(e.x,e.z, self.x,self.z) + e.collisionBox.w
 
             if dist < self.radius then
-                --    e:damage( ( 1 - ( dist / self.radius ) ) * self.damage ) -- damage diminihes with distance
+                --    e:damage( ( 1 - ( dist / self.radius ) ) * self.damage ) -- damage diminishes with distance
                 local PlayerDamageFactor = .5
                 e:damage(self.damage * boolToNumb(e.isEnemy) * (1 - PlayerDamageFactor) + self.damage * PlayerDamageFactor)
             end
@@ -124,7 +125,7 @@ end
 
 
 function file:init()
-    sound_explosion = Sound:new("assets/audio/explosion.wav", 1, 0,0,0)
+    sound_explosion = Sound:new(explosionSound, 1, 0,0,0)
 end
 
 

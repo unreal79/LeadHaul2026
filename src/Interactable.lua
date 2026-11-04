@@ -3,6 +3,8 @@ local file = {priority = 10}
 
 Interactable = {list = {}, endSong = la.newSource("assets/audio/music/Song2.wav", "static")}
 
+local switchSound = la.newSource("assets/audio/switch.wav", "static")
+
 
 --- Creates a lever or end-switch at the given tile with collision and sounds.
 function Interactable:new(x,z, endLevel)
@@ -24,7 +26,7 @@ function Interactable:new(x,z, endLevel)
     inst.model = inst.modelOff
 
     inst.interactDist = .6 -- Maximum distance from the player to interact.
-    inst.interactSound = Sound:new("assets/audio/switch.wav", .8, inst.x,inst.y,inst.z) -- Sound played upon interaction.
+    inst.interactSound = Sound:new(switchSound, .8, inst.x,inst.y,inst.z) -- Sound played upon interaction.
 
     inst.w = 9 / 32
     inst.l = 4 / 32

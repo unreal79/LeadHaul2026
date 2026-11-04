@@ -3,6 +3,9 @@ local file = {priority = 0}
 
 Player = {}
 
+local footstepSound = la.newSource("assets/audio/footstep.wav", "static")
+local playerDamageSound = la.newSource("assets/audio/playerdamage.wav", "static")
+local meleeSound = la.newSource("assets/audio/melee.wav", "static")
 
 --- Creates the PlayerClass pawn with stats, weapons, ammo, camera, and audio settings.
 function Player:new()
@@ -35,10 +38,10 @@ function Player:new()
 
     inst.stepTimer = 0
     inst.stepTimerMax = .25
-    inst.stepSound = Sound:new("assets/audio/footstep.wav", .14)
+    inst.stepSound = Sound:new(footstepSound, .14)
     inst.stepSound:setRelative(true)
 
-    inst.hitSound = Sound:new("assets/audio/playerdamage.wav", 1)
+    inst.hitSound = Sound:new(playerDamageSound, 1)
     inst.hitSound:setRelative(true)
 
     inst.attackTimer = 0
@@ -61,7 +64,7 @@ function Player:new()
     inst.meleeGolden = false
     inst.meleeGoldenDamage = 80
     inst.meleeGoldenTime = .55
-    inst.meleeSound = Sound:new("assets/audio/melee.wav", 1)
+    inst.meleeSound = Sound:new(meleeSound, 1)
     inst.meleeSound:setRelative(true)
 
     inst.ammo = {

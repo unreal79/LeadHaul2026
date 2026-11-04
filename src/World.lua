@@ -7,7 +7,10 @@ World = {}
 --- Creates the World singleton with the texture atlas and empty occlusion data.
 function World:new()
     local inst = Class:init(World)
-    inst.textureAtlas = pic_webp("assets/worldAtlas.webp")
+    if DEBUG then
+        print("Creating World instance from `assets/worldAtlas.webp`")
+        inst.textureAtlas = pic_webp("assets/worldAtlas.webp")
+    end
     inst.textureSize = inst.textureAtlas:getWidth()/16
     inst.occlusionArray = {}
     inst.fillColor = {1,1,1, .03}
@@ -48,8 +51,7 @@ end
 
 --- Iterates the entity map and spawns enemies and pickups via WorldSpawner.
 function World.addEntities(self, map)
-    local w,h = map:getWidth(), map:getHeight()
-
+    local w,h = map:getWidth(), map:getHeight() -- 80 x 60
     for x = 0, w - 1 do
         for z = 0, h - 1 do
             local cr,cg,cb = Canvas.getPixel(map, x,z)
@@ -106,9 +108,18 @@ function World.loadLevel(self, level)
     self:buildOcclusionArray()
     self:build()
 
+    local startTime = lt.getTime()
     self:addElements(self.elementMap)
+    print("Loading time:", lt.getTime() - startTime) -- 1.5 sec
+
+    local startTime = lt.getTime()
     self:addEntities(self.entityMap)
+    print("Loading time:", lt.getTime() - startTime) -- 3.5 sec
+
+    local startTime = lt.getTime()
     self:addProps(self.propMap)
+    print("Loading time:", lt.getTime() - startTime) -- 0.06 sec
+
 
     if lf.read(path .. "/song.txt") ~= "" then
         MusicPlayer:setSong(la.newSource("assets/audio/music/" .. lf.read(path .. "/song.txt"), "static"))
