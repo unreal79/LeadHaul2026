@@ -5,6 +5,11 @@ Hud = {}
 
 local shader_screen = lg.newShader("assets/shaders/postprocessing.glsl")
 
+local i_hudGreenKey = lg.newImage("assets/pickups/greenKey.png")
+local i_hudBlueKey = lg.newImage("assets/pickups/blueKey.png")
+local i_hudRedKey = lg.newImage("assets/pickups/redKey.png")
+local i_hudEndText = lg.newImage("assets/hud/end.png")
+
 
 --- Creates the HUD singleton with the image font and default scale state.
 function Hud:new()
@@ -240,11 +245,6 @@ end
 
 --- Loads key/end HUD assets and initializes the Hud singleton.
 function file:init()
-    i_hudGreenKey = lg.newImage("assets/pickups/greenKey.png")
-    i_hudBlueKey = lg.newImage("assets/pickups/blueKey.png")
-    i_hudRedKey = lg.newImage("assets/pickups/redKey.png")
-    i_hudEndText = lg.newImage("assets/hud/end.png")
-
     Hud = Hud:new()
 end
 

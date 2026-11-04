@@ -12,13 +12,16 @@ local verts = {
     {0, -.5, .5, 1,0}
 }
 
+local i_error = lg.newImage("assets/error.png")
+
 
 --- Creates the ViewModel singleton with flash model and zeroed offset/rotation.
 function ViewModel:new()
     local inst = Class:init(ViewModel)
 
     inst.flashScale = .003
-    inst.flashModel = g3d.newModel(verts, i_error, nil, nil ,{inst.flashScale,inst.flashScale,inst.flashScale})
+    inst.flashModel = g3d.newModel(verts, i_error, nil, nil,
+        {inst.flashScale, inst.flashScale, inst.flashScale})
 
     inst.meleeModel = mod_melee
 
@@ -274,8 +277,10 @@ end
 
 --- Loads melee models and initializes the ViewModel singleton.
 function file:init()
-    mod_melee = g3d.newModel("assets/models/knife.obj", "assets/textures/knife.png", nil,nil,{.0005,.0005,.0005})
-    mod_goldenMelee = g3d.newModel("assets/models/knife.obj", "assets/textures/goldenKnife.png", nil,nil,{.0005,.0005,.0005})
+    mod_melee = g3d.newModel("assets/models/knife.obj", "assets/textures/knife.png", nil,nil,
+        {.0005,.0005,.0005})
+    mod_goldenMelee = g3d.newModel("assets/models/knife.obj", "assets/textures/goldenKnife.png", nil,nil,
+        {.0005,.0005,.0005})
 
     ViewModel = ViewModel:new()
 end

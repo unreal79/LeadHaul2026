@@ -5,6 +5,10 @@ Fan = {list = {}}
 
 local fanSwingSound = la.newSource("assets/audio/fanswing.wav", "static")
 
+local i_fanFrame1 = lg.newImage("assets/textures/fan1.png")
+local i_fanFrame2 = lg.newImage("assets/textures/fan2.png")
+
+
 --- Casts wind tiles in the four cardinal directions until blocked by a wall or door.
 function Fan.addWind(self)
     for dir = 0, math.pi * 1.5, math.pi * .5 do
@@ -102,9 +106,8 @@ end
 function file:init()
     sound_fanSwing = Sound:new(fanSwingSound, 1)
 
-    mod_cube = g3d.newModel("assets/models/cube.obj", "assets/textures/doorUnlocked.png", {2,0,2}, nil ,{.52,.52,.52})
-    i_fanFrame1 = lg.newImage("assets/textures/fan1.png")
-    i_fanFrame2 = lg.newImage("assets/textures/fan2.png")
+    mod_cube = g3d.newModel("assets/models/cube.obj", "assets/textures/doorUnlocked.png", {2,0,2}, nil,
+        {.52,.52,.52})
 end
 
 

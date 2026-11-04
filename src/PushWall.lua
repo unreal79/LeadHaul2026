@@ -25,14 +25,14 @@ end
 function PushWall:new(fillColor, x,z, flashMult)
     local inst = Class:init(PushWall, Entity, {x + .5, 0, z + .5})
 
-    local u,v = World:getTexture(inst.x,inst.z)
+    local u,v = World:getTexture(inst.x, inst.z)
 
     inst:buildModel(u,v)
-    inst.model:setTranslation(inst.x,inst.y,inst.z)
+    inst.model:setTranslation(inst.x, inst.y, inst.z)
     inst.fillColor = fillColor or {1,1,1, 0}
     inst.model.fillColor = inst.fillColor
 
-    inst.collisionBox = CollisionBox:new(self.x,0,self.z, 1,2,1)
+    inst.collisionBox = CollisionBox:new(self.x ,0, self.z, 1,2,1)
     inst.collisionBox:setCollisionFilter("world")
     inst.collisionBox:setParent(inst)
 
@@ -69,13 +69,13 @@ function PushWall.checkForInteract(self)
         local moveDir = floor(ang / rad(360) * 4) / 4 * rad(360) + math.pi
 
         local occDist = self.collisionBox.w
-        if not World:isOccluded(self.x + cos(moveDir + math.pi) * occDist, self.z + sin(moveDir + math.pi) * occDist) then
+        if not World:isOccluded(self.x + cos(moveDir + math.pi) * occDist,
+                self.z + sin(moveDir + math.pi) * occDist) then
             self.moving = true
             self.dir = moveDir
             self.moveSound:start()
             Juice:zoom(1.1)
         end
-
     end
 end
 
@@ -102,9 +102,9 @@ function PushWall.stopMoving(self)
 
         if not self.moving then
             self:setPos(
-            floor(self.x) + .5,
-            0,
-            floor(self.z) + .5
+                floor(self.x) + .5,
+                0,
+                floor(self.z) + .5
             )
 
             self.moveSound:stop()

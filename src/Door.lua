@@ -7,6 +7,23 @@ local openSound = la.newSource("assets/audio/dooropen.wav", "static")
 local closeSound = la.newSource("assets/audio/doorclose.wav", "static")
 local lockedSound = la.newSource("assets/audio/locked.wav", "static")
 
+local unlockedTexture = lg.newImage("assets/textures/doorUnlocked.png")
+local lockedTexture = lg.newImage("assets/textures/doorLocked.png")
+local hasKeyTexture = lg.newImage("assets/textures/doorHasKey.png")
+local blueUnlockedTexture = lg.newImage("assets/textures/doorBlueUnlocked.png")
+local blueLockedTexture = lg.newImage("assets/textures/doorBlueLocked.png")
+local blueHasKeyTexture = lg.newImage("assets/textures/doorBlueHasKey.png")
+local redUnlockedTexture = lg.newImage("assets/textures/doorRedUnlocked.png")
+local redLockedTexture = lg.newImage("assets/textures/doorRedLocked.png")
+local redHasKeyTexture = lg.newImage("assets/textures/doorRedHasKey.png")
+local greenUnlockedTexture = lg.newImage("assets/textures/doorGreenUnlocked.png")
+local greenLockedTexture = lg.newImage("assets/textures/doorGreenLocked.png")
+local greenHasKeyTexture = lg.newImage("assets/textures/doorGreenHasKey.png")
+local doorTexture = lg.newImage("assets/textures/door.png")
+local exitUnlockedTexture = lg.newImage("assets/textures/doorExit.png")
+local exitLockedTexture = lg.newImage("assets/textures/doorExit.png")
+local exitHasKeyTexture = lg.newImage("assets/textures/doorExit.png")
+
 
 --- Creates a door at the given tile, optionally locked and optionally an exit door.
 function Door:new(lock, x,z, endDoor)
@@ -85,35 +102,35 @@ end
 
 --- Loads the locked, has-key, and unlocked textures for this door type.
 function Door.setTextureSet(self)
-    self.unlockedTexture = lg.newImage("assets/textures/doorUnlocked.png")
-    self.lockedTexture = lg.newImage("assets/textures/doorLocked.png")
-    self.hasKeyTexture = lg.newImage("assets/textures/doorHasKey.png")
+    self.unlockedTexture = unlockedTexture
+    self.lockedTexture = lockedTexture
+    self.hasKeyTexture = hasKeyTexture
 
     if self.lock == "blue" then
-        self.unlockedTexture = lg.newImage("assets/textures/doorBlueUnlocked.png")
-        self.lockedTexture = lg.newImage("assets/textures/doorBlueLocked.png")
-        self.hasKeyTexture = lg.newImage("assets/textures/doorBlueHasKey.png")
+        self.unlockedTexture = blueUnlockedTexture
+        self.lockedTexture = blueLockedTexture
+        self.hasKeyTexture = blueHasKeyTexture
     end
     if self.lock == "red" then
-        self.unlockedTexture = lg.newImage("assets/textures/doorRedUnlocked.png")
-        self.lockedTexture = lg.newImage("assets/textures/doorRedLocked.png")
-        self.hasKeyTexture = lg.newImage("assets/textures/doorRedHasKey.png")
+        self.unlockedTexture = redUnlockedTexture
+        self.lockedTexture = redLockedTexture
+        self.hasKeyTexture = redHasKeyTexture
     end
     if self.lock == "green" then
-        self.unlockedTexture = lg.newImage("assets/textures/doorGreenUnlocked.png")
-        self.lockedTexture = lg.newImage("assets/textures/doorGreenLocked.png")
-        self.hasKeyTexture = lg.newImage("assets/textures/doorGreenHasKey.png")
+        self.unlockedTexture = greenUnlockedTexture
+        self.lockedTexture = greenLockedTexture
+        self.hasKeyTexture = greenHasKeyTexture
     end
     if self.lock == "none" then
-        self.unlockedTexture = lg.newImage("assets/textures/door.png")
-        self.lockedTexture = lg.newImage("assets/textures/door.png")
-        self.hasKeyTexture = lg.newImage("assets/textures/door.png")
+        self.unlockedTexture = doorTexture
+        self.lockedTexture = doorTexture
+        self.hasKeyTexture = doorTexture
     end
 
     if self.endDoor then
-        self.unlockedTexture = lg.newImage("assets/textures/doorExit.png")
-        self.lockedTexture = lg.newImage("assets/textures/doorExit.png")
-        self.hasKeyTexture = lg.newImage("assets/textures/doorExit.png")
+        self.unlockedTexture = exitUnlockedTexture
+        self.lockedTexture = exitLockedTexture
+        self.hasKeyTexture = exitHasKeyTexture
     end
 end
 
@@ -216,8 +233,10 @@ end
 
 --- Loads locked and no-lock door mesh assets.
 function file:init()
-    mod_door = g3d.newModel("assets/models/door.obj", "assets/textures/doorUnlocked.png", {2,0,2}, nil ,{.5,.5,.5})
-    mod_doorNoLock = g3d.newModel("assets/models/doornolock.obj", "assets/textures/door.png", {2,0,2}, nil ,{.5,.5,.5})
+    mod_door = g3d.newModel("assets/models/door.obj", "assets/textures/doorUnlocked.png", {2,0,2}, nil,
+        {.5,.5,.5})
+    mod_doorNoLock = g3d.newModel("assets/models/doornolock.obj", "assets/textures/door.png", {2,0,2}, nil,
+        {.5,.5,.5})
 end
 
 

@@ -39,6 +39,7 @@ end
 --- Iterates the elements map and spawns interactive objects via WorldSpawner.
 function World.addElements(self, map)
     local w,h = map:getWidth(), map:getHeight()
+    print("Adding elements from map of size " .. w .. "x" .. h)
 
     for x = 0, w - 1 do
         for z = 0, h - 1 do
@@ -108,17 +109,9 @@ function World.loadLevel(self, level)
     self:buildOcclusionArray()
     self:build()
 
-    local startTime = lt.getTime()
     self:addElements(self.elementMap)
-    print_log("Loading time: " .. lt.getTime() - startTime) -- 1.5 sec
-
-    local startTime = lt.getTime()
     self:addEntities(self.entityMap)
-    print_log("Loading time: " .. lt.getTime() - startTime) -- 3.5 sec
-
-    local startTime = lt.getTime()
     self:addProps(self.propMap)
-    print_log("Loading time: " .. lt.getTime() - startTime) -- 0.06 sec
 
 
     if lf.read(path .. "/song.txt") ~= "" then
@@ -176,14 +169,14 @@ end
 
 --- Destroys all non-player entities and resets level counters and flags.
 function World.clear(self)
-    for j = 1, 10 do
+    -- for j = 1, 10 do -- ?
         for i, e in pairs(Entity.list) do
             if not e.isPlayer and not e.parent then
                 e:destroy()
             end
         end
         Wind.map = lg.newCanvas(300,300):newImageData()
-    end
+    -- end
     Flag.list = {}
 
     SecretArea.totalSecrets = 0

@@ -3,7 +3,6 @@ local file = {priority = 0}
 
 Prop = {
     list = {},
-    -- atlas = lg.newImage("assets/props/props.png")
     atlas = pic_webp("assets/props/props.webp")
 }
 
@@ -11,8 +10,8 @@ Prop = {
 --- Builds a g3d quad using the prop atlas UV coordinates for the given grid cell.
 local function buildModel(atlas, u,v)
     local img = Prop.atlas
-    local uUnit = 1 / 8 -- 8 columns in the atlas
-    local vUnit = 1 / 2 -- 2 rows in the atlas
+    local uUnit = 1 / 8 -- 8 columns in the props.webp atlas
+    local vUnit = 1 / 2 -- 2 rows in the props.webp atlas
 
     u = u * uUnit
     v = v * vUnit

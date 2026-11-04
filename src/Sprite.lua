@@ -12,7 +12,7 @@ local verts = {
     {.5, -.5, 0, 1,0}
 }
 
-i_error = lg.newImage("assets/error.png")
+local i_error = lg.newImage("assets/error.png")
 
 
 --- Creates a billboard sprite at the given position.
