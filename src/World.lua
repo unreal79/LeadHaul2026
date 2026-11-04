@@ -3,12 +3,47 @@ local file = {priority = 0}
 
 World = {}
 
+local levelList = {
+    "e1m1",
+    "e1m2",
+    "e1m3",
+    "e1m4",
+    "e1m5",
+    "e1m6",
+    "menu",
+    -- "test"
+}
+
+local occlusionMapsImage = {}
+local textureMapsImage = {}
+local elementMapsImage = {}
+local entityMapsImage = {}
+local idMapsImage = {}
+local propMapsImage = {}
+local songMapsAudio = {}
+
+for _, level in ipairs(levelList) do
+    local path = "levels/" .. level
+    occlusionMapsImage[level] = lg.newImage(path .. "/occ.png")
+    textureMapsImage[level] = lg.newImage(path .. "/texture.png")
+    elementMapsImage[level] = lg.newImage(path .. "/elements.png")
+    entityMapsImage[level] = lg.newImage(path .. "/entities.png")
+    idMapsImage[level] = lg.newImage(path .. "/ids.png")
+    propMapsImage[level] = lg.newImage(path .. "/props.png")
+    if lf.read(path .. "/song.txt") ~= "" then
+        songMapsAudio[level] = la.newSource("assets/audio/music/" .. lf.read(path .. "/song.txt"), "static")
+    else
+        songMapsAudio[level] = nil
+    end
+end
+
+
 
 --- Creates the World singleton with the texture atlas and empty occlusion data.
 function World:new()
     local inst = Class:init(World)
     if DEBUG then
-        print("Creating World instance from `assets/worldAtlas.webp`")
+        print_log("Creating World instance from `assets/worldAtlas.webp`")
         inst.textureAtlas = pic_webp("assets/worldAtlas.webp")
     end
     inst.textureSize = inst.textureAtlas:getWidth()/16
@@ -39,7 +74,6 @@ end
 --- Iterates the elements map and spawns interactive objects via WorldSpawner.
 function World.addElements(self, map)
     local w,h = map:getWidth(), map:getHeight()
-    print("Adding elements from map of size " .. w .. "x" .. h)
 
     for x = 0, w - 1 do
         for z = 0, h - 1 do
@@ -85,12 +119,12 @@ function World.loadLevel(self, level)
 
     self:clear()
 
-    self.occlusionMap = Canvas.fromImage(lg.newImage(path .. "/occ.png")):newImageData()
-    self.textureMap = Canvas.fromImage(lg.newImage(path .. "/texture.png")):newImageData()
-    self.elementMap = Canvas.fromImage(lg.newImage(path .. "/elements.png")):newImageData()
-    self.entityMap = Canvas.fromImage(lg.newImage(path .. "/entities.png")):newImageData()
-    self.idMap = Canvas.fromImage(lg.newImage(path .. "/ids.png")):newImageData()
-    self.propMap = Canvas.fromImage(lg.newImage(path .. "/props.png")):newImageData()
+    self.occlusionMap = Canvas.fromImage(occlusionMapsImage[level]):newImageData()
+    self.textureMap = Canvas.fromImage(textureMapsImage[level]):newImageData()
+    self.elementMap = Canvas.fromImage(elementMapsImage[level]):newImageData()
+    self.entityMap = Canvas.fromImage(entityMapsImage[level]):newImageData()
+    self.idMap = Canvas.fromImage(idMapsImage[level]):newImageData()
+    self.propMap = Canvas.fromImage(propMapsImage[level]):newImageData()
 
     if lf.getInfo(path .. "/onstart.lua") then
         local dummy_func = function() end
@@ -113,9 +147,8 @@ function World.loadLevel(self, level)
     self:addEntities(self.entityMap)
     self:addProps(self.propMap)
 
-
-    if lf.read(path .. "/song.txt") ~= "" then
-        MusicPlayer:setSong(la.newSource("assets/audio/music/" .. lf.read(path .. "/song.txt"), "static"))
+    if songMapsAudio[level] then
+        MusicPlayer:setSong(songMapsAudio[level])
         MusicPlayer:play()
     end
 
