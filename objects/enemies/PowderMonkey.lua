@@ -8,10 +8,10 @@ local enemy = {
     idleAnim = lg.newImage("assets/enemies/powdermonkey/idle.png"),
     fireAnim = lg.newImage("assets/enemies/powdermonkey/fire.png"),
     fireAnticipationAnim = lg.newImage("assets/enemies/powdermonkey/fireAnticipation.png"),
-    corpseAnim = lg.newImage("assets/enemies/powdermonkey/corpse.png"),
-    gib1Anim = lg.newImage("assets/enemies/powdermonkey/gibs/1.png"),
-    gib2Anim = lg.newImage("assets/enemies/powdermonkey/gibs/2.png"),
-    gib3Anim = lg.newImage("assets/enemies/powdermonkey/gibs/3.png"),
+    corpse = lg.newImage("assets/enemies/powdermonkey/corpse.png"),
+    gib1 = lg.newImage("assets/enemies/powdermonkey/gibs/1.png"),
+    gib2 = lg.newImage("assets/enemies/powdermonkey/gibs/2.png"),
+    gib3 = lg.newImage("assets/enemies/powdermonkey/gibs/3.png"),
 
 
     w = .55,

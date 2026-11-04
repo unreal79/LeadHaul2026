@@ -12,8 +12,6 @@ local verts = {
     {0, -.5, .5, 1,0}
 }
 
-local i_error = lg.newImage("assets/error.png")
-
 
 --- Creates the ViewModel singleton with flash model and zeroed offset/rotation.
 function ViewModel:new()

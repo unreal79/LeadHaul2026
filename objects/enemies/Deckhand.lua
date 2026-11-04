@@ -8,10 +8,10 @@ local enemy = {
     idleAnim = lg.newImage("assets/enemies/deckhand/idle.png"),
     fireAnim = lg.newImage("assets/enemies/deckhand/fire.png"),
     fireAnticipationAnim = lg.newImage("assets/enemies/deckhand/fireAnticipation.png"),
-    corpseAnim = lg.newImage("assets/enemies/deckhand/corpse.png"),
-    gib1Anim = lg.newImage("assets/enemies/deckhand/gibs/1.png"),
-    gib2Anim = lg.newImage("assets/enemies/deckhand/gibs/2.png"),
-    gib3Anim = lg.newImage("assets/enemies/deckhand/gibs/3.png"),
+    corpse = lg.newImage("assets/enemies/deckhand/corpse.png"),
+    gib1 = lg.newImage("assets/enemies/deckhand/gibs/1.png"),
+    gib2 = lg.newImage("assets/enemies/deckhand/gibs/2.png"),
+    gib3 = lg.newImage("assets/enemies/deckhand/gibs/3.png"),
 
     w = .55,
     h = .65 * 2,
@@ -38,6 +38,7 @@ function enemy.update(self)
     self.projectileX = self.x + cos(-Sprite.dir + rad(180)) * self.projectileOffset
     self.projectileZ = self.z + sin(-Sprite.dir + rad(180)) * self.projectileOffset
 
+-- self.sprite:applyAnimation(self.runAnim)
     if self.state == "idle" then
         self.sprite:applyAnimation(self.idleAnim)
     end

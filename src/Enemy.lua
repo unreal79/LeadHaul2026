@@ -43,7 +43,7 @@ function Enemy:new(object, x,y,z)
     inst.idleAnim = Animation:new(inst.object.idleAnim, 1)
     inst.fireAnim = Animation:new(inst.object.fireAnim, .35)
     inst.fireAnticipationAnim = Animation:new(inst.object.fireAnticipationAnim, 1)
-    inst.corpse = Animation:new(inst.object.corpseAnim)
+    inst.corpse = inst.object.corpse
 
     inst.stepTimer = 0 -- Timer for tracking step sound intervals
     inst.stepTimerMax = inst.runAnim.playTime * .5 -- Maximum interval between step sounds
@@ -64,14 +64,10 @@ function Enemy:new(object, x,y,z)
     inst.spottedSound:setParent(inst)
 
     inst.gibs = {
-        Animation:new(inst.object.gib1Anim, .1),
-        Animation:new(inst.object.gib2Anim, .1),
-        Animation:new(inst.object.gib3Anim, .1)
+        Animation:new(inst.object.gib1, .1),
+        Animation:new(inst.object.gib2, .1),
+        Animation:new(inst.object.gib3, .1)
     }
-    -- local gibNames = lf.getDirectoryItems(inst.object.filePath.."/gibs")
-    -- for i, gn in pairs(gibNames) do
-    --     inst.gibs[#inst.gibs + 1] = Animation:new(inst.object.filePath.."/gibs/"..gn, .1)
-    -- end
 
     Enemy.totalCount = Enemy.totalCount + 1
 

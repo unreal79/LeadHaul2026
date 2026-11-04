@@ -110,15 +110,15 @@ function World.loadLevel(self, level)
 
     local startTime = lt.getTime()
     self:addElements(self.elementMap)
-    print("Loading time:", lt.getTime() - startTime) -- 1.5 sec
+    print_log("Loading time: " .. lt.getTime() - startTime) -- 1.5 sec
 
     local startTime = lt.getTime()
     self:addEntities(self.entityMap)
-    print("Loading time:", lt.getTime() - startTime) -- 3.5 sec
+    print_log("Loading time: " .. lt.getTime() - startTime) -- 3.5 sec
 
     local startTime = lt.getTime()
     self:addProps(self.propMap)
-    print("Loading time:", lt.getTime() - startTime) -- 0.06 sec
+    print_log("Loading time: " .. lt.getTime() - startTime) -- 0.06 sec
 
 
     if lf.read(path .. "/song.txt") ~= "" then
