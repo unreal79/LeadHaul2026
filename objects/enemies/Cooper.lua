@@ -3,7 +3,15 @@ local file = {priority = 0}
 
 
 local enemy = {
-    filePath = "assets/enemies/cooper/",
+    -- filePath = "assets/enemies/cooper/",
+    runAnim = lg.newImage("assets/enemies/cooper/run.png"),
+    idleAnim = lg.newImage("assets/enemies/cooper/idle.png"),
+    fireAnim = lg.newImage("assets/enemies/cooper/fire.png"),
+    fireAnticipationAnim = lg.newImage("assets/enemies/cooper/fireAnticipation.png"),
+    corpseAnim = lg.newImage("assets/enemies/cooper/corpse.png"),
+    gib1Anim = lg.newImage("assets/enemies/cooper/gibs/1.png"),
+    gib2Anim = lg.newImage("assets/enemies/cooper/gibs/2.png"),
+    gib3Anim = lg.newImage("assets/enemies/cooper/gibs/3.png"),
 
     w = .9,
     h = .7 * 2,

@@ -36,7 +36,7 @@ function Animation:new(img, playTime)
     local inst = Class:init(Animation)
 
     if type(img) == "string" then
-        if DEBUG then print("Loading animation: " .. img) end
+        if DEBUG then print_log("Loading animation: " .. img) end
         inst.img = lg.newImage(img)
     else
         inst.img = img

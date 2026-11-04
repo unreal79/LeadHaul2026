@@ -12,7 +12,7 @@ function Sound:new(source, volume, x,y,z)
     if type(source) == "string" then
         inst.source = la.newSource(source, "static")
         if DEBUG then
-            print("Loading sound from file:", source)
+            print_log("Loading sound from file: " .. source)
         end
     else
         inst.source = source:clone()

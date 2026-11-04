@@ -4,8 +4,8 @@ function love.conf(t)
         DEBUG = false
     end
 
-    t.identity = "Lead haul"
-    t.title = "Lead haul"
+    t.identity = "Lead haul 2026"
+    t.title = "Lead haul 2026"
     t.console = true
     t.window.vsync = true
     t.window.depth = 16

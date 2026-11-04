@@ -3,7 +3,15 @@ local file = {priority = .1}
 
 
 local enemy = {
-    filePath = "assets/enemies/captain/",
+    -- filePath = "assets/enemies/captain/",
+    runAnim = lg.newImage("assets/enemies/captain/run.png"),
+    idleAnim = lg.newImage("assets/enemies/captain/idle.png"),
+    fireAnim = lg.newImage("assets/enemies/captain/fire.png"),
+    fireAnticipationAnim = lg.newImage("assets/enemies/captain/fireAnticipation.png"),
+    corpseAnim = lg.newImage("assets/enemies/captain/corpse.png"),
+    gib1Anim = lg.newImage("assets/enemies/captain/gibs/1.png"),
+    gib2Anim = lg.newImage("assets/enemies/captain/gibs/2.png"),
+    gib3Anim = lg.newImage("assets/enemies/captain/gibs/3.png"),
 
     fireRocketAnim = Animation:new("assets/enemies/captain/fireRocket.png", 1),
     fireBulletAnim = Animation:new("assets/enemies/captain/fire.png", 1),

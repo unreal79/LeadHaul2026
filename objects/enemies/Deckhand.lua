@@ -3,7 +3,15 @@ local file = {priority = 0}
 
 
 local enemy = {
-    filePath = "assets/enemies/deckhand/",
+    -- filePath = "assets/enemies/deckhand/",
+    runAnim = lg.newImage("assets/enemies/deckhand/run.png"),
+    idleAnim = lg.newImage("assets/enemies/deckhand/idle.png"),
+    fireAnim = lg.newImage("assets/enemies/deckhand/fire.png"),
+    fireAnticipationAnim = lg.newImage("assets/enemies/deckhand/fireAnticipation.png"),
+    corpseAnim = lg.newImage("assets/enemies/deckhand/corpse.png"),
+    gib1Anim = lg.newImage("assets/enemies/deckhand/gibs/1.png"),
+    gib2Anim = lg.newImage("assets/enemies/deckhand/gibs/2.png"),
+    gib3Anim = lg.newImage("assets/enemies/deckhand/gibs/3.png"),
 
     w = .55,
     h = .65 * 2,

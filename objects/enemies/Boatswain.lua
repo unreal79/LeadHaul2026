@@ -3,7 +3,15 @@ local file = {priority = 0}
 
 
 local enemy = {
-    filePath = "assets/enemies/boatswain/",
+    -- filePath = "assets/enemies/boatswain/",
+    runAnim = lg.newImage("assets/enemies/boatswain/run.png"),
+    idleAnim = lg.newImage("assets/enemies/boatswain/idle.png"),
+    fireAnim = lg.newImage("assets/enemies/boatswain/fire.png"),
+    fireAnticipationAnim = lg.newImage("assets/enemies/boatswain/fireAnticipation.png"),
+    corpseAnim = lg.newImage("assets/enemies/boatswain/corpse.png"),
+    gib1Anim = lg.newImage("assets/enemies/boatswain/gibs/1.png"),
+    gib2Anim = lg.newImage("assets/enemies/boatswain/gibs/2.png"),
+    gib3Anim = lg.newImage("assets/enemies/boatswain/gibs/3.png"),
 
     w = .55,
     h = .65 * 2,

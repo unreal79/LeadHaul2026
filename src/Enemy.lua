@@ -39,11 +39,11 @@ function Enemy:new(object, x,y,z)
     inst.wakeDist = 12 -- Distance at which the enemy wakes up from idle
     inst.updateDist = 14 -- Distance at which the enemy updates its AI
 
-    inst.runAnim = Animation:new(inst.object.filePath.."run.png", .75)
-    inst.idleAnim = Animation:new(inst.object.filePath.."idle.png", 1)
-    inst.fireAnim = Animation:new(inst.object.filePath.."fire.png", .35)
-    inst.fireAnticipationAnim = Animation:new(inst.object.filePath.."fireAnticipation.png", 1)
-    inst.corpse = lg.newImage(inst.object.filePath.."corpse.png")
+    inst.runAnim = Animation:new(inst.object.runAnim, .75)
+    inst.idleAnim = Animation:new(inst.object.idleAnim, 1)
+    inst.fireAnim = Animation:new(inst.object.fireAnim, .35)
+    inst.fireAnticipationAnim = Animation:new(inst.object.fireAnticipationAnim, 1)
+    inst.corpse = Animation:new(inst.object.corpseAnim)
 
     inst.stepTimer = 0 -- Timer for tracking step sound intervals
     inst.stepTimerMax = inst.runAnim.playTime * .5 -- Maximum interval between step sounds
@@ -63,11 +63,15 @@ function Enemy:new(object, x,y,z)
     inst.spottedSound = sound_enemySpot:clone()
     inst.spottedSound:setParent(inst)
 
-    inst.gibs = {}
-    local gibNames = lf.getDirectoryItems(inst.object.filePath.."/gibs")
-    for i, gn in pairs(gibNames) do
-        inst.gibs[#inst.gibs + 1] = Animation:new(inst.object.filePath.."/gibs/"..gn, .1)
-    end
+    inst.gibs = {
+        Animation:new(inst.object.gib1Anim, .1),
+        Animation:new(inst.object.gib2Anim, .1),
+        Animation:new(inst.object.gib3Anim, .1)
+    }
+    -- local gibNames = lf.getDirectoryItems(inst.object.filePath.."/gibs")
+    -- for i, gn in pairs(gibNames) do
+    --     inst.gibs[#inst.gibs + 1] = Animation:new(inst.object.filePath.."/gibs/"..gn, .1)
+    -- end
 
     Enemy.totalCount = Enemy.totalCount + 1
 

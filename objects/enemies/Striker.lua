@@ -3,7 +3,15 @@ local file = {priority = 0}
 
 
 local enemy = {
-    filePath = "assets/enemies/striker/",
+    -- filePath = "assets/enemies/striker/",
+    runAnim = lg.newImage("assets/enemies/striker/run.png"),
+    idleAnim = lg.newImage("assets/enemies/striker/idle.png"),
+    fireAnim = lg.newImage("assets/enemies/striker/fire.png"),
+    fireAnticipationAnim = lg.newImage("assets/enemies/striker/fireAnticipation.png"),
+    corpseAnim = lg.newImage("assets/enemies/striker/corpse.png"),
+    gib1Anim = lg.newImage("assets/enemies/striker/gibs/1.png"),
+    gib2Anim = lg.newImage("assets/enemies/striker/gibs/2.png"),
+    gib3Anim = lg.newImage("assets/enemies/striker/gibs/3.png"),
 
     w = .6,
     h = .7 * 2,
