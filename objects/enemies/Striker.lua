@@ -87,7 +87,7 @@ function enemy.update(self)
             if self.projectileOffset < 0 then
                 self.fireAnim.timer = 0
             else
-                self.fireAnim.timer = self.fireAnim.playTime * .6
+                self.fireAnim.timer = self.fireAnim.playTime * .6 -- advances the animation to 60% of its play time?
             end
 
             self.sprite:applyAnimation(self.fireAnim)
@@ -96,7 +96,7 @@ function enemy.update(self)
                 self.timer = 0
                 self.state = "fireAnticipation"
                 self.shotCount = self.shotCount + 1
-                self.projectileOffset = -self.projectileOffset
+                self.projectileOffset = -self.projectileOffset -- flips the projectile offset for left or right shot
             else
                 self.timer = 0
                 self.state = "fireCooldown"

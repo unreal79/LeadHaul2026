@@ -44,6 +44,11 @@ function Enemy:new(object, x,y,z)
     inst.fireAnim = Animation:new(inst.object.fireAnim, .35)
     inst.fireAnticipationAnim = Animation:new(inst.object.fireAnticipationAnim, 1)
     inst.corpse = inst.object.corpse
+    inst.gibs = {
+        Animation:new(inst.object.gib1, .1),
+        Animation:new(inst.object.gib2, .1),
+        Animation:new(inst.object.gib3, .1)
+    }
 
     inst.stepTimer = 0 -- Timer for tracking step sound intervals
     inst.stepTimerMax = inst.runAnim.playTime * .5 -- Maximum interval between step sounds
@@ -62,12 +67,6 @@ function Enemy:new(object, x,y,z)
 
     inst.spottedSound = sound_enemySpot:clone()
     inst.spottedSound:setParent(inst)
-
-    inst.gibs = {
-        Animation:new(inst.object.gib1, .1),
-        Animation:new(inst.object.gib2, .1),
-        Animation:new(inst.object.gib3, .1)
-    }
 
     Enemy.totalCount = Enemy.totalCount + 1
 
