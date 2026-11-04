@@ -1,5 +1,5 @@
 -- Timed on-screen text messages displayed at the centre of the screen.
-local file = {priority = 10, renderAfter = true}
+local file = {priority = 12, renderAfter = true}
 
 Message = {list = {}}
 
@@ -26,6 +26,26 @@ function Message.update(self)
 end
 
 
+--- Draw messages on the screen
+function Message.draw(self)
+    if not Message.list or #Message.list == 0 then return end
+
+    local w, h = Screen.width, Screen.height
+    local scaleX = Screen.width / Screen.baseWidth * 2
+    local scaleY = Screen.height / Screen.baseHeight * 2
+    local spacing = 14 * scaleY
+
+    lg.setFont(Message.font)
+    for i, msg in pairs(Message.list) do
+        local y = (i - 1) * spacing + 10
+        local alpha = min(1, msg.timer)
+
+        lg.setColor(0,0,1, alpha)
+        lg.printf(msg.str, 0, y, w / scaleX, "center", 0, 1,1)
+    end
+end
+
+
 --- Removes the message from the global list.
 function Message.destroy(self)
     removeFromTable(Message.list, self)
@@ -46,19 +66,7 @@ end
 
 
 function file:draw()
-    local w, h = Screen.width, Screen.height
-    local scaleX = Screen.width / Screen.baseWidth * 2
-    local scaleY = Screen.height / Screen.baseHeight * 2
-    local spacing = 14 * scaleY
-
-    for i, m in pairs(Message.list) do
-        local y = (i - 1) * spacing + 10
-        local alpha = min(1, m.timer)
-
-        lg.setColor(0,0,1, alpha)
-        lg.setFont(Message.font)
-        lg.printf(m.str, 0, y, w / scaleX, "center", 0, scaleX,scaleY)
-    end
+    Message:draw()
 end
 
 
