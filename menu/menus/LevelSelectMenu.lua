@@ -5,6 +5,7 @@ local file = {priority = 16}
 --- Loads the most recent level-start save and starts playing.
 local function loadRecentSave()
     Game.state = "playing"
+    lm.setPosition(lg.getWidth() / 2, lg.getHeight() / 2)
 end
 
 
@@ -13,6 +14,7 @@ local function e1m1()
     Game.state = "playing"
     World:loadLevel("e1m1")
     Player:setToStartState()
+    lm.setPosition(lg.getWidth() / 2, lg.getHeight() / 2)
 end
 
 
@@ -21,6 +23,7 @@ local function e1m2()
     Game.state = "playing"
     World:loadLevel("e1m2")
     Player:setToStartState()
+    lm.setPosition(lg.getWidth() / 2, lg.getHeight() / 2)
 end
 
 
@@ -29,6 +32,7 @@ local function e1m3()
     Game.state = "playing"
     World:loadLevel("e1m3")
     Player:setToStartState()
+    lm.setPosition(lg.getWidth() / 2, lg.getHeight() / 2)
 end
 
 
@@ -37,6 +41,7 @@ local function e1m4()
     Game.state = "playing"
     World:loadLevel("e1m4")
     Player:setToStartState()
+    lm.setPosition(lg.getWidth() / 2, lg.getHeight() / 2)
 end
 
 
@@ -45,6 +50,7 @@ local function e1m5()
     Game.state = "playing"
     World:loadLevel("e1m5")
     Player:setToStartState()
+    lm.setPosition(lg.getWidth() / 2, lg.getHeight() / 2)
 end
 
 
@@ -53,6 +59,7 @@ local function e1m6()
     Game.state = "playing"
     World:loadLevel("e1m6")
     Player:setToStartState()
+    lm.setPosition(lg.getWidth() / 2, lg.getHeight() / 2)
 end
 
 
@@ -81,7 +88,6 @@ local menu = {
         MenuText:new("Level select", {219 / 255,244 / 255,252 / 255}, x + spacing,40, "left", 0, 2,2),
     },
 }
-
 
 menu_levelselect = menu
 

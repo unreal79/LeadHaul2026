@@ -6,6 +6,7 @@ local file = {priority = 15}
 local function loadRecentSave()
     Game.state = "playing"
     Persistence:load("Level start")
+    lm.setPosition(lg.getWidth() / 2, lg.getHeight() / 2)
 end
 
 
@@ -60,7 +61,6 @@ local menu = {
     updateMenu = updateMenu,
     initMenu = initMenu,
 }
-
 
 menu_main = menu
 

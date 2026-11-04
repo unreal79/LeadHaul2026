@@ -12,6 +12,7 @@ mod_chargerifle = g3d.newModel(
 local weapon = {
     name = "Chargerifle",
     model = mod_chargerifle,
+    index = 4,
     ammoIndex = 3,    -- energy
     ammoCost = 10,
     damage = 50,

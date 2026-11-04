@@ -152,6 +152,10 @@ function World.loadLevel(self, level)
     end
 
     Player.keys = {}
+
+    local fullScreen = lw.getFullscreen()
+    lw.setFullscreen(not fullScreen)
+    lw.setFullscreen(fullScreen)
 end
 
 
@@ -210,6 +214,10 @@ function World.clear(self)
         Wind.map = lg.newCanvas(300,300):newImageData()
     -- end
     Flag.list = {}
+
+    for i, s in pairs(Sound.list) do
+        s:stop()
+    end
 
     SecretArea.totalSecrets = 0
     SecretArea.secretsFound = 0

@@ -13,6 +13,7 @@ local function returnToMainMenu()
     Game.state = "mainmenu"
 end
 
+
 local menu = {
     state = "paused",
 
@@ -22,7 +23,6 @@ local menu = {
         MenuText:new("Paused", {219 / 255,244 / 255,252 / 255}, "center",80, "center", 0, 2,2),
     },
 }
-
 
 menu_pause = menu
 

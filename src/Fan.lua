@@ -105,7 +105,6 @@ end
 --- Loads the fan swing sound, cube model, and blade frame textures.
 function file:init()
     sound_fanSwing = Sound:new(fanSwingSound, 1)
-
     mod_cube = g3d.newModel("assets/models/cube.obj", "assets/textures/doorUnlocked.png", {2,0,2}, nil,
         {.52,.52,.52})
 end

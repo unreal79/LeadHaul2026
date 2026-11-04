@@ -6,6 +6,7 @@ local file = {priority = 15}
 local function loadRecentSave()
     Game.state = "playing"
     Persistence:load("Level start")
+    lm.setPosition(lg.getWidth() / 2, lg.getHeight() / 2)
 end
 
 
@@ -21,6 +22,7 @@ end
 --- Transitions the game state back to the main menu.
 local function returnToMainMenu()
     Game.state = "mainmenu"
+    lm.setPosition(lg.getWidth() / 2, lg.getHeight() / 2)
 end
 
 local menu = {
@@ -35,7 +37,6 @@ local menu = {
         MenuText:new("You are dead", {215 / 255,45 / 255,45 / 255}, "center",80, "center", 0, 2,2),
     },
 }
-
 
 menu_gameover = menu
 

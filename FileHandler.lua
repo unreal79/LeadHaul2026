@@ -6,7 +6,6 @@ local flagAfterName = "renderAfter" -- The flag used to determine if a script sh
 
 -- Requires all Lua files in a directory and its subdirectories, excluding the file handler itself.
 function handler:requireFiles(list)
-    list = list or {"src", "libs", "menu", "objects"}
     local files = {} -- all Lua files collected from the directories
 
     local function collectFiles(currentDir)

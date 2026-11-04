@@ -16,7 +16,7 @@ end
 function pickup.pickup(self)
     local amount = 5
     local index = 4
-    local weapon = "Cannon"
+    local weapon = "Rocketlauncher"
 
     if Player.ammo[index].count < Player.ammo[index].maxCount or not contains(Player.weapons, weapon) then
         Player.ammo[index].count = min(Player.ammo[index].maxCount, Player.ammo[index].count + amount)

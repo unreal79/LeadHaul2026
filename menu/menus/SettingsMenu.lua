@@ -5,6 +5,7 @@ local file = {priority = 15}
 --- Toggles fullscreen mode on or off.
 local function toggleFullscreen()
     lw.setFullscreen(not lw.getFullscreen())
+    lm.setPosition(lg.getWidth() / 2, lg.getHeight() / 2)
 end
 
 
@@ -48,7 +49,6 @@ local menu = {
 
     updateMenu = menu_main.updateMenu,
 }
-
 
 menu_settings = menu
 

@@ -10,8 +10,9 @@ mod_rocketlauncher = g3d.newModel(
 )
 
 local weapon = {
-    name = "Cannon",
+    name = "Rocketlauncher",
     model = mod_rocketlauncher,
+    index = 5,
     ammoIndex = 4,    -- explosives
     ammoCost = 1,
     damage = 50,
@@ -25,7 +26,7 @@ local weapon = {
     projectile = projectile_playerrocket,
     muzzleFlash = Animation:new("assets/muzzleFlashes/rocketlauncher.png", .2),
     muzzleOffset = .003,
-    sound = Sound:new("assets/audio/cannon.wav", 1, 0,0,0),
+    sound = Sound:new("assets/audio/rocketlauncher.wav", 1, 0,0,0),
 
     crosshair = {
         img = lg.newImage("assets/hud/crosshairRocketlauncher.png"),

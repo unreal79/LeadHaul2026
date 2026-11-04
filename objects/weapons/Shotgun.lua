@@ -12,6 +12,7 @@ mod_shotgun = g3d.newModel(
 local weapon = {
     name = "Shotgun",
     model = mod_shotgun,
+    index = 2,
     ammoIndex = 2,    -- shells
     ammoCost = 1,
     damage = 4.5,

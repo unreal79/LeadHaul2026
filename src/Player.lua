@@ -7,6 +7,7 @@ local footstepSound = la.newSource("assets/audio/footstep.wav", "static")
 local playerDamageSound = la.newSource("assets/audio/playerdamage.wav", "static")
 local meleeSound = la.newSource("assets/audio/melee.wav", "static")
 
+
 --- Creates the PlayerClass pawn with stats, weapons, ammo, camera, and audio settings.
 function Player:new()
     local inst = Class:init(Player, Pawn, {3,0,3})
@@ -20,13 +21,13 @@ function Player:new()
         fov = rad(90)
     }
     inst.lightColor = {0.5, 0.4, 0.3}
-    inst.lightRadius = 2.5
+    inst.lightRadius = 1.5
 
     inst.health = 100
     inst.maxHealth = 100
     inst.armor = 0
     inst.maxArmor = 100
-    inst.armorMult = .33
+    inst.armorMult = .33 -- Damage reduction multiplier for armor
     inst.weapon = weapon_pistol
 
     inst.isPlayer = true
@@ -146,7 +147,8 @@ function Player.look(self)
     local tilt = self.cam.tilt + Juice:getRotation() + .00001
     tilt = tilt * sin(self.cam.pitch + rad(90))
 
-    g3d.camera.up = {cos(self.cam.dir) * tilt, -sin(self.cam.pitch + rad(90)) / abs(tilt), -sin(self.cam.dir) * tilt}
+    g3d.camera.up = {cos(self.cam.dir) * tilt, -sin(self.cam.pitch + rad(90)) / abs(tilt),
+        -sin(self.cam.dir) * tilt}
 end
 
 
@@ -162,7 +164,8 @@ function Player.walk(self)
         self.velocity.z = self.velocity.z + z
     end
 
-    local speed = min(self.maxSpeed, max(0, math.dist(self.velocity.x,self.velocity.z, 0,0) - self.friction * hdt))
+    local speed = min(self.maxSpeed, max(0, math.dist(self.velocity.x,self.velocity.z, 0,0) -
+        self.friction * hdt))
     local direction = math.angle(0,0, self.velocity.x,self.velocity.z)
 
     self.velocity.x = cos(direction) * speed
@@ -247,14 +250,15 @@ function Player.fire(self)
 
     self.attackTimer = min(self.weapon.attackTimerMax, self.attackTimer + hdt)
 
-    if Controller:isFiring() and    -- charge
-            self.attackTimer == self.weapon.attackTimerMax and
-            self.switchWeaponTimer == 0 and
-            self.meleeTimer == self.meleeTimerMax and
+    if Controller:isFiring() and self.attackTimer == self.weapon.attackTimerMax and
+            self.switchWeaponTimer == 0 and self.meleeTimer == self.meleeTimerMax and
             self.ammo[self.weapon.ammoIndex].count >= self.weapon.ammoCost then
         self.chargeTimer = min(self.weapon.chargeTime, self.chargeTimer + hdt)
     else
         self.chargeTimer = max(0, self.chargeTimer - hdt)
+        if self.ammo[self.weapon.ammoIndex].count < self.weapon.ammoCost then -- not enough ammo
+            self:switchWeapon(math.max(1, self.weapon.index - 1))
+        end
     end
 
     if self.weapon.chargeSound then
@@ -277,7 +281,8 @@ function Player.fire(self)
         self.ammo[self.weapon.ammoIndex].count >= self.weapon.ammoCost and
         self.chargeTimer == self.weapon.chargeTime then
 
-        self.ammo[self.weapon.ammoIndex].count = self.ammo[self.weapon.ammoIndex].count - self.weapon.ammoCost
+        self.ammo[self.weapon.ammoIndex].count = self.ammo[self.weapon.ammoIndex].count -
+            self.weapon.ammoCost
         self.chargeTimer = 0
 
         self.weapon.sound.source:setRelative(true)
@@ -326,11 +331,14 @@ function Player.fire(self)
             else    -- hit scan
                 -- fire rays
                 local wx,wy,wz = Collision.worldRay(startX,startY,startZ, endX,endY,endZ, step)
-                local enemy, ex,ey,ez = Collision.entityRay(startX,startY,startZ, endX,endY,endZ, step, Enemy.list)
-                local door, dx,dy,dz = Collision.entityRay(startX,startY,startZ, endX,endY,endZ, step, Door.list)
-                local glass, gx,gy,gz = Collision.entityRay(startX,startY,startZ, endX,endY,endZ, step, Glass.list)
-                local pushWall, px,py,pz = Collision.entityRay(startX,startY,startZ, endX,endY,endZ, step, PushWall.list)
-
+                local enemy, ex,ey,ez = Collision.entityRay(startX,startY,startZ, endX,endY,endZ,
+                    step, Enemy.list)
+                local door, dx,dy,dz = Collision.entityRay(startX,startY,startZ, endX,endY,endZ,
+                    step, Door.list)
+                local glass, gx,gy,gz = Collision.entityRay(startX,startY,startZ, endX,endY,endZ,
+                    step, Glass.list)
+                local pushWall, px,py,pz = Collision.entityRay(startX,startY,startZ, endX,endY,endZ,
+                    step, PushWall.list)
 
                 local glassDist = math.dist3D(gx,gy,gz, startX,startY,startZ)
                 local doorDist = math.dist3D(dx,dy,dz, startX,startY,startZ)
@@ -446,9 +454,9 @@ end
 function Player.switchWeapon(self, index)
     local newWeapon = Controller:getSwappedWeapon(index)
 
-    if newWeapon and newWeapon ~= self.weapon and self.switchWeaponTimer == 0 and self.attackTimer == self.weapon.attackTimerMax and contains(self.weapons, newWeapon.name) then
+    if newWeapon and newWeapon ~= self.weapon and self.switchWeaponTimer == 0 and
+            self.attackTimer == self.weapon.attackTimerMax and contains(self.weapons, newWeapon.name) then
         self.switchWeaponTimer = 1
-
         self.nextWeapon = newWeapon
     end
 
@@ -507,7 +515,7 @@ function Player.damage(self, damage)
     Juice:shake(.03 * impactFactor)
     Juice:zoom(.95)
     Juice:tilt(.35 * impactFactor)
-    Juice:freeze(1/ 60)
+    Juice:freeze(1/60)
 
     self.hitSound:setPitch(1 + random() * .1)
     self.hitSound:play()

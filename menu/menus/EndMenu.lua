@@ -11,12 +11,14 @@ local function continue()
         World:loadLevel(World.nextlevel)
         Persistence:save("Level start")
     end
+    lm.setPosition(lg.getWidth() / 2, lg.getHeight() / 2)
 end
 
 
 --- Transitions the game state back to the main menu.
 local function returnToMainMenu()
     Game.state = "mainmenu"
+    lm.setPosition(lg.getWidth() / 2, lg.getHeight() / 2)
 end
 
 
@@ -59,7 +61,6 @@ local menu = {
 
     updateMenu = update,
 }
-
 
 menu_endscreen = menu
 
