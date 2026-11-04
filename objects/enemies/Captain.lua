@@ -100,17 +100,15 @@ function enemy.update(self)
 
     if self.state == "fireWave" then
         for ang = 0, math.pi * 2, math.pi * 2 / self.burstCount do
-            Projectile:new(
-            self.projectile,
+            Projectile:new(self.projectile,
+                self.projectileX,
+                -.30,
+                self.projectileZ,
 
-            self.projectileX,
-            -.30,
-            self.projectileZ,
-
-            cos(ang),
-            0,
-            sin(ang),
-            self
+                cos(ang),
+                0,
+                sin(ang),
+                self
             )
 
             self.shotSound:play()

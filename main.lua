@@ -34,7 +34,7 @@ set_UI_language() -- switch to English (United States) for error messages
 
 g3d = require("g3d")
 Webp = require("libs.love-webp")
-FileHandler = require("src.FileHandler")
+FileHandler = require("FileHandler")
 
 
 local BEGOTTEN_SHADER_ACTIVE = false
@@ -68,10 +68,7 @@ audioSources = {}
 function love.load()
     lg.setDefaultFilter("nearest", "nearest", 8) --"nearest")
 
-    FileHandler:requireFiles("src")
-    FileHandler:requireFiles("libs")
-    FileHandler:requireFiles("menu")
-    FileHandler:requireFiles("objects")
+    FileHandler:requireFiles({"src", "libs", "menu", "objects"})
     FileHandler:initScripts()
 
     love.window.setFullscreen(true)

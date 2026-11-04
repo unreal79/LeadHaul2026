@@ -317,8 +317,7 @@ function Player.fire(self)
             if self.weapon.projectile then    -- projectile
                 local projectileOffset = .3
 
-                Projectile:new(
-                self.weapon.projectile,
+                Projectile:new(self.weapon.projectile,
                     startX + vx * projectileOffset,
                     startY + vy * projectileOffset,
                     startZ + vz * projectileOffset,

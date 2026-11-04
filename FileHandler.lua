@@ -5,22 +5,38 @@ local flagAfterName = "renderAfter" -- The flag used to determine if a script sh
 
 
 -- Requires all Lua files in a directory and its subdirectories, excluding the file handler itself.
-function handler:requireFiles(dir)
-    local items = lf.getDirectoryItems(dir)
+function handler:requireFiles(list)
+    list = list or {"src", "libs", "menu", "objects"}
+    local files = {} -- all Lua files collected from the directories
 
-    for i = 1, #items do
-        local item = items[i]
+    local function collectFiles(currentDir)
+        local items = lf.getDirectoryItems(currentDir)
 
-        if item:sub(item:len()-3) == ".lua" then
-            if item ~= "fileHandler.lua" then
-                print_log("required: " .. item .. " in " .. dir)
-                local script = require(dir .. "/" .. item:sub(1, item:len() - 4))
-                if script and script ~= true and not script.ignore then
-                    table.insert(handler.scriptList, script)
-                end
+        for i = 1, #items do
+            local item = items[i]
+            local itemPath = currentDir .. "/" .. item
+
+            if item:sub(-4) == ".lua" then
+                table.insert(files, itemPath:sub(1, -5))
+            else
+                collectFiles(itemPath)
             end
-        else
-            handler:requireFiles(dir .. "/" .. item)
+        end
+    end
+
+    for i = 1, #list do
+        collectFiles(list[i])
+    end
+
+    for i = 1, #files do
+        local scriptPath = files[i]
+        if DEBUG then
+            print_log("(" .. i .. "/" .. #files .. ")" .. "required: " .. scriptPath)
+        end
+
+        local script = require(scriptPath)
+        if script and script ~= true and not script.ignore then
+            table.insert(handler.scriptList, script)
         end
     end
 end

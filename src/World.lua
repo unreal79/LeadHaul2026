@@ -38,7 +38,6 @@ for _, level in ipairs(levelList) do
 end
 
 
-
 --- Creates the World singleton with the texture atlas and empty occlusion data.
 function World:new()
     local inst = Class:init(World)
