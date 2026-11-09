@@ -1,7 +1,25 @@
--- Axis-aligned bounding boxes for physics, collision, and hit detection.
+-- Axis-aligned bounding boxes with an optional regular-polygon footprint for physics and hit detection.
 local file = {priority = 10}
 
 CollisionBox = {list = {}}
+
+
+--- Adds a 2-D SAT axis together with the polygon's support radius along it.
+local function addPolygonAxis(axes, verts, ax, az)
+    for i = 1, #axes do
+        if axes[i].x * ax + axes[i].z * az > .9999 then
+            return
+        end
+    end
+
+    local r = 0
+
+    for i = 1, #verts do
+        r = max(r, verts[i].x * ax + verts[i].z * az)
+    end
+
+    table.insert(axes, {x = ax, z = az, r = r})
+end
 
 
 --- Creates an AABB centered at (x,y,z) with the given half-dimensions.
@@ -15,6 +33,7 @@ function CollisionBox:new(x,y,z, w,h,l)
     if inst.h == h then inst.h = h * .5 end
 
     inst.collisionFilter = nil
+    inst.polygon = nil -- Optional regular-polygon cross-section used instead of the full square
 
     table.insert(CollisionBox.list, inst)
 
@@ -75,6 +94,111 @@ function CollisionBox.separate(box1, box2) -- box1 is assumed to be moveable unl
     end
 
     return rx, box1.y, rz
+end
+
+
+--- Replaces the square footprint with a regular polygon inscribed in it for smoother sliding.
+function CollisionBox.setPolygon(self, sides)
+    sides = max(3, floor(sides or 12))
+
+    local verts = {}
+    local axes = {}
+    local step = math.pi * 2 / sides
+
+    for i = 1, sides do
+        local ang = step * (i - 1)
+
+        verts[i] = {x = cos(ang) * self.w, z = sin(ang) * self.l}
+    end
+
+    for i = 1, sides do
+        local v1 = verts[i]
+        local v2 = verts[i % sides + 1]
+        local ex, ez = v2.x - v1.x, v2.z - v1.z
+        local len = math.sqrt(ex * ex + ez * ez)
+
+        addPolygonAxis(axes, verts, ez / len, -ex / len)
+    end
+
+    addPolygonAxis(axes, verts, 1, 0)
+    addPolygonAxis(axes, verts, 0, 1)
+
+    self.polygon = {sides = sides, w = self.w, l = self.l, verts = verts, axes = axes}
+end
+
+
+--- Returns the shortest push that moves this polygon out of an axis-aligned box, or nil.
+function CollisionBox.pushPolygonOutOfBox(self, x,z, w,l)
+    if self.polygon.w ~= self.w or self.polygon.l ~= self.l then
+        self:setPolygon(self.polygon.sides)
+    end
+
+    local dx, dz = self.x - x, self.z - z
+    local minOverlap = math.huge
+    local pushX, pushZ = 0, 0
+
+    for i = 1, #self.polygon.axes do
+        local axis = self.polygon.axes[i]
+        local dist = dx * axis.x + dz * axis.z
+        local overlap = axis.r + w * abs(axis.x) + l * abs(axis.z) - abs(dist)
+
+        if overlap <= 0 then
+            return nil
+        end
+
+        if overlap < minOverlap then
+            minOverlap = overlap
+            local dir = dist < 0 and -1 or 1
+
+            pushX = axis.x * overlap * dir
+            pushZ = axis.z * overlap * dir
+        end
+    end
+
+    return pushX, pushZ
+end
+
+
+--- Pushes this polygon box out of another collision box; returns the resolved position.
+function CollisionBox.separatePolygon(self, box)
+    if abs(self.y - box.y) < self.h + box.h then
+        local px, pz = self:pushPolygonOutOfBox(box.x, box.z, box.w, box.l)
+
+        if px ~= nil then
+            return self.x + px, self.y, self.z + pz
+        end
+    end
+
+    return self.x, self.y, self.z
+end
+
+
+--- Iteratively pushes this polygon out of occluded world tiles.
+function CollisionBox.separateFromWorldPolygon(self)
+    for pass = 1, 4 do
+        local moved = false
+        local x1, x2 = floor(self.x - self.w), floor(self.x + self.w)
+        local z1, z2 = floor(self.z - self.l), floor(self.z + self.l)
+
+        for tx = x1, x2 do
+            for tz = z1, z2 do
+                if World:isOccluded(tx + .5, tz + .5) then
+                    local px, pz = self:pushPolygonOutOfBox(tx + .5, tz + .5, .5, .5)
+
+                    if px ~= nil then
+                        self:move(px, 0, pz)
+                        moved = true
+                    end
+                end
+            end
+        end
+
+        if not moved then
+            break
+        end
+    end
+
+    return self.x, self.y, self.z
 end
 
 

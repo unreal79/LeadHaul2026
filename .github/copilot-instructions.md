@@ -19,7 +19,7 @@ Each file is a self-contained module loaded by the file-priority system in `main
 | `Bars.lua` | Metal bar obstacles with two-sided rendering and world collision |
 | `Canvas.lua` | Utility helpers for creating canvases and reading/writing pixel data |
 | `Collision.lua` | Ray-casting helpers against world geometry and entity lists |
-| `CollisionBox.lua` | Axis-aligned bounding boxes for physics and hit detection |
+| `CollisionBox.lua` | AABBs for physics and hit detection, plus optional regular-polygon footprint resolved with SAT |
 | `Controller.lua` | Keyboard/mouse input abstraction for player and menu control |
 | `Corpse.lua` | Static enemy corpse sprites with squash-and-stretch spawn animation |
 | `Door.lua` | Sliding doors with key-lock support and exit-door variant |

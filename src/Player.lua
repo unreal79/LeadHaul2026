@@ -12,6 +12,9 @@ local meleeSound = la.newSource("assets/audio/melee.wav", "static")
 function Player:new()
     local inst = Class:init(Player, Pawn, {3,0,3})
 
+    -- Dodecagonal footprint: chamfered corners slide along walls instead of snagging on them
+    inst.collisionBox:setPolygon(16)
+
     inst.cam = {
         eyeLevel = .495,
         height = .5,

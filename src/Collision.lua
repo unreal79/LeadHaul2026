@@ -7,7 +7,6 @@ Collision = {}
 --- Creates a new Collision instance (used as a singleton).
 function Collision:new()
     local inst = Class:init(Collision)
-
     return inst
 end
 

@@ -30,14 +30,32 @@ end
 
 --- Resolves overlaps with all world-filter collision boxes and world geometry.
 function Pawn.collideWithEnvironment(self)
-    for i, box in pairs(CollisionBox.list) do
-        if box ~= self.collisionBox and box.collisionFilter == "world" then
-            local x,y,z = self.collisionBox:separate(box)
+    local box = self.collisionBox
+    local isPolygon = box.polygon ~= nil
+
+    for i, other in pairs(CollisionBox.list) do
+        if other ~= box and other.collisionFilter == "world" then
+            local x,y,z
+
+            if isPolygon then
+                x,y,z = box:separatePolygon(other)
+            else
+                x,y,z = box:separate(other)
+            end
+
             self:setPos(x,y,z)
-            self.collisionBox:setPos(x,y,z)
+            box:setPos(x,y,z)
         end
     end
-    local x,y,z = self.collisionBox:separateFromWorld()
+
+    local x,y,z
+
+    if isPolygon then
+        x,y,z = box:separateFromWorldPolygon()
+    else
+        x,y,z = box:separateFromWorld()
+    end
+
     self:setPos(x,y,z)
 end
 
