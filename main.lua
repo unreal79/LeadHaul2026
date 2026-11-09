@@ -153,8 +153,10 @@ function love.draw(dt)
     -- is applied inside Hud.drawScreen() and is the actual bloom pass.
     FileHandler:drawScriptsAfter()
 
-    -- FPS counter
-    lg.setColor(0.5, 0.5, 0.8)
-    lg.setFont(font_iosevkaCharon12)
-    lg.print("FPS: "..love.timer.getFPS()..", X: "..floor(Player.x)..", Z: "..floor(Player.z), 10,10)
+    if DEBUG then
+        -- FPS counter
+        lg.setColor(0.5, 0.5, 0.8)
+        lg.setFont(font_iosevkaCharon12)
+        lg.print("FPS: "..love.timer.getFPS()..", X: "..floor(Player.x)..", Z: "..floor(Player.z), 10,10)
+    end
 end

@@ -46,10 +46,12 @@ function Glass.draw(self)
 end
 
 
---- Loads the glass mesh and texture asset.
+--- Loads the glass mesh and texture asset, stretching the texture over the whole pane.
 function file:init()
+    local verts = g3d.loadObj("assets/models/glass.obj", false, false, true)
+
     mod_glass = g3d.newModel(
-        "assets/models/glass.obj",
+        verts,
         "assets/textures/glass.png",
         {2,0,2},
         nil,

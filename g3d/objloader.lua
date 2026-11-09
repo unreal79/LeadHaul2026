@@ -5,9 +5,32 @@
 -- simple obj loader
 ----------------------------------------------------------------------------------------------------
 
--- give path of file
--- returns a lua table representation
-return function (path, uFlip, vFlip)
+--- give path of file
+--- @param path string # the path to the OBJ file to load
+--- @param uFlip boolean|nil # whether to flip the U texture coordinate
+--- @param vFlip boolean|nil # whether to flip the V texture coordinate
+--- @param stretch boolean|nil # optional flag to stretch the texture coordinates on the model
+--- @return table # a lua table representation
+return function (path, uFlip, vFlip, stretch)
+    --- Rescales the mesh texture coordinates so the full texture covers the pane.
+    local function stretchUVs(verts)
+        local minU, minV, maxU, maxV = 1, 1, 0, 0
+
+        for i = 1, #verts do
+            local u, v = verts[i][4], verts[i][5]
+            minU, maxU = math.min(minU, u), math.max(maxU, u)
+            minV, maxV = math.min(minV, v), math.max(maxV, v)
+        end
+
+        local du = maxU > minU and 1 / (maxU - minU) or 1
+        local dv = maxV > minV and 1 / (maxV - minV) or 1
+
+        for i = 1, #verts do
+            verts[i][4] = (verts[i][4] - minU) * du
+            verts[i][5] = (verts[i][5] - minV) * dv
+        end
+    end
+
     local positions, uvs, normals = {}, {}, {}
     local result = {}
 
@@ -85,6 +108,10 @@ return function (path, uFlip, vFlip)
             end
 
         end
+    end
+
+    if stretch then
+        stretchUVs(result)
     end
 
     return result
