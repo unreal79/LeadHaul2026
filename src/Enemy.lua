@@ -6,6 +6,31 @@ Enemy = {list = {}, killed = 0, totalCount = 0, killedBossTimer = 0}
 local hitSound = la.newSource("assets/audio/hit.wav", "static")
 local enemyDeathSound = la.newSource("assets/audio/enemydeath.wav", "static")
 
+local pathRecomputeTime = .5 -- Seconds between path recalculations while chasing
+local pathGoalDist = .75 -- Distance the destination must move before the path is rebuilt
+local pathWaypointDist = .3 -- Distance at which a path waypoint counts as reached
+local pathDirs = {{1,0}, {-1,0}, {0,1}, {0,-1}} -- 4-directional BFS neighbours
+
+
+--- Returns true when the given world tile can be walked through.
+local function isWalkableTile(occ, x,z, w,h)
+    return x >= 0 and z >= 0 and x < w and z < h and not occ[x][z]
+end
+
+
+--- Returns the closest walkable tile to (x, z), searching a few tiles outwards.
+local function nearestWalkableTile(occ, x,z, w,h)
+    for r = 0, 3 do
+        for dx = -r, r do
+            for dz = -r, r do
+                if isWalkableTile(occ, x + dx,z + dz, w,h) then
+                    return x + dx,z + dz
+                end
+            end
+        end
+    end
+end
+
 
 --- Creates an enemy from an object definition, loading sprites, sounds, and gib animations.
 function Enemy:new(object, x,y,z)
@@ -25,6 +50,11 @@ function Enemy:new(object, x,y,z)
     inst.isEnemy = true
     inst.lastKnownX = nil -- Last known player X position
     inst.lastKnownZ = nil -- Last known player Z position
+    inst.path = nil -- Cached list of tile waypoints around walls
+    inst.pathIndex = 1 -- Current waypoint index in the cached path
+    inst.pathTimer = 0 -- Seconds until the cached path is rebuilt
+    inst.pathGoalX = nil -- Destination X the cached path was built for
+    inst.pathGoalZ = nil -- Destination Z the cached path was built for
     inst.sprite = Sprite:new(nil, x,y,z)
     inst.sprite:setParent(inst)
     inst.sprite.model.fillColor = {1,1,1, 0}
@@ -285,12 +315,16 @@ function Enemy.damage(self, damage)
 end
 
 
---- Moves the enemy, skipping the move if the destination cell is occluded.
+--- Moves the enemy, sliding along walls when the direct destination is blocked.
 function Enemy.move(self, dx,dy,dz)
     local nx,ny,nz = self.x + dx, self.y + dy, self.z + dz
 
     if not World:isOccluded(nx,nz) then
         Pawn.move(self, dx,dy,dz)
+    elseif dx ~= 0 and not World:isOccluded(nx,self.z) then
+        Pawn.move(self, dx,0,0)
+    elseif dz ~= 0 and not World:isOccluded(self.x,nz) then
+        Pawn.move(self, 0,0,dz)
     end
 end
 
@@ -329,6 +363,97 @@ function Enemy.openDoors(self)
 end
 
 
+--- Finds a tile path to the destination with breadth-first search over the occlusion map.
+function Enemy.findPath(self, destX,destZ)
+    local occ = World.occlusionArray
+    local w,h = World.occlusionMap:getWidth(), World.occlusionMap:getHeight()
+
+    local startX,startZ = nearestWalkableTile(occ, floor(self.x),floor(self.z), w,h)
+    local goalX,goalZ = nearestWalkableTile(occ, floor(destX),floor(destZ), w,h)
+
+    if not startX or not goalX then return nil end
+    if startX == goalX and startZ == goalZ then return nil end
+
+    local startKey = startX * h + startZ
+    local goalKey = goalX * h + goalZ
+    local cameFrom = {[startKey] = -1}
+    local queue = {startKey}
+    local head, tail = 1, 1
+
+    while head <= tail do
+        local key = queue[head]
+        head = head + 1
+
+        if key == goalKey then
+            local path = {}
+
+            while key ~= -1 do
+                local x = floor(key / h)
+                local z = key - x * h
+                table.insert(path, 1, {x + .5,z + .5})
+                key = cameFrom[key]
+            end
+
+            table.remove(path, 1) -- skip the tile the enemy already stands on
+            return path
+        end
+
+        local x = floor(key / h)
+        local z = key - x * h
+
+        for i = 1, 4 do
+            local nx,nz = x + pathDirs[i][1],z + pathDirs[i][2]
+
+            if isWalkableTile(occ, nx,nz, w,h) then
+                local nkey = nx * h + nz
+
+                if cameFrom[nkey] == nil then
+                    cameFrom[nkey] = key
+                    tail = tail + 1
+                    queue[tail] = nkey
+                end
+            end
+        end
+    end
+
+    return nil
+end
+
+
+--- Moves the enemy along a cached tile path, rebuilding it periodically.
+function Enemy.followPath(self, destX,destZ)
+    self.pathTimer = (self.pathTimer or 0) - hdt
+
+    local tileX,tileZ = floor(self.x),floor(self.z)
+    local goalMoved = not self.pathGoalX or math.dist(destX,destZ, self.pathGoalX,self.pathGoalZ) > pathGoalDist
+    local startMoved = self.pathStartX ~= tileX or self.pathStartZ ~= tileZ
+
+    if self.pathTimer <= 0 or goalMoved or startMoved or not self.path then
+        self.path = Enemy.findPath(self, destX,destZ) or {}
+        self.pathIndex = 1
+        self.pathGoalX,self.pathGoalZ = destX,destZ
+        self.pathStartX,self.pathStartZ = tileX,tileZ
+        self.pathTimer = pathRecomputeTime
+    end
+
+    local waypoint = self.path and self.path[self.pathIndex]
+
+    while waypoint and math.dist(self.x,self.z, waypoint[1],waypoint[2]) < pathWaypointDist do
+        self.pathIndex = self.pathIndex + 1
+        waypoint = self.path[self.pathIndex]
+    end
+
+    local moveX,moveZ = destX,destZ -- fall back to walking straight when there is no path
+
+    if waypoint then
+        moveX,moveZ = waypoint[1],waypoint[2]
+    end
+
+    local ang = math.angle(self.x,self.z, moveX,moveZ)
+    self:move(cos(ang) * self.speed * hdt, 0, sin(ang) * self.speed * hdt)
+end
+
+
 --- Moves toward the last known player position, then wanders randomly when reached.
 function Enemy.wander(self, changeDirInterval)
     changeDirInterval = changeDirInterval or .8
@@ -341,8 +466,7 @@ function Enemy.wander(self, changeDirInterval)
     if self.lastKnownX then
         local distToKnown = math.dist(self.x,self.z, self.lastKnownX,self.lastKnownZ)
         if distToKnown > .5 then
-            local ang = math.angle(self.x,self.z, self.lastKnownX,self.lastKnownZ)
-            self:move(cos(ang) * self.speed * hdt, 0, sin(ang) * self.speed * hdt)
+            self:followPath(self.lastKnownX,self.lastKnownZ)
             return
         else
             self.lastKnownX = nil
@@ -362,15 +486,22 @@ function Enemy.wander(self, changeDirInterval)
 end
 
 
---- Moves toward the target, falling back to last known player position when out of sight.
+--- Moves toward the target, pathing around walls while the target is out of sight.
 function Enemy.chase(self, target)
     target = target or Player
     local destX, destZ = target.x, target.z
-    if target == Player and self.lastKnownX and not self:canSeePlayer() then
+    local canSee = target == Player and self:canSeePlayer()
+
+    if target == Player and self.lastKnownX and not canSee then
         destX, destZ = self.lastKnownX, self.lastKnownZ
     end
-    local ang = math.angle(self.x,self.z, destX,destZ)
-    self:move(cos(ang) * self.speed * hdt, 0, sin(ang) * self.speed * hdt)
+
+    if canSee then
+        local ang = math.angle(self.x,self.z, destX,destZ)
+        self:move(cos(ang) * self.speed * hdt, 0, sin(ang) * self.speed * hdt)
+    else
+        self:followPath(destX,destZ)
+    end
 end
 
 

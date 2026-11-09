@@ -87,6 +87,17 @@ Each subdirectory contains data-table definitions loaded at startup.  The local 
 | `projectiles/` | `projectile` | `projectile_<name>` | Projectile stats; `init(self)` |
 | `weapons/` | `weapon` | `weapon_<name>` | Weapon stats, model, crosshair (no functions) |
 
+### Scaling & resolution
+
+- Window: `base_res_x/y` = 1280×720 (`conf.lua`), high-DPI on, then `love.window.setFullscreen(true)` in `love.load`; `camera.aspectRatio` is read once at startup and never updated on resize.
+- 3D scene: rendered to an off-screen canvas `Screen.canvas`, fixed 1920×1080. Settings → "Resolution scale" calls `Screen:setResolutionScale(slider * .75 + .25)` → `1920*s × 1080*s` (1440×810 … 1920×1080); this only affects sharpness/perf, not layout.
+- Canvas → window: `Hud.drawScreen()` blits the canvas with scale `lg.getWidth() / Screen.width` and `lg.getHeight() / Screen.height`, applying the post-processing shader.
+- UI virtual resolution: 640×360 (`Hud.defaultW=1280`, `Hud.scale=2`, `Hud.w/h = defaultW/scale`). `Hud.applyHudDrawingSettings()` scales by `Screen.width/1280*scale`; combined with the blit scale this resolves to `windowW/640 × windowH/360`. HUD, messages and menus share this space (menus centre at x=320).
+- Scale is cumulative: `Hud.scaleCoords()` multiplies `Hud.scaleX/Y` and calls `lg.scale`; reset only at the start of `Hud.draw()` via `Hud.resetScale()`. No `lg.push/pop` between after-render scripts, so the UI transform stays active for `Message` and `Menu`.
+- `Controller:getCursorPos()` returns `mouse / Hud.scale` (÷2).
+- Camera zoom/shake uses `g3d.camera.fov` (`Player`, `Juice`) and is unrelated to screen scaling.
+- Note: changing the window size or resolution scale at runtime may require recalculating certain transforms or camera settings to maintain visual consistency.
+
 ## Level file reference
 
 Each level lives in `levels/<name>/` and contains six PNG maps (one pixel = one world tile), plus plain-text config files and an optional startup script.
