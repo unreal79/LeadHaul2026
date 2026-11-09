@@ -9,6 +9,7 @@ function Bars:new(x,z, rotated)
     local inst = Class:init(Bars, Entity, {x + .5, 0, z + .5})
 
     inst.rotated = rotated -- Whether the bars are rotated 90 degrees.
+    inst.transparent = true -- Drawn after opaque entities, without depth writes.
 
     inst.model = mod_Bars:clone()
     inst.model:setTranslation(inst.x,inst.y,inst.z)

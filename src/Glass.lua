@@ -9,6 +9,7 @@ function Glass:new(x,z, rotated)
     local inst = Class:init(Glass, Entity, {x + .5, 0, z + .5})
 
     inst.rotated = rotated
+    inst.transparent = true -- Drawn after opaque entities, without depth writes.
 
     inst.model = mod_glass:clone()
     inst.model:setTranslation(inst.x, inst.y, inst.z)
@@ -38,10 +39,12 @@ function Glass.destroy(self)
 end
 
 
---- Draws the glass model with two-sided mesh culling.
+--- Draws the glass model with two-sided culling and without writing depth.
 function Glass.draw(self)
     lg.setMeshCullMode("none")
+    lg.setDepthMode("lequal", false) -- Transparent surface must not occlude what is behind it.
     self.model:draw()
+    lg.setDepthMode("lequal", true)
     lg.setMeshCullMode("back")
 end
 

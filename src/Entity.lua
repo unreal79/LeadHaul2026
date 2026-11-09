@@ -113,8 +113,16 @@ end
 
 
 local function _drawEntities()
+    -- Opaque entities first so transparent surfaces can blend over them.
     for i, e in pairs(Entity.list) do
-        if e.draw then
+        if e.draw and not e.transparent then
+            e:draw()
+        end
+    end
+
+    -- Transparent entities last, blended over the already drawn scene.
+    for i, e in pairs(Entity.list) do
+        if e.draw and e.transparent then
             e:draw()
         end
     end
