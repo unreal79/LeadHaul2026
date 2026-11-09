@@ -96,23 +96,27 @@ end
 
 --- Checks all collision boxes, deals damage to the appropriate faction.
 function Projectile.collideWithBoxes(self)
+    if self.isDestroyed then return end
+
     for i, box in pairs(CollisionBox.list) do
         if box ~= self.collisionBox and self.collisionBox:collides(box) then
-            if not self.friendly and box.parent and box.parent.isPlayer then
+            local parent = box.parent
+
+            if parent and parent.isPlayer then
+                if not self.friendly then
+                    self:hit()
+                    Player:damage(self.damage)
+                end
+            elseif parent and parent.isEnemy then
+                if self.friendly or parent ~= self.owner then
+                    self:hit()
+                    parent:damage(self.damage)
+                end
+            elseif not parent and box.collisionFilter == "world" and not box.ignoreProjectiles then
                 self:hit()
-                Player:damage(self.damage)
-            end
-            if not self.friendly and box.parent and box.parent.isEnemy and box.parent ~= self.owner then
-                self:hit()
-            end
-            if self.friendly and box.parent and box.parent.isEnemy then
-                self:hit()
-                box.parent:damage(self.damage)
             end
 
-            if not box.parent and box.collisionFilter == "world" and not box.ignoreProjectiles then
-                self:hit()
-            end
+            if self.isDestroyed then return end
         end
     end
 end
@@ -130,8 +134,11 @@ function Projectile.update(self)
 end
 
 
---- Optionally creates an explosion then destroys the projectile.
+--- Optionally creates an explosion then destroys the projectile; only the first hit counts.
 function Projectile.hit(self)
+    if self.isDestroyed then return end
+    self.isDestroyed = true
+
     if self.explosion then
         Explosion:new(self.x,self.y,self.z, self.explosion.radius,self.explosion.damage)
     end
