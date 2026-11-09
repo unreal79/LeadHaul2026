@@ -15,6 +15,7 @@ function Bars:new(x,z, rotated)
 
     inst.collisionBox = CollisionBox:new(inst.x,0,inst.z, 1,2,.25)
     inst.collisionBox:setCollisionFilter("world")
+    inst.collisionBox.ignoreProjectiles = true -- Shots pass between the bars.
 
     if inst.rotated then
         inst.model:setRotation(0, math.rad(90), 0)

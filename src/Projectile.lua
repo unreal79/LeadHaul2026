@@ -110,7 +110,7 @@ function Projectile.collideWithBoxes(self)
                 box.parent:damage(self.damage)
             end
 
-            if not box.parent and box.collisionFilter == "world" then
+            if not box.parent and box.collisionFilter == "world" and not box.ignoreProjectiles then
                 self:hit()
             end
         end

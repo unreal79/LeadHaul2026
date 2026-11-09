@@ -10,20 +10,45 @@ local pathRecomputeTime = .5 -- Seconds between path recalculations while chasin
 local pathGoalDist = .75 -- Distance the destination must move before the path is rebuilt
 local pathWaypointDist = .3 -- Distance at which a path waypoint counts as reached
 local pathDirs = {{1,0}, {-1,0}, {0,1}, {0,-1}} -- 4-directional BFS neighbours
+local pathBlockedCache = {level = nil, count = -1, tiles = {}} -- Tiles blocked by bars or glass
+
+
+--- Rebuilds and returns the tiles that block movement but not line of sight (bars, glass).
+local function getBlockedTiles(h)
+    local count = #Bars.list + #Glass.list
+
+    if pathBlockedCache.level ~= World.levelName or pathBlockedCache.count ~= count then
+        local tiles = {}
+
+        for i, entity in pairs(Bars.list) do
+            tiles[floor(entity.x) * h + floor(entity.z)] = true
+        end
+
+        for i, entity in pairs(Glass.list) do
+            tiles[floor(entity.x) * h + floor(entity.z)] = true
+        end
+
+        pathBlockedCache.level = World.levelName
+        pathBlockedCache.count = count
+        pathBlockedCache.tiles = tiles
+    end
+
+    return pathBlockedCache.tiles
+end
 
 
 --- Returns true when the given world tile can be walked through.
-local function isWalkableTile(occ, x,z, w,h)
-    return x >= 0 and z >= 0 and x < w and z < h and not occ[x][z]
+local function isWalkableTile(occ, blocked, x,z, w,h)
+    return x >= 0 and z >= 0 and x < w and z < h and not occ[x][z] and not blocked[x * h + z]
 end
 
 
 --- Returns the closest walkable tile to (x, z), searching a few tiles outwards.
-local function nearestWalkableTile(occ, x,z, w,h)
+local function nearestWalkableTile(occ, blocked, x,z, w,h)
     for r = 0, 3 do
         for dx = -r, r do
             for dz = -r, r do
-                if isWalkableTile(occ, x + dx,z + dz, w,h) then
+                if isWalkableTile(occ, blocked, x + dx,z + dz, w,h) then
                     return x + dx,z + dz
                 end
             end
@@ -216,7 +241,7 @@ function Enemy.wakeUp(self)
 end
 
 
---- Returns true when this enemy can visually detect the player, even through glass.
+--- Returns true when this enemy can visually detect the player, even through glass and bars.
 function Enemy.canSeePlayer(self)
     local step = .15
     local wx,wy,wz = Collision.worldRay(self.x,self.y,self.z, Player.x,Player.y,Player.z, step)
@@ -230,7 +255,7 @@ function Enemy.canSeePlayer(self)
 end
 
 
---- Returns true when the enemy has a clear firing lane to the player.
+--- Returns true when the enemy has a clear firing lane to the player; glass blocks shots, bars do not.
 function Enemy.canShootPlayer(self)
     local step = .15
     local wx,wy,wz = Collision.worldRay(self.x,self.y,self.z, Player.x,Player.y,Player.z, step)
@@ -367,9 +392,10 @@ end
 function Enemy.findPath(self, destX,destZ)
     local occ = World.occlusionArray
     local w,h = World.occlusionMap:getWidth(), World.occlusionMap:getHeight()
+    local blocked = getBlockedTiles(h)
 
-    local startX,startZ = nearestWalkableTile(occ, floor(self.x),floor(self.z), w,h)
-    local goalX,goalZ = nearestWalkableTile(occ, floor(destX),floor(destZ), w,h)
+    local startX,startZ = nearestWalkableTile(occ, blocked, floor(self.x),floor(self.z), w,h)
+    local goalX,goalZ = nearestWalkableTile(occ, blocked, floor(destX),floor(destZ), w,h)
 
     if not startX or not goalX then return nil end
     if startX == goalX and startZ == goalZ then return nil end
@@ -404,7 +430,7 @@ function Enemy.findPath(self, destX,destZ)
         for i = 1, 4 do
             local nx,nz = x + pathDirs[i][1],z + pathDirs[i][2]
 
-            if isWalkableTile(occ, nx,nz, w,h) then
+            if isWalkableTile(occ, blocked, nx,nz, w,h) then
                 local nkey = nx * h + nz
 
                 if cameFrom[nkey] == nil then
@@ -486,6 +512,27 @@ function Enemy.wander(self, changeDirInterval)
 end
 
 
+--- Returns true when glass or bars stand on the straight line to the destination.
+function Enemy.isStraightBlocked(self, destX,destZ)
+    local h = World.occlusionMap:getHeight()
+    local blocked = getBlockedTiles(h)
+    local dist = math.dist(self.x,self.z, destX,destZ)
+    local steps = max(1, ceil(dist * 2))
+
+    for i = 1, steps do
+        local t = i / steps
+        local x = lerp(self.x, destX, t)
+        local z = lerp(self.z, destZ, t)
+
+        if blocked[floor(x) * h + floor(z)] then
+            return true
+        end
+    end
+
+    return false
+end
+
+
 --- Moves toward the target, pathing around walls while the target is out of sight.
 function Enemy.chase(self, target)
     target = target or Player
@@ -496,7 +543,7 @@ function Enemy.chase(self, target)
         destX, destZ = self.lastKnownX, self.lastKnownZ
     end
 
-    if canSee then
+    if canSee and not self:isStraightBlocked(destX,destZ) then
         local ang = math.angle(self.x,self.z, destX,destZ)
         self:move(cos(ang) * self.speed * hdt, 0, sin(ang) * self.speed * hdt)
     else
