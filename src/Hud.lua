@@ -49,6 +49,9 @@ function Hud.drawScreen(self)
     self:scaleCoords(w / Screen.width, h / Screen.height)
 
     shader_screen:send("resolution", {w, h})
+    if SSAO then
+        SSAO:applyToShader(shader_screen)
+    end
     lg.setShader(shader_screen)
         -- shader_screen:send("time", time)
         -- shader_screen:send("health", Player.health)

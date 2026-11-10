@@ -1,0 +1,464 @@
+-- Screen-space ambient occlusion: view-space depth prepass, hemisphere sampling, poisson denoise, and temporal accumulation.
+local file = {priority = 50}
+
+SSAO = {}
+
+-- Artist controls. Change these fields at runtime (call SSAO:applyConfig() afterwards
+-- when changing the sample counts) or pass a table to SSAO:setConfig().
+--
+-- aoRadius          : world-space sampling radius of the occlusion search. N8AO ships 5.0, but this
+--                     world uses one unit per tile (a room is ~1 unit tall), so 5.0 would occlude
+--                     the entire screen. 0.75 is tuned for tile-sized geometry.
+-- distanceFalloff   : how quickly occlusion fades when the depth difference grows
+-- intensity         : exponent applied to the AO term; higher values darken corners more
+--                     (N8AO's default is 5.0, which is very aggressive on a 0.75 radius)
+-- color             : colour of fully occluded pixels
+-- colorMultiply     : true tints the scene, false replaces occluded pixels with `color`
+-- aoSamples         : hemisphere samples per pixel (quality / cost)
+-- denoiseSamples    : poisson taps per denoise iteration
+-- denoiseRadius     : denoise radius in AO-buffer pixels
+-- denoiseIterations : number of denoise passes
+-- resolutionScale   : AO buffer size relative to the 3D render canvas
+-- accumulate        : temporal accumulation while the camera is static
+-- temporalPersistence: 0 = history is dropped when the camera moves, 1 = never drop it
+local DEFAULT_CONFIG = {
+    enabled             = true,
+    aoRadius            = 0.75,
+    distanceFalloff     = 1.0,
+    intensity           = 2.5,
+    color               = {0, 0, 0},
+    colorMultiply       = true,
+    aoSamples           = 16,
+    denoiseSamples      = 8,
+    denoiseRadius       = 12,
+    denoiseIterations   = 2,
+    biasOffset          = 0.0,
+    biasMultiplier      = 0.0,
+    resolutionScale     = 0.5,
+    accumulate          = true,
+    temporalPersistence = 0.0,
+}
+
+local NOISE_PATH = "assets/noise/blueNoise.png"
+local NOISE_SIZE = 64
+local DENOISE_RINGS = 11
+
+local SSAOClass = {}
+
+
+--- Generates hemisphere sample directions around the normal (N8AO's golden-angle spiral).
+local function generateHemisphereSamples(count)
+    local samples = {}
+
+    for k = 0, count - 1 do
+        local theta = 2.399963 * k
+        local r = math.sqrt(k + .5) / math.sqrt(count)
+        local x = r * math.cos(theta)
+        local y = r * math.sin(theta)
+        local z = math.sqrt(max(0, 1 - (x * x + y * y)))
+
+        samples[#samples + 1] = {x, y, z}
+    end
+
+    return samples
+end
+
+
+--- Generates the poisson disk used by the denoise pass (N8AO's spiral disk).
+local function generateDenoiseSamples(count, rings)
+    local samples = {}
+    local angleStep = 2 * pi * rings / count
+    local radiusStep = 1 / count
+    local radius = radiusStep
+    local angle = 0
+
+    for i = 1, count do
+        local r = radius ^ .75
+        samples[#samples + 1] = {cos(angle) * r, sin(angle) * r}
+
+        radius = radius + radiusStep
+        angle = angle + angleStep
+    end
+
+    return samples
+end
+
+
+--- Loads a shader file and replaces placeholder tokens with the given values.
+local function loadShader(path, replacements)
+    local source = lf.read(path)
+    if not source then
+        error("SSAO: unable to read shader " .. tostring(path))
+    end
+
+    for token, value in pairs(replacements) do
+        source = source:gsub(token, tostring(value))
+    end
+
+    return lg.newShader(source)
+end
+
+
+--- Creates a readable float canvas; falls back to the default format on weak GPUs.
+local function newBuffer(width, height)
+    local ok, canvas = pcall(lg.newCanvas, width, height, {format = "rgba16f", readable = true})
+    if not ok or not canvas then
+        canvas = lg.newCanvas(width, height, {readable = true})
+    end
+
+    return canvas
+end
+
+
+--- Creates a blank 16-element matrix used to detect camera changes.
+local function newMatrixState()
+    local matrix = {}
+
+    for i = 1, 16 do
+        matrix[i] = 0
+    end
+
+    return matrix
+end
+
+
+--- Returns true when two 4x4 matrices differ.
+local function matrixChanged(a, b)
+    for i = 1, 16 do
+        if abs(a[i] - b[i]) > .000001 then
+            return true
+        end
+    end
+
+    return false
+end
+
+
+--- Copies a 4x4 matrix into the given destination table.
+local function copyMatrix(source, destination)
+    for i = 1, 16 do
+        destination[i] = source[i]
+    end
+end
+
+
+--- Creates the SSAO singleton, its shaders, and its render buffers.
+function SSAOClass:new()
+    local inst = Class:init(SSAOClass)
+
+    inst:setConfig(DEFAULT_CONFIG, true)
+    inst.samples = generateHemisphereSamples(inst.aoSamples)
+    inst.denoiseDisk = generateDenoiseSamples(inst.denoiseSamples, DENOISE_RINGS)
+    inst.builtAOSamples = inst.aoSamples
+    inst.builtDenoiseSamples = inst.denoiseSamples
+
+    inst.depthShader = lg.newShader("assets/shaders/ssao_depth.glsl")
+    inst.aoShader = loadShader("assets/shaders/ssao.glsl", {__AO_SAMPLES__ = inst.aoSamples})
+    inst.blurShader = loadShader("assets/shaders/ssao_blur.glsl", {__DENOISE_SAMPLES__ = inst.denoiseSamples})
+    inst.accumulateShader = lg.newShader("assets/shaders/ssao_accumulate.glsl")
+
+    inst.noiseImage = lg.newImage(NOISE_PATH)
+    inst.noiseImage:setFilter("nearest", "nearest")
+    inst.noiseImage:setWrap("repeat", "repeat")
+
+    local quadData = love.image.newImageData(1, 1)
+    quadData:setPixel(0, 0, 1, 1, 1, 1)
+    inst.quad = lg.newImage(quadData)
+
+    inst.frame = 0
+    inst.cameraMoved = true
+    inst.positionValid = false
+    inst.historyValid = false
+    inst.levelName = nil
+    inst.lastViewMatrix = newMatrixState()
+    inst.lastProjectionMatrix = newMatrixState()
+
+    inst.width,inst.height = 0,0
+    inst:createBuffers()
+
+    return inst
+end
+
+
+--- Copies the given config values onto the instance.
+function SSAOClass.setConfig(self, config, silent)
+    for key, value in pairs(config) do
+        if type(value) == "table" then
+            self[key] = {unpack(value)}
+        else
+            self[key] = value
+        end
+    end
+
+    if not silent then
+        self:applyConfig()
+    end
+end
+
+
+--- Rebuilds sample-dependent shaders when the sample counts change.
+function SSAOClass.applyConfig(self)
+    if self.builtAOSamples ~= self.aoSamples then
+        self.builtAOSamples = self.aoSamples
+        self.samples = generateHemisphereSamples(self.aoSamples)
+        self.aoShader = loadShader("assets/shaders/ssao.glsl", {__AO_SAMPLES__ = self.aoSamples})
+        self:invalidate()
+    end
+
+    if self.builtDenoiseSamples ~= self.denoiseSamples then
+        self.builtDenoiseSamples = self.denoiseSamples
+        self.denoiseDisk = generateDenoiseSamples(self.denoiseSamples, DENOISE_RINGS)
+        self.blurShader = loadShader("assets/shaders/ssao_blur.glsl", {__DENOISE_SAMPLES__ = self.denoiseSamples})
+        self:invalidate()
+    end
+end
+
+
+--- Drops the cached position buffer and temporal history so the next frame starts fresh.
+function SSAOClass.invalidate(self)
+    self.frame = 0
+    self.positionValid = false
+    self.historyValid = false
+end
+
+
+--- Creates the AO render buffers at the current screen resolution.
+function SSAOClass.createBuffers(self)
+    local width = max(1, floor(Screen.width * self.resolutionScale))
+    local height = max(1, floor(Screen.height * self.resolutionScale))
+
+    self.width,self.height = width,height
+
+    self.positionCanvas = newBuffer(width, height)
+    self.positionCanvas:setFilter("nearest", "nearest")
+
+    self.aoCanvas = newBuffer(width, height)
+    self.blurCanvas = newBuffer(width, height)
+    self.historyCanvas = newBuffer(width, height)
+
+    self.aoCanvas:setFilter("linear", "linear")
+    self.blurCanvas:setFilter("linear", "linear")
+    self.historyCanvas:setFilter("linear", "linear")
+
+    self.historyValid = false
+end
+
+
+--- Recreates the buffers when the resolution scale or the 3D canvas size changes.
+function SSAOClass.checkBuffers(self)
+    local width = max(1, floor(Screen.width * self.resolutionScale))
+    local height = max(1, floor(Screen.height * self.resolutionScale))
+
+    if width ~= self.width or height ~= self.height then
+        self:createBuffers()
+        self:invalidate()
+    end
+end
+
+
+--- Renders the static world into the view-space position buffer.
+function SSAOClass.renderPosition(self)
+    lg.setCanvas({self.positionCanvas, depth = true})
+    lg.clear(0, 0, 0, 0)
+
+    lg.setColor(1, 1, 1, 1)
+    lg.setBlendMode("replace", "premultiplied")
+    lg.setDepthMode("lequal", true)
+
+    World.model:draw(self.depthShader)
+
+    lg.setShader()
+end
+
+
+--- Runs the hemisphere sampling pass and writes occlusion plus view-space normals.
+function SSAOClass.renderAO(self)
+    local shader = self.aoShader
+
+    lg.setCanvas(self.aoCanvas)
+    lg.clear(0, 0, 0, 0)
+
+    lg.setBlendMode("replace", "premultiplied")
+    lg.setDepthMode()
+    lg.setColor(1, 1, 1, 1)
+    lg.setShader(shader)
+
+    shader:send("posTex", self.positionCanvas)
+    shader:send("blueNoise", self.noiseImage)
+    shader:send("projectionMatrix", g3d.camera.projectionMatrix)
+    shader:send("resolution", {self.width, self.height})
+    shader:send("samples", unpack(self.samples))
+    shader:send("biasAdjustment", {self.biasOffset, self.biasMultiplier})
+    shader:send("radius", self.aoRadius)
+    shader:send("distanceFalloff", self.distanceFalloff)
+    shader:send("frame", self.frame)
+    shader:send("noiseSize", NOISE_SIZE)
+
+    lg.draw(self.quad, 0, 0, 0, self.width, self.height)
+
+    lg.setShader()
+end
+
+
+--- Runs the depth-aware poisson denoise passes, ping-ponging between two buffers.
+function SSAOClass.renderBlur(self)
+    local shader = self.blurShader
+    local source = self.aoCanvas
+    local target = self.blurCanvas
+    local iterations = max(0, floor(self.denoiseIterations))
+
+    lg.setBlendMode("replace", "premultiplied")
+    lg.setDepthMode()
+    lg.setColor(1, 1, 1, 1)
+
+    for i = 0, iterations - 1 do
+        lg.setCanvas(target)
+        lg.clear(0, 0, 0, 0)
+        lg.setShader(shader)
+
+        shader:send("aoTex", source)
+        shader:send("posTex", self.positionCanvas)
+        shader:send("blueNoise", self.noiseImage)
+        shader:send("resolution", {self.width, self.height})
+        shader:send("poissonDisk", unpack(self.denoiseDisk))
+        shader:send("denoiseRadius", self.denoiseRadius)
+        shader:send("worldRadius", self.aoRadius)
+        shader:send("distanceFalloff", self.distanceFalloff)
+        shader:send("index", i % 4)
+        shader:send("noiseSize", NOISE_SIZE)
+
+        lg.draw(self.quad, 0, 0, 0, self.width, self.height)
+
+        lg.setShader()
+
+        source,target = target,source
+    end
+
+    self.blurredCanvas = source
+end
+
+
+--- Blends the current occlusion into the temporal history buffer.
+function SSAOClass.renderAccumulation(self)
+    local alpha = 1 / (self.frame + 1)
+
+    if self.temporalPersistence > 0 and self.cameraMoved then
+        alpha = min(alpha, 1 - self.temporalPersistence)
+    end
+
+    lg.setBlendMode("alpha", "alphamultiply")
+    lg.setDepthMode()
+    lg.setColor(1, 1, 1, 1)
+    lg.setCanvas(self.historyCanvas)
+
+    if not self.historyValid then
+        lg.clear(1, 1, 1, 1)
+    end
+
+    lg.setShader(self.accumulateShader)
+    self.accumulateShader:send("aoTex", self.blurredCanvas)
+    self.accumulateShader:send("alpha", alpha)
+    lg.draw(self.quad, 0, 0, 0, self.width, self.height)
+    lg.setShader()
+
+    self.historyValid = true
+end
+
+
+--- Runs the full AO chain and restores the graphics state afterwards.
+function SSAOClass.render(self)
+    local previousCanvas = lg.getCanvas()
+    local r,g,b,a = lg.getColor()
+
+    lg.push()
+    lg.origin()
+
+    if not self.positionValid then
+        self:renderPosition()
+        self.positionValid = true
+    end
+
+    self:renderAO()
+    self:renderBlur()
+    self:renderAccumulation()
+
+    lg.setShader()
+    lg.setBlendMode("alpha", "alphamultiply")
+    lg.setDepthMode("lequal", true)
+    lg.setColor(r, g, b, a)
+
+    if previousCanvas then
+        lg.setCanvas(previousCanvas)
+    else
+        lg.setCanvas()
+    end
+
+    lg.pop()
+end
+
+
+--- Tracks camera movement so the position buffer and the history can be reused.
+function SSAOClass.trackCamera(self)
+    local camera = g3d.camera
+    self.cameraMoved = matrixChanged(camera.viewMatrix, self.lastViewMatrix)
+        or matrixChanged(camera.projectionMatrix, self.lastProjectionMatrix)
+
+    if self.cameraMoved then
+        copyMatrix(camera.viewMatrix, self.lastViewMatrix)
+        copyMatrix(camera.projectionMatrix, self.lastProjectionMatrix)
+        self.positionValid = false
+        self.frame = 0
+    elseif self.accumulate then
+        -- capped so the golden-ratio jitter stays precise in float math
+        self.frame = min(self.frame + 1, 512)
+    end
+end
+
+
+--- Per-frame AO update: rebuilds the AO buffers when needed and runs the passes.
+function SSAOClass.update(self)
+    if not self.enabled then return end
+    if not (g3d and Screen and World and World.model) then return end
+
+    self:applyConfig()
+    self:checkBuffers()
+
+    if self.levelName ~= World.levelName then
+        self.levelName = World.levelName
+        self:invalidate()
+    end
+
+    self:trackCamera()
+    self:render()
+end
+
+
+--- Sends the AO uniforms to the screen compositing shader.
+function SSAOClass.applyToShader(self, shader)
+    if not shader or not shader:hasUniform("aoTex") then return end
+
+    local active = self.enabled and self.historyValid and self.blurredCanvas ~= nil
+    shader:send("aoEnabled", active and 1 or 0)
+
+    if not active then return end
+
+    shader:send("aoTex", self.historyCanvas)
+    shader:send("aoIntensity", self.intensity)
+    shader:send("aoColor", self.color)
+    shader:send("aoColorMultiply", self.colorMultiply and 1 or 0)
+end
+
+
+--- Initializes the SSAO singleton and its GPU resources.
+function file:init()
+    SSAO = SSAOClass:new()
+end
+
+
+--- Runs the AO chain once per frame, before the scene is rendered.
+function file:update()
+    SSAO:update()
+end
+
+
+return file

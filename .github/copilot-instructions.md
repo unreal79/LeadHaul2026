@@ -57,6 +57,7 @@ Each file is a self-contained module loaded by the file-priority system in `main
 | `SecretArea.lua` | Secret area triggers that track player proximity and update the secrets counter |
 | `Sound.lua` | 3-D positional sound wrapper around Love2D audio sources |
 | `Sprite.lua` | Billboard sprites that always face the camera, with hit-flash support |
+| `SSAO.lua` | Screen-space ambient occlusion: view-space depth prepass, hemisphere sampling, poisson denoise, temporal accumulation, artist controls |
 | `Trail.lua` | Creates a chain of particles along a line segment (bullet trail) |
 | `ViewModel.lua` | First-person weapon view model with sway, kick, charge, and bob animations |
 | `Wind.lua` | Pixel-based wind map that pushes players and enemies |
@@ -284,6 +285,12 @@ Workflow to link a lever to a door:
 - Uniforms declared with `extern`, not `uniform`
 - No `#version` or `#pragma language` needed for constant-bound loops (GLSL 1.20 compat)
 - Canvas can be passed as `Image` uniform via `shader:send("name", canvas)`
+- Uniform **arrays** only accept the spread form: `shader:send("samples", unpack(samples))` —
+  a table of tables (`shader:send("samples", samples)`) throws `number expected, got table`
+- Samplers must be `Image`; `extern vec4 foo = vec4(...)` defaults are supported
+- `--` is not a comment in GLSL (use `//`), and `vec4(a, b)` is invalid — use `vec4(a, b, b, b)`
+- Canvas textures are stored vertically flipped: a projected point needs `uv.y = 1 - uv.y`;
+  sampling with a full-screen quad's `uv` already matches screen orientation
 
 ## Canvas post-process pipeline
 The Begotten effect is applied as a **full-screen post-process** each frame:
@@ -295,6 +302,46 @@ The Begotten effect is applied as a **full-screen post-process** each frame:
 
 New scenes should always be rendered between `CameraMgr.attach()` and `CameraMgr.detach()`
 inside the `lg.setCanvas(begotten_canvas)` block.
+
+## Screen-space ambient occlusion (SSAO)
+N8AO-derived SSAO, ported to LÖVE and adapted to a view-space (no inverse-matrix) implementation.
+It runs entirely inside `love.update` (priority 50, after `Player` has positioned the camera), so the
+HUD composite in `Hud.drawScreen` only has to sample the finished occlusion buffer.
+
+**Files**
+
+| File | Responsibility |
+|------|---------------|
+| `src/SSAO.lua` | Buffers, passes, temporal history, artist controls |
+| `assets/shaders/ssao_depth.glsl` | Renders `World.model` into an `rgba16f` view-space position buffer |
+| `assets/shaders/ssao.glsl` | Hemisphere sampling (N8AO `EffectShader`): writes `r = occlusion`, `gba = packed view-space normal` |
+| `assets/shaders/ssao_blur.glsl` | Depth-aware poisson denoise (N8AO `PoissonBlur`), ping-ponged |
+| `assets/shaders/ssao_accumulate.glsl` | Alpha-blended running average into the history canvas |
+| `assets/shaders/postprocessing.glsl` | `applyAmbientOcclusion()` composite — `mix(scene, aoColor, 1 - pow(occ, intensity))` |
+| `assets/noise/blueNoise.png` | 64×64 RGBA blue noise (one decorrelated channel per denoise iteration); rebake with `python misc/make_blue_noise.py` |
+
+**Pipeline (per frame)**
+1. `renderPosition` – `World.model:draw(SSAO.depthShader)` into the position buffer (skipped while the
+   view/projection matrices and `World.levelName` are unchanged; the matrices are cached for that check).
+2. `renderAO` – 16 hemisphere samples rotated by blue noise + golden-ratio frame jitter.
+3. `renderBlur` – `denoiseIterations` × 8 poisson taps, ping-ponged (`aoCanvas` ↔ `blurCanvas`).
+4. `renderAccumulation` – `alpha = 1/(frame+1)` blend into `historyCanvas`; `frame` resets whenever the
+   camera moves, so the accumulation only stabilises static views and never ghosts.
+5. `Hud.drawScreen` calls `SSAO:applyToShader(shader_screen)` before drawing `Screen.canvas`.
+
+**Things to remember**
+- AO buffers are `readable = true` `rgba16f` canvases at `Screen.width * resolutionScale` (default 0.5).
+  Depth-format canvases (`depth24stencil8`) are **not** shader-readable in LÖVE, hence the colour prepass.
+- The prepass must use `lg.setCanvas({canvas, depth = true})`; canvases have no depth buffer otherwise.
+- Sample positions are projected with `offset.y = 1 - offset.y` because canvas textures are stored flipped.
+- Normals are reconstructed from neighbouring positions and flipped to face the camera (single-sided geometry).
+- `lg.push()` + `lg.origin()` wrap the passes: update-time drawing otherwise inherits the HUD transform
+  left over from the previous frame. Depth/blend/shader state is restored manually.
+- Defines `SSAO.aoRadius` (0.75), `distanceFalloff` (1.0), `intensity` (2.5), `color` (black). N8AO's
+  reference defaults are 5.0 / 1.0 / 5.0 / black, but this world is one unit per tile, so a 5.0 radius
+  occludes everything — raise it only for large open spaces.
+- `SSAO:invalidate()` drops the position buffer and temporal history (after level or geometry changes).
+- The Begotten path bypasses `Hud.drawScreen`, so AO is not composited while `BEGOTTEN_SHADER_ACTIVE` is true.
 
 ## Begotten shader (`assets/shaders/begotten.glsl`)
 Love2D GLSL fragment shader. Entry: `vec4 effect(vec4 color, Image texture, vec2 uv, vec2 screen_coords)`.

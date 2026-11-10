@@ -7,6 +7,13 @@ extern float health;
 extern float maxHealth;
 extern vec2 resolution = vec2(1280.0, 720.0);
 
+// Screen-space ambient occlusion input (see `src/SSAO.lua`).
+extern Image aoTex;
+extern float aoEnabled = 0.0;
+extern float aoIntensity = 5.0;
+extern vec3 aoColor = vec3(0.0, 0.0, 0.0);
+extern float aoColorMultiply = 1.0;
+
 const float BLOOM_THRESHOLD = 0.5;
 const float BLOOM_SOFTNESS = 0.75;
 const float BLOOM_STRENGTH = 1.8;
@@ -14,6 +21,19 @@ const int BLOOM_RADIUS = 6;
 
 float luminance(vec3 rgb) {
     return dot(rgb, vec3(0.299, 0.587, 0.114));
+}
+
+// N8AO-style composite: occluded pixels are pulled towards `aoColor` (black by default).
+vec3 applyAmbientOcclusion(vec3 sceneColor, vec2 uv) {
+    if (aoEnabled < 0.5) {
+        return sceneColor;
+    }
+
+    float occlusion = clamp(Texel(aoTex, uv).r, 0.0, 1.0);
+    float finalAo = pow(occlusion, max(aoIntensity, 0.0001));
+    vec3 occludedColor = aoColor * mix(vec3(1.0), sceneColor, aoColorMultiply);
+
+    return mix(sceneColor, occludedColor, 1.0 - finalAo);
 }
 
 vec4 effect(vec4 color, Image texture, vec2 tc, vec2 sc) {
@@ -47,6 +67,7 @@ vec4 effect(vec4 color, Image texture, vec2 tc, vec2 sc) {
 
     vec3 finalColor = pixel.rgb + bloom * BLOOM_STRENGTH * (0.35 + bloomMask);
     finalColor = min(finalColor, vec3(1.0));
+    finalColor = applyAmbientOcclusion(finalColor, tc);
 
     return vec4(finalColor, pixel.a);
 }
