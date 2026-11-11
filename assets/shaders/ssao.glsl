@@ -134,5 +134,12 @@ vec4 effect(vec4 color, Image tex, vec2 uv, vec2 pixcoord) {
 
     float occlusion = clamp(1.0 - occluded / max(totalWeight, 1.0), 0.0, 1.0);
 
+    // Fade AO on surfaces very close to the camera. At wall-contact distances,
+    // the screen-space sampling footprint can cover most of the view and create
+    // an unnaturally broad shadow across the wall.
+    float cameraDistance = length(viewPos);
+    float nearFade = smoothstep(radiusToUse * 0.25, radiusToUse, cameraDistance);
+    occlusion = mix(1.0, occlusion, nearFade);
+
     return vec4(occlusion, 0.5 + 0.5 * normal);
 }
