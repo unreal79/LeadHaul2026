@@ -77,11 +77,10 @@ vec4 effect(vec4 color, Image tex, vec2 uv, vec2 pixcoord) {
     vec3 viewPos = center.xyz;
     vec3 normal = reconstructNormal(viewPos, uv);
 
-    // build a tangent frame around the normal and rotate it by the blue noise
-    vec3 helper = vec3(0.0, 1.0, 0.0);
-    if (dot(helper, normal) > 0.99) {
-        helper = vec3(1.0, 0.0, 0.0);
-    }
+    // build a tangent frame around the normal and rotate it by the blue noise.
+    // abs() is required: a ceiling normal of (0, -1, 0) has dot() == -1, which would
+    // otherwise fall through to cross(helper, normal) == 0 and produce a NaN tangent.
+    vec3 helper = abs(normal.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
     vec3 tangent = normalize(cross(helper, normal));
     vec3 bitangent = cross(normal, tangent);
     mat3 tbn = mat3(tangent, bitangent, normal) * rotationZ(noise.r * PI2);

@@ -634,7 +634,9 @@ end
 --- Runs the AO chain once per frame, before the scene is rendered.
 function file:update()
     -- handled before the early-out below, so presets can be switched while AO is off
-    SSAO:handle_preset_input()
+    if DEBUG then
+        SSAO:handle_preset_input()
+    end
     SSAO:update_and_draw()
 end
 
