@@ -4,6 +4,7 @@ _scripts/
 _release/
 _makelove-build/
 __pycache__/
+_output/
 misc/
 !webp.dll
 !webpdemux.dll

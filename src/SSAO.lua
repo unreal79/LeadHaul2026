@@ -170,6 +170,8 @@ function SSAOClass:new()
     inst.positionValid = false
     inst.historyValid = false
     inst.levelName = nil
+    inst.occluderCount = 0
+    inst.occluderMatrices = {}
     inst.lastViewMatrix = newMatrixState()
     inst.lastProjectionMatrix = newMatrixState()
 
@@ -219,6 +221,8 @@ function SSAOClass.invalidate(self)
     self.frame = 0
     self.positionValid = false
     self.historyValid = false
+    self.occluderMatrices = {}
+    self.occluderCount = -1
 end
 
 
@@ -256,7 +260,9 @@ function SSAOClass.checkBuffers(self)
 end
 
 
---- Renders the static world into the view-space position buffer.
+--- Renders the static world and solid entity geometry into the view-space position buffer.
+--- Entities flagged `aoOccluder` (doors, bars, push-walls) have to be in this buffer, otherwise
+--- the occlusion of the geometry behind them would be composited on top of their pixels.
 function SSAOClass.renderPosition(self)
     lg.setCanvas({self.positionCanvas, depth = true})
     lg.clear(0, 0, 0, 0)
@@ -267,7 +273,54 @@ function SSAOClass.renderPosition(self)
 
     World.model:draw(self.depthShader)
 
+    -- some occluders (bars) are thin two-sided meshes, so never cull them here
+    lg.setMeshCullMode("none")
+
+    for _, entity in ipairs(Entity.list) do
+        if entity.aoOccluder and entity.model and not entity.hidden then
+            entity.model:draw(self.depthShader)
+        end
+    end
+
+    lg.setMeshCullMode("back")
     lg.setShader()
+end
+
+
+--- Returns true when a solid AO occluder moved since the last position prepass.
+function SSAOClass.occludersMoved(self)
+    local cache = self.occluderMatrices
+    local dirty = false
+    local count = 0
+
+    for _, entity in ipairs(Entity.list) do
+        if entity.aoOccluder and entity.model and entity.model.matrix then
+            count = count + 1
+
+            local matrix = entity.model.matrix
+            local entry = cache[count]
+
+            if not entry then
+                entry = {}
+                cache[count] = entry
+                dirty = true
+            end
+
+            for i = 1, 16 do
+                if entry[i] ~= matrix[i] then
+                    entry[i] = matrix[i]
+                    dirty = true
+                end
+            end
+        end
+    end
+
+    if count ~= self.occluderCount then
+        self.occluderCount = count
+        dirty = true
+    end
+
+    return dirty
 end
 
 
@@ -429,6 +482,13 @@ function SSAOClass.update(self)
     end
 
     self:trackCamera()
+
+    -- a moving door/wall changes the occluder geometry, so the prepass has to run again
+    if self:occludersMoved() then
+        self.positionValid = false
+        self.frame = 0
+    end
+
     self:render()
 end
 
