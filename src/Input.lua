@@ -159,9 +159,24 @@ function Input:getTextInput()
 end
 
 
+-- Checks if a physical key (by scancode) was pressed this frame; ignores auto-repeat.
+-- Scancodes are layout independent, so the binding also works on a non-latin keyboard.
+function Input:isScancodePressed(scancode)
+    for i = 1, #self.presses do
+        local press = self.presses[i]
+
+        if press.scancode == scancode and not press.isrepeat then
+            return true
+        end
+    end
+
+    return false
+end
+
+
 -- Runs the input system for the current frame, updating mouse and clearing old input states.
 function love.keypressed(key, scancode, isrepeat)
-    table.insert(Input.presses, {key = key, id = "keyboard"})
+    table.insert(Input.presses, {key = key, scancode = scancode, isrepeat = isrepeat, id = "keyboard"})
 end
 
 

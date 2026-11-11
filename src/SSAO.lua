@@ -21,16 +21,16 @@ SSAO = {}
 -- resolutionScale   : AO buffer size relative to the 3D render canvas
 -- accumulate        : temporal accumulation while the camera is static
 -- temporalPersistence: 0 = history is dropped when the camera moves, 1 = never drop it
-local DEFAULT_CONFIG = {
+local MEDIUM_CONFIG = {
     enabled             = true,
     aoRadius            = 0.75,
     distanceFalloff     = 1.0,
     intensity           = 2.5,
     color               = {0, 0, 0},
     colorMultiply       = true,
-    aoSamples           = 16,
+    aoSamples           = 32,
     denoiseSamples      = 8,
-    denoiseRadius       = 12,
+    denoiseRadius       = 6,
     denoiseIterations   = 2,
     biasOffset          = 0.0,
     biasMultiplier      = 0.0,
@@ -39,11 +39,66 @@ local DEFAULT_CONFIG = {
     temporalPersistence = 0.0,
 }
 
+-- Quality presets, mirroring N8AO's setQualityMode() table (aoSamples / denoiseSamples /
+-- denoiseRadius). Only the sampling fields are set here - aoRadius, distanceFalloff, intensity
+-- and color stay under artist control.
+local PRESETS = {
+    ["AO Off"] = {
+        enabled = false,
+    },
+    ["Very Low"] = {
+        enabled = true, aoSamples = 8, denoiseSamples = 4, denoiseRadius = 16,
+        denoiseIterations = 2, resolutionScale = .25,
+    },
+    ["Low"] = {
+        enabled = true, aoSamples = 8, denoiseSamples = 4, denoiseRadius = 8,
+        denoiseIterations = 2, resolutionScale = .5,
+    },
+    ["Medium"] = {
+        enabled = true, aoSamples = 16, denoiseSamples = 8, denoiseRadius = 4,
+        denoiseIterations = 2, resolutionScale = .5,
+    },
+    ["High"] = {
+        enabled = true, aoSamples = 16, denoiseSamples = 8, denoiseRadius = 4,
+        denoiseIterations = 2, resolutionScale = .75,
+    },
+    ["Ultra"] = {
+        enabled = true, aoSamples = 32, denoiseSamples = 16, denoiseRadius = 2,
+        denoiseIterations = 2, resolutionScale = 1,
+    },
+}
+
+-- Cycle order for the "[" / "]" hotkeys.
+local PRESET_ORDER = {
+    "AO Off",
+    "Very Low",
+    "Low",
+    "Medium",
+    "High",
+    "Ultra",
+}
+
+-- Physical keys (scancodes) that switch presets, so the binding also works on a non-latin layout.
+local PRESET_NEXT_SCANCODE = "]"
+local PRESET_PREVIOUS_SCANCODE = "["
+
 local NOISE_PATH = "assets/noise/blueNoise.png"
 local NOISE_SIZE = 64
 local DENOISE_RINGS = 11
 
 local SSAOClass = {}
+
+
+--- Returns the position of a preset name in PRESET_ORDER (defaults to 1).
+local function presetIndexOf(name)
+    for i, presetName in ipairs(PRESET_ORDER) do
+        if presetName == name then
+            return i
+        end
+    end
+
+    return 1
+end
 
 
 --- Generates hemisphere sample directions around the normal (N8AO's golden-angle spiral).
@@ -146,7 +201,9 @@ end
 function SSAOClass:new()
     local inst = Class:init(SSAOClass)
 
-    inst:setConfig(DEFAULT_CONFIG, true)
+    inst:setConfig(MEDIUM_CONFIG, true)
+    inst.presetName = "Medium"
+    inst.presetIndex = presetIndexOf("Medium")
     inst.samples = generateHemisphereSamples(inst.aoSamples)
     inst.denoiseDisk = generateDenoiseSamples(inst.denoiseSamples, DENOISE_RINGS)
     inst.builtAOSamples = inst.aoSamples
@@ -226,6 +283,64 @@ function SSAOClass.invalidate(self)
 end
 
 
+--- Applies a named quality preset (see PRESETS) and rebuilds the sample dependent resources.
+function SSAOClass.setPreset(self, name)
+    local preset = PRESETS[name]
+
+    if not preset then
+        return false
+    end
+
+    self.presetName = name
+    self.presetIndex = presetIndexOf(name)
+    self:setConfig(preset, true)
+    self:applyConfig()
+    self:checkBuffers()
+    self:invalidate()
+
+    print_log("SSAO preset: " .. name
+        .. " (aoSamples=" .. self.aoSamples
+        .. ", denoiseSamples=" .. self.denoiseSamples
+        .. ", denoiseRadius=" .. self.denoiseRadius
+        .. ", scale=" .. self.resolutionScale .. ")", true)
+
+    if Message then
+        -- replace the previous notification instead of stacking one line per key press
+        if self.presetMessage then
+            self.presetMessage:destroy()
+        end
+
+        self.presetMessage = Message:new("Ambient occlusion: " .. name, 1.5)
+    end
+
+    return true
+end
+
+
+--- Moves through PRESET_ORDER by the given offset, wrapping around.
+function SSAOClass.cyclePreset(self, offset)
+    local count = #PRESET_ORDER
+    local index = ((self.presetIndex or 1) - 1 + offset) % count + 1
+
+    return self:setPreset(PRESET_ORDER[index])
+end
+
+
+--- Switches quality presets with the "[" (previous) and "]" (next) keys.
+--- Uses scancodes so the binding keeps working on a non-latin keyboard layout.
+function SSAOClass.handle_preset_input(self)
+    if not (Input and Input.isScancodePressed) then
+        return
+    end
+
+    if Input:isScancodePressed(PRESET_NEXT_SCANCODE) then
+        self:cyclePreset(1)
+    elseif Input:isScancodePressed(PRESET_PREVIOUS_SCANCODE) then
+        self:cyclePreset(-1)
+    end
+end
+
+
 --- Creates the AO render buffers at the current screen resolution.
 function SSAOClass.createBuffers(self)
     local width = max(1, floor(Screen.width * self.resolutionScale))
@@ -273,7 +388,7 @@ function SSAOClass.renderPosition(self)
 
     World.model:draw(self.depthShader)
 
-    -- some occluders (bars) are thin two-sided meshes, so never cull them here
+    -- some occluders (bars, moving walls) are thin two-sided meshes, so never cull them here
     lg.setMeshCullMode("none")
 
     for _, entity in ipairs(Entity.list) do
@@ -336,18 +451,18 @@ function SSAOClass.renderAO(self)
     lg.setColor(1, 1, 1, 1)
     lg.setShader(shader)
 
-    shader:send("posTex", self.positionCanvas)
-    shader:send("blueNoise", self.noiseImage)
-    shader:send("projectionMatrix", g3d.camera.projectionMatrix)
-    shader:send("resolution", {self.width, self.height})
-    shader:send("samples", unpack(self.samples))
-    shader:send("biasAdjustment", {self.biasOffset, self.biasMultiplier})
-    shader:send("radius", self.aoRadius)
-    shader:send("distanceFalloff", self.distanceFalloff)
-    shader:send("frame", self.frame)
-    shader:send("noiseSize", NOISE_SIZE)
+        shader:send("posTex", self.positionCanvas)
+        shader:send("blueNoise", self.noiseImage)
+        shader:send("projectionMatrix", g3d.camera.projectionMatrix)
+        shader:send("resolution", {self.width, self.height})
+        shader:send("samples", unpack(self.samples))
+        shader:send("biasAdjustment", {self.biasOffset, self.biasMultiplier})
+        shader:send("radius", self.aoRadius)
+        shader:send("distanceFalloff", self.distanceFalloff)
+        shader:send("frame", self.frame)
+        shader:send("noiseSize", NOISE_SIZE)
 
-    lg.draw(self.quad, 0, 0, 0, self.width, self.height)
+        lg.draw(self.quad, 0, 0, 0, self.width, self.height)
 
     lg.setShader()
 end
@@ -369,18 +484,18 @@ function SSAOClass.renderBlur(self)
         lg.clear(0, 0, 0, 0)
         lg.setShader(shader)
 
-        shader:send("aoTex", source)
-        shader:send("posTex", self.positionCanvas)
-        shader:send("blueNoise", self.noiseImage)
-        shader:send("resolution", {self.width, self.height})
-        shader:send("poissonDisk", unpack(self.denoiseDisk))
-        shader:send("denoiseRadius", self.denoiseRadius)
-        shader:send("worldRadius", self.aoRadius)
-        shader:send("distanceFalloff", self.distanceFalloff)
-        shader:send("index", i % 4)
-        shader:send("noiseSize", NOISE_SIZE)
+            shader:send("aoTex", source)
+            shader:send("posTex", self.positionCanvas)
+            shader:send("blueNoise", self.noiseImage)
+            shader:send("resolution", {self.width, self.height})
+            shader:send("poissonDisk", unpack(self.denoiseDisk))
+            shader:send("denoiseRadius", self.denoiseRadius)
+            shader:send("worldRadius", self.aoRadius)
+            shader:send("distanceFalloff", self.distanceFalloff)
+            shader:send("index", i % 4)
+            shader:send("noiseSize", NOISE_SIZE)
 
-        lg.draw(self.quad, 0, 0, 0, self.width, self.height)
+            lg.draw(self.quad, 0, 0, 0, self.width, self.height)
 
         lg.setShader()
 
@@ -409,9 +524,9 @@ function SSAOClass.renderAccumulation(self)
     end
 
     lg.setShader(self.accumulateShader)
-    self.accumulateShader:send("aoTex", self.blurredCanvas)
-    self.accumulateShader:send("alpha", alpha)
-    lg.draw(self.quad, 0, 0, 0, self.width, self.height)
+        self.accumulateShader:send("aoTex", self.blurredCanvas)
+        self.accumulateShader:send("alpha", alpha)
+        lg.draw(self.quad, 0, 0, 0, self.width, self.height)
     lg.setShader()
 
     self.historyValid = true
@@ -424,27 +539,27 @@ function SSAOClass.render(self)
     local r,g,b,a = lg.getColor()
 
     lg.push()
-    lg.origin()
+        lg.origin()
 
-    if not self.positionValid then
-        self:renderPosition()
-        self.positionValid = true
-    end
+        if not self.positionValid then
+            self:renderPosition()
+            self.positionValid = true
+        end
 
-    self:renderAO()
-    self:renderBlur()
-    self:renderAccumulation()
+        self:renderAO()
+        self:renderBlur()
+        self:renderAccumulation()
 
-    lg.setShader()
-    lg.setBlendMode("alpha", "alphamultiply")
-    lg.setDepthMode("lequal", true)
-    lg.setColor(r, g, b, a)
+        lg.setShader()
+        lg.setBlendMode("alpha", "alphamultiply")
+        lg.setDepthMode("lequal", true)
+        lg.setColor(r, g, b, a)
 
-    if previousCanvas then
-        lg.setCanvas(previousCanvas)
-    else
-        lg.setCanvas()
-    end
+        if previousCanvas then
+            lg.setCanvas(previousCanvas)
+        else
+            lg.setCanvas()
+        end
 
     lg.pop()
 end
@@ -469,7 +584,7 @@ end
 
 
 --- Per-frame AO update: rebuilds the AO buffers when needed and runs the passes.
-function SSAOClass.update(self)
+function SSAOClass.update_and_draw(self)
     if not self.enabled then return end
     if not (g3d and Screen and World and World.model) then return end
 
@@ -483,7 +598,7 @@ function SSAOClass.update(self)
 
     self:trackCamera()
 
-    -- a moving door/wall changes the occluder geometry, so the prepass has to run again
+    -- a moving door/wall/props changes the occluder geometry, so the prepass has to run again
     if self:occludersMoved() then
         self.positionValid = false
         self.frame = 0
@@ -494,6 +609,7 @@ end
 
 
 --- Sends the AO uniforms to the screen compositing shader.
+--- Used by HUD
 function SSAOClass.applyToShader(self, shader)
     if not shader or not shader:hasUniform("aoTex") then return end
 
@@ -517,7 +633,9 @@ end
 
 --- Runs the AO chain once per frame, before the scene is rendered.
 function file:update()
-    SSAO:update()
+    -- handled before the early-out below, so presets can be switched while AO is off
+    SSAO:handle_preset_input()
+    SSAO:update_and_draw()
 end
 
 

@@ -323,11 +323,28 @@ HUD composite in `Hud.drawScreen` only has to sample the finished occlusion buff
 **Pipeline (per frame)**
 1. `renderPosition` – `World.model:draw(SSAO.depthShader)` into the position buffer (skipped while the
    view/projection matrices and `World.levelName` are unchanged; the matrices are cached for that check).
-2. `renderAO` – 16 hemisphere samples rotated by blue noise + golden-ratio frame jitter.
-3. `renderBlur` – `denoiseIterations` × 8 poisson taps, ping-ponged (`aoCanvas` ↔ `blurCanvas`).
+2. `renderAO` – `aoSamples` hemisphere samples rotated by blue noise + golden-ratio frame jitter.
+3. `renderBlur` – `denoiseIterations` × `denoiseSamples` poisson taps, ping-ponged (`aoCanvas` ↔ `blurCanvas`).
 4. `renderAccumulation` – `alpha = 1/(frame+1)` blend into `historyCanvas`; `frame` resets whenever the
    camera moves, so the accumulation only stabilises static views and never ghosts.
 5. `Hud.drawScreen` calls `SSAO:applyToShader(shader_screen)` before drawing `Screen.canvas`.
+
+**Quality presets**
+`MEDIUM_CONFIG` holds the artist defaults; `PRESETS` mirrors N8AO's `setQualityMode()` table.
+Switch with `]` (higher) / `[` (lower) — handled by `Input:isScancodePressed` in `src/Input.lua`, so the
+binding works on a non-latin layout and ignores auto-repeat. `SSAO:setPreset(name)` / `SSAO:cyclePreset(n)`
+are the API entry points; `SSAO.presetName` / `SSAO.presetIndex` report the active mode.
+
+| Preset | AO samples | Denoise samples | Denoise radius |
+|---|---|---|---|
+| `AO Off` | — (`enabled = false`) | — | — |
+| `Performance` | 8 | 4 | 6 |
+| `Low` | 16 | 4 | 6 |
+| `Medium` (default) | 16 | 8 | 6 |
+| `High` | 16 | 8 | 3 |
+| `Ultra` | 16 | 16 | 3 |
+
+Presets only touch the sampling fields — `aoRadius`, `distanceFalloff`, `intensity` and `color` stay under artist control.
 
 **Things to remember**
 - AO buffers are `readable = true` `rgba16f` canvases at `Screen.width * resolutionScale` (default 0.5).
@@ -341,6 +358,8 @@ HUD composite in `Hud.drawScreen` only has to sample the finished occlusion buff
   reference defaults are 5.0 / 1.0 / 5.0 / black, but this world is one unit per tile, so a 5.0 radius
   occludes everything — raise it only for large open spaces.
 - `SSAO:invalidate()` drops the position buffer and temporal history (after level or geometry changes).
+- Changing `aoSamples` / `denoiseSamples` recompiles that shader on the spot, so presets are cheap but a
+  rapid key-repeat would stutter — hence the auto-repeat filter in `Input:isScancodePressed`.
 - The Begotten path bypasses `Hud.drawScreen`, so AO is not composited while `BEGOTTEN_SHADER_ACTIVE` is true.
 
 ## Begotten shader (`assets/shaders/begotten.glsl`)
