@@ -1,5 +1,6 @@
 // Renders static world geometry into a view-space position buffer for the SSAO pass.
 // Called from `src/SSAO.lua` via `World.model:draw(SSAO.depthShader)`.
+// Ported from N8AO js (CC0)
 
 uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;

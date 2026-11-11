@@ -1,5 +1,6 @@
 // Depth-aware poisson denoise for the SSAO pass, based on N8AO's PoissonBlur.
 // Called from `src/SSAO.lua`.
+// Ported from N8AO js (CC0)
 //
 // Reads an occlusion/normal buffer (r = occlusion, gba = packed normal) and
 // averages neighbouring samples that lie on the same surface.

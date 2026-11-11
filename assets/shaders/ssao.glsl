@@ -1,5 +1,6 @@
 // Screen-space ambient occlusion (hemisphere sampling) based on N8AO's EffectShader.
 // Called from `src/SSAO.lua`.
+// Ported from N8AO js (CC0)
 //
 // Output: r = occlusion (1 = fully lit / no AO), gba = view-space normal encoded as 0.5 + 0.5 * n.
 

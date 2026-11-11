@@ -318,7 +318,7 @@ HUD composite in `Hud.drawScreen` only has to sample the finished occlusion buff
 | `assets/shaders/ssao_blur.glsl` | Depth-aware poisson denoise (N8AO `PoissonBlur`), ping-ponged |
 | `assets/shaders/ssao_accumulate.glsl` | Alpha-blended running average into the history canvas |
 | `assets/shaders/postprocessing.glsl` | `applyAmbientOcclusion()` composite — `mix(scene, aoColor, 1 - pow(occ, intensity))` |
-| `assets/noise/blueNoise.png` | 64×64 RGBA blue noise (one decorrelated channel per denoise iteration); rebake with `python misc/make_blue_noise.py` |
+| `assets/textures/blueNoise.png` | 64×64 RGBA blue noise (one decorrelated channel per denoise iteration); rebake with `python misc/make_blue_noise.py` |
 
 **Pipeline (per frame)**
 1. `renderPosition` – `World.model:draw(SSAO.depthShader)` into the position buffer (skipped while the

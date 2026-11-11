@@ -5,8 +5,8 @@ from pathlib import Path
 
 from PIL import Image
 
-LOW_THRESHOLD = 100
-HIGH_THRESHOLD = 200
+LOW_THRESHOLD = 128
+HIGH_THRESHOLD = 128
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 INPUT_PATH = SCRIPT_DIR / "props_.webp"

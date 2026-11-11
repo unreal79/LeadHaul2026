@@ -1,4 +1,5 @@
 -- Screen-space ambient occlusion: view-space depth prepass, hemisphere sampling, poisson denoise, and temporal accumulation.
+-- Ported from N8AO js (CC0)
 local file = {priority = 50}
 
 SSAO = {}
@@ -82,7 +83,7 @@ local PRESET_ORDER = {
 local PRESET_NEXT_SCANCODE = "]"
 local PRESET_PREVIOUS_SCANCODE = "["
 
-local NOISE_PATH = "assets/noise/blueNoise.png"
+local NOISE_PATH = "assets/textures/blueNoise.png"
 local NOISE_SIZE = 64
 local DENOISE_RINGS = 11
 
@@ -450,7 +451,6 @@ function SSAOClass.renderAO(self)
     lg.setDepthMode()
     lg.setColor(1, 1, 1, 1)
     lg.setShader(shader)
-
         shader:send("posTex", self.positionCanvas)
         shader:send("blueNoise", self.noiseImage)
         shader:send("projectionMatrix", g3d.camera.projectionMatrix)
@@ -463,7 +463,6 @@ function SSAOClass.renderAO(self)
         shader:send("noiseSize", NOISE_SIZE)
 
         lg.draw(self.quad, 0, 0, 0, self.width, self.height)
-
     lg.setShader()
 end
 
@@ -483,7 +482,6 @@ function SSAOClass.renderBlur(self)
         lg.setCanvas(target)
         lg.clear(0, 0, 0, 0)
         lg.setShader(shader)
-
             shader:send("aoTex", source)
             shader:send("posTex", self.positionCanvas)
             shader:send("blueNoise", self.noiseImage)
@@ -496,7 +494,6 @@ function SSAOClass.renderBlur(self)
             shader:send("noiseSize", NOISE_SIZE)
 
             lg.draw(self.quad, 0, 0, 0, self.width, self.height)
-
         lg.setShader()
 
         source,target = target,source
