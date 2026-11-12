@@ -1,4 +1,6 @@
 -- Creates a chain of particles evenly spaced along a line segment (e.g. bullet trail).
+--TODO: add to projectiles
+
 local file = {priority = 0}
 
 Trail = {}
