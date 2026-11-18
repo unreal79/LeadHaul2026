@@ -8,12 +8,13 @@ local particle = {
     gravity = 5,
 }
 
-local gibAnim = Animation:new(lg.newImage("assets/particles/bloodGib.png"), 1)
+local img_bloodGib = lg.newImage("assets/particles/bloodGib.png")
 
 
 --- Initialises this particle when spawned.
 function particle.init(self)
-    self.anim = gibAnim
+    -- Per-instance animation: shared frame models would draw every gib on one model.
+    self.anim = Animation:new(img_bloodGib, 1)
 
     local dir = random() * math.pi * 2
     self.velocity.x = cos(dir)

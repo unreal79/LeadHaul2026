@@ -9,12 +9,13 @@ local projectile = {
     scale = .5
 }
 
-local deckhandAnim = Animation:new(lg.newImage("assets/projectiles/deckhand.png"), .25)
+local img_deckhand = lg.newImage("assets/projectiles/deckhand.png")
 
 
 --- Initialises this projectile when spawned.
 function projectile.init(self)
-    self.anim = deckhandAnim
+    -- Per-instance animation: shared frame models would draw all same-type projectiles on one model.
+    self.anim = Animation:new(img_deckhand, .25)
 end
 
 projectile_deckhand = projectile

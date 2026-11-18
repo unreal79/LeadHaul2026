@@ -13,12 +13,13 @@ local projectile = {
     }
 }
 
-local playerRocketAnim = Animation:new(lg.newImage("assets/projectiles/playerrocket.png"), .25)
+local img_playerRocket = lg.newImage("assets/projectiles/playerrocket.png")
 
 
 --- Initialises this projectile when spawned.
 function projectile.init(self)
-    self.anim = playerRocketAnim
+    -- Per-instance animation: shared frame models would draw all same-type projectiles on one model.
+    self.anim = Animation:new(img_playerRocket, .25)
 end
 
 projectile_playerrocket = projectile

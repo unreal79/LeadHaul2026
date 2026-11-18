@@ -508,7 +508,7 @@ function Player.damage(self, damage)
 
     self.health = max(0, self.health - max(0, damage))
 
-    if self.health == 0 then
+    if self.health == 0 then -- TODO: add death animation (1 second) and scream
         self.cam.height = .15
         self:parentCamera()
         Game.state = "gameover"

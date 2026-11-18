@@ -10,12 +10,13 @@ local projectile = {
     homeSpeed = rad(180)
 }
 
-local strikerAnim = Animation:new(lg.newImage("assets/projectiles/striker.png"), .25)
+local img_striker = lg.newImage("assets/projectiles/striker.png")
 
 
 --- Initialises this projectile when spawned.
 function projectile.init(self)
-    self.anim = strikerAnim
+    -- Per-instance animation: shared frame models would draw all same-type projectiles on one model.
+    self.anim = Animation:new(img_striker, .25)
 end
 
 projectile_striker = projectile

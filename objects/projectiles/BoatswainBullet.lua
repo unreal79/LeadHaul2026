@@ -9,12 +9,13 @@ local projectile = {
     scale = .5
 }
 
-local boatswainAnim = Animation:new(lg.newImage("assets/projectiles/boatswain.png"), .25)
+local img_boatswain = lg.newImage("assets/projectiles/boatswain.png")
 
 
 --- Initialises this projectile when spawned.
 function projectile.init(self)
-    self.anim = boatswainAnim
+    -- Per-instance animation: shared frame models would draw all same-type projectiles on one model.
+    self.anim = Animation:new(img_boatswain, .25)
 end
 
 projectile_boatswain = projectile
