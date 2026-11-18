@@ -3,7 +3,7 @@ local file = {priority = 0}
 
 MusicPlayer = {}
 
-local song2Sound = la.newSource("assets/audio/music/Song2.wav", "static")
+local song2Sound = la.newSource("assets/audio/music/Song2.mp3", "stream")
 
 
 --- Creates the MusicPlayer singleton and loads the default song.

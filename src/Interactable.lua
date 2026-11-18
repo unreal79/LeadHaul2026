@@ -1,7 +1,7 @@
 -- Lever and end-switch interactables that set flags or trigger level completion.
 local file = {priority = 10}
 
-Interactable = {list = {}, endSong = la.newSource("assets/audio/music/Song2.wav", "static")}
+Interactable = {list = {}, endSong = la.newSource("assets/audio/music/Song2.mp3", "stream")}
 
 local switchSound = la.newSource("assets/audio/switch.wav", "static")
 

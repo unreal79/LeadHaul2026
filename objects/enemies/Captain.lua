@@ -19,7 +19,7 @@ local enemy = {
     w = 1,
     h = .8 * 2,
 
-    music = la.newSource("assets/audio/music/Boss.wav", "static"),
+    music = la.newSource("assets/audio/music/Boss.mp3", "stream"),
 
     health = 2750,
     speed = 1.2,

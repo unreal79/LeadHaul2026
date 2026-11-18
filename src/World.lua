@@ -30,8 +30,10 @@ for _, level in ipairs(levelList) do
     entityMapsImage[level] = lg.newImage(path .. "/entities.png")
     idMapsImage[level] = lg.newImage(path .. "/ids.png")
     propMapsImage[level] = lg.newImage(path .. "/props.png")
-    if lf.read(path .. "/song.txt") ~= "" then
-        songMapsAudio[level] = la.newSource("assets/audio/music/" .. lf.read(path .. "/song.txt"), "static")
+    local song = lf.read(path .. "/song.txt")
+    if song ~= "" then
+        song = song:gsub("\r", ""):gsub("\n", "")
+        songMapsAudio[level] = la.newSource("assets/audio/music/" .. song, "stream")
     else
         songMapsAudio[level] = nil
     end
