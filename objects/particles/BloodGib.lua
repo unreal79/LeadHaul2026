@@ -15,6 +15,7 @@ local img_bloodGib = lg.newImage("assets/particles/bloodGib.png")
 function particle.init(self)
     -- Per-instance animation: shared frame models would draw every gib on one model.
     self.anim = Animation:new(img_bloodGib, 1)
+    self.sprite.aoOccluder = true -- the geometry lives on its sprite (for SSAO occlusion)
 
     local dir = random() * math.pi * 2
     self.velocity.x = cos(dir)

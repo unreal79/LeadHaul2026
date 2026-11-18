@@ -11,6 +11,7 @@ function Corpse:new(img, x,y,z)
     inst.img = img
 
     inst.sprite = Sprite:new(inst.img, x,y,z)
+    inst.sprite.aoOccluder = true -- the geometry lives on its sprite (for SSAO occlusion)
 
     inst.morph = .3 -- Initial squash morph value.
     inst.morphChange = 1 -- Rate at which the morph value changes each frame.

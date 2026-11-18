@@ -84,6 +84,7 @@ function Enemy:new(object, x,y,z)
     inst.sprite:setParent(inst)
     inst.sprite.model.fillColor = {1,1,1, 0}
     inst.sprite.model.outlineColor = {1,1,1, .05}
+    inst.sprite.aoOccluder = true -- the geometry lives on its sprite (for SSAO occlusion)
 
     inst.maxHealth = inst.health
 

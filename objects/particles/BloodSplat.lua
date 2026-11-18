@@ -22,6 +22,7 @@ function particle.init(self)
     -- so a shared animation would render every splat on one model.
     self.anim = Animation:new(img_bloodSplat, self.anim_play_time)
     self.sprite.model.fillColor = self.blood_color
+    self.sprite.aoOccluder = true -- the geometry lives on its sprite (for SSAO occlusion)
 end
 
 

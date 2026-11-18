@@ -377,8 +377,10 @@ end
 
 
 --- Renders the static world and solid entity geometry into the view-space position buffer.
---- Entities flagged `aoOccluder` (doors, bars, push-walls) have to be in this buffer, otherwise
---- the occlusion of the geometry behind them would be composited on top of their pixels.
+--- Entities flagged `aoOccluder` (doors, bars, push-walls, enemy and corpse sprites) have to be
+--- in this buffer, otherwise the occlusion of the geometry behind them would be composited on
+--- top of their pixels. The flag must sit on the entity that owns the `.model`: billboard bodies
+--- live on a Sprite child, so it is the sprite that gets flagged, not the parent.
 function SSAOClass.renderPosition(self)
     lg.setCanvas({self.positionCanvas, depth = true})
     lg.clear(0, 0, 0, 0)
