@@ -35,9 +35,11 @@ function Wind.pushEntities(self)
 end
 
 
---- Runs per-frame wind entity pushing.
+--- Runs per-frame wind entity pushing, only while the game is playing.
 function Wind.update(self)
-    self:pushEntities()
+    if Game and Game.state == "playing" then
+        self:pushEntities()
+    end
 end
 
 
