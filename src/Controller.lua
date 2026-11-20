@@ -16,6 +16,9 @@ function Controller:new()
         jump = {"space"},
         interact = {"e", "Mouse2"},
         toggleFullscreen = {"f1"},
+        toggleFXAA = {"f5"},
+        toggleSSAO = {"f6"},
+        togglePostprocessing = {"f7"},
         fire = {"Mouse1"},
         melee = {"q", "Mouse3"},
         equipPistol = {"1"},
@@ -62,6 +65,37 @@ end
 function Controller.toggleFullscreen(self)
     if Input:isPressed(self.binds.toggleFullscreen) then
         lw.setFullscreen(not lw.getFullscreen())
+        print("Fullscreen: "..tostring(lw.getFullscreen()))
+    end
+end
+
+
+--- Toggles FXAA when the bound key is pressed.
+function Controller.toggleFXAA(self)
+    if Input:isPressed(self.binds.toggleFXAA) then
+        FXAA_enabled = not FXAA_enabled
+        print("FXAA: "..tostring(FXAA_enabled))
+    end
+end
+
+
+--- Toggles SSAO when the bound key is pressed.
+function Controller.toggleSSAO(self)
+    if Input:isPressed(self.binds.toggleSSAO) then
+        SSAO_enabled = not SSAO_enabled
+        if SSAO then
+            SSAO:invalidate()
+        end
+        print("SSAO: "..tostring(SSAO_enabled))
+    end
+end
+
+
+--- Toggles postprocessing when the bound key is pressed.
+function Controller.togglePostprocessing(self)
+    if Input:isPressed(self.binds.togglePostprocessing) then
+        shader_postprocessing_enabled = not shader_postprocessing_enabled
+        print("Postprocessing: "..tostring(shader_postprocessing_enabled))
     end
 end
 
@@ -77,6 +111,9 @@ end
 function Controller.update(self)
     self:resetMouseDelta()
     self:toggleFullscreen()
+    self:toggleFXAA()
+    self:toggleSSAO()
+    self:togglePostprocessing()
     self:setMousePos()
 end
 

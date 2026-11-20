@@ -584,7 +584,7 @@ end
 
 --- Per-frame AO update: rebuilds the AO buffers when needed and runs the passes.
 function SSAOClass.update_and_draw(self)
-    if not self.enabled then return end
+    if not SSAO_enabled or not self.enabled then return end
     if not (g3d and Screen and World and World.model) then return end
 
     self:applyConfig()
@@ -612,7 +612,7 @@ end
 function SSAOClass.applyToShader(self, shader)
     if not shader or not shader:hasUniform("aoTex") then return end
 
-    local active = self.enabled and self.historyValid and self.blurredCanvas ~= nil
+    local active = SSAO_enabled and self.enabled and self.historyValid and self.blurredCanvas ~= nil
     shader:send("aoEnabled", active and 1 or 0)
 
     if not active then return end

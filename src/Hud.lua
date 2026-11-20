@@ -3,7 +3,19 @@ local file = {priority = 11, renderAfter = true}
 
 Hud = {}
 
-local shader_screen = lg.newShader("assets/shaders/postprocessing.glsl")
+local shader_postprocessing = lg.newShader("assets/shaders/postprocessing.glsl")
+local shader_fxaa = lg.newShader("assets/shaders/FXAA_311.glsl")
+local fxaa_source_canvas = nil
+
+-- default FXAA settings
+-- local FXAA_SUBPIX = 0.75 -- Higher values smooth more subpixel aliasing but can blur fine details.
+-- local FXAA_EDGE_THRESHOLD = 0.166 -- Lower values detect more edges, smoothing more aliasing but potentially blurring fine details.
+-- local FXAA_EDGE_THRESHOLD_MIN = 0.0833 -- Lower values detect more edges, smoothing more aliasing but potentially blurring fine details.
+
+-- aggressive FXAA settings
+local FXAA_SUBPIX = 1.0 -- Higher values smooth more subpixel aliasing but can blur fine details.
+local FXAA_EDGE_THRESHOLD = 0.0833 -- Lower values detect more edges, smoothing more aliasing but potentially blurring fine details.
+local FXAA_EDGE_THRESHOLD_MIN = 0.04167 -- Lower values detect more edges, smoothing more aliasing but potentially blurring fine details.
 
 local i_hudGreenKey = lg.newImage("assets/pickups/greenKey.png")
 local i_hudBlueKey = lg.newImage("assets/pickups/blueKey.png")
@@ -38,27 +50,69 @@ end
 
 --- Blits the off-screen render canvas to the window via the screen shader.
 function Hud.drawScreen(self)
-    -- When the game is rendering to the off-screen post-process canvas, do not
-    -- force the UI layer onto the default destination before the shader pass.
     if lg.getCanvas() ~= nil then
         return
     end
 
-    lg.setCanvas()
-    local w,h = lg.getDimensions()
-    self:scaleCoords(w / Screen.width, h / Screen.height)
+    local w, h = lg.getDimensions()
 
-    shader_screen:send("resolution", {w, h})
-    if SSAO then
-        SSAO:applyToShader(shader_screen)
+    if not fxaa_source_canvas or fxaa_source_canvas:getWidth() ~= Screen.width
+            or fxaa_source_canvas:getHeight() ~= Screen.height then
+        fxaa_source_canvas = lg.newCanvas(Screen.width, Screen.height)
+        fxaa_source_canvas:setFilter("linear", "linear")
+        print("FXAA source canvas created")
     end
-    lg.setShader(shader_screen)
-        -- shader_screen:send("time", time)
-        -- shader_screen:send("health", Player.health)
-        -- shader_screen:send("maxHealth", Player.maxHealth)
-        lg.setColor(1, 1, 1)
-        lg.draw(Screen.canvas, 0,0)
-    lg.setShader()
+
+    local sourceWidth = fxaa_source_canvas:getWidth()
+    local sourceHeight = fxaa_source_canvas:getHeight()
+
+    if shader_postprocessing_enabled then
+        shader_postprocessing:send("resolution", {sourceWidth, sourceHeight})
+
+        if SSAO_enabled and SSAO then
+            SSAO:applyToShader(shader_postprocessing)
+        else
+            shader_postprocessing:send("aoEnabled", 0)
+        end
+    end
+
+    if FXAA_enabled then
+        shader_fxaa:send("resolution", {sourceWidth, sourceHeight})
+        shader_fxaa:send("qualitySubpix", FXAA_SUBPIX)
+        shader_fxaa:send("qualityEdgeThreshold", FXAA_EDGE_THRESHOLD)
+        shader_fxaa:send("qualityEdgeThresholdMin", FXAA_EDGE_THRESHOLD_MIN)
+    end
+
+    lg.push()
+        lg.origin()
+        lg.setCanvas(fxaa_source_canvas)
+            lg.clear(0, 0, 0, 1)
+            if shader_postprocessing_enabled then
+                lg.setShader(shader_postprocessing)
+                    lg.setColor(1, 1, 1, 1)
+                    lg.draw(Screen.canvas, 0,0)
+                lg.setShader()
+            else
+                lg.setColor(1, 1, 1, 1)
+                lg.draw(Screen.canvas, 0,0)
+            end
+        lg.setCanvas()
+
+        if FXAA_enabled then
+            lg.setShader(shader_fxaa)
+                lg.setColor(1, 1, 1, 1)
+                lg.draw(fxaa_source_canvas, 0,0, 0, w / sourceWidth, h / sourceHeight)
+            lg.setShader()
+        else
+            lg.setColor(1, 1, 1, 1)
+            lg.draw(fxaa_source_canvas, 0,0, 0, w / sourceWidth, h / sourceHeight)
+        end
+    lg.pop()
+
+    lg.origin()
+    lg.scale(w / sourceWidth, h / sourceHeight)
+    self.scaleX = w / sourceWidth
+    self.scaleY = h / sourceHeight
 end
 
 

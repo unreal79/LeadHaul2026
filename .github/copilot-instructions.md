@@ -293,15 +293,12 @@ Workflow to link a lever to a door:
   sampling with a full-screen quad's `uv` already matches screen orientation
 
 ## Canvas post-process pipeline
-The Begotten effect is applied as a **full-screen post-process** each frame:
-1. `lg.setCanvas(begotten_canvas)` — render scene into a canvas
-2. `CameraMgr.attach()` … `CameraMgr.detach()` — draw world content
-3. `lg.setCanvas()` — restore default render target
-4. Set shader uniforms (`time`, `resolution`, `prevFrame`) and draw the canvas to screen
-5. Copy raw canvas → `prev_canvas` for next-frame temporal ghosting
-
-New scenes should always be rendered between `CameraMgr.attach()` and `CameraMgr.detach()`
-inside the `lg.setCanvas(begotten_canvas)` block.
+The scene is rendered through a **full-screen post-process** chain each frame:
+1. `lg.setCanvas({Screen.canvas, depth = true})` — render the world and scene content
+2. `lg.setCanvas()` — restore the default render target
+3. `Hud.drawScreen()` composites bloom and SSAO into `fxaa_source_canvas`
+4. The FXAA 3.11 shader anti-aliases that source canvas and draws it to the window
+5. HUD and message elements are drawn afterward in HUD coordinates
 
 ## Screen-space ambient occlusion (SSAO)
 N8AO-derived SSAO, ported to LÖVE and adapted to a view-space (no inverse-matrix) implementation.
@@ -360,17 +357,18 @@ Presets only touch the sampling fields — `aoRadius`, `distanceFalloff`, `inten
 - `SSAO:invalidate()` drops the position buffer and temporal history (after level or geometry changes).
 - Changing `aoSamples` / `denoiseSamples` recompiles that shader on the spot, so presets are cheap but a
   rapid key-repeat would stutter — hence the auto-repeat filter in `Input:isScancodePressed`.
-- The Begotten path bypasses `Hud.drawScreen`, so AO is not composited while `BEGOTTEN_SHADER_ACTIVE` is true.
+- FXAA 3.11 runs in `Hud.drawScreen()` after bloom and SSAO compositing.
 
-## Begotten shader (`assets/shaders/begotten.glsl`)
+## FXAA shader (`assets/shaders/FXAA_311.glsl`)
 Love2D GLSL fragment shader. Entry: `vec4 effect(vec4 color, Image texture, vec2 uv, vec2 screen_coords)`.
 
 ### Uniforms
-| name         | type    | description                                    |
-|--------------|---------|------------------------------------------------|
-| `time`       | float   | `love.timer.getTime()` — drives all animation  |
-| `resolution` | vec2    | window pixel size for texel calculations       |
-| `prevFrame`  | Image   | previous raw canvas for temporal ghosting      |
+| name                       | type   | description                         |
+|----------------------------|--------|-------------------------------------|
+| `resolution`               | vec2   | source canvas pixel dimensions      |
+| `qualitySubpix`            | float  | sub-pixel alias removal amount      |
+| `qualityEdgeThreshold`     | float  | contrast threshold for edge tests   |
+| `qualityEdgeThresholdMin`  | float  | minimum edge threshold              |
 
 ## Love2D version
 11.5 on Windows 10 x64. Shader language: GLSL 1.20 compatible (Love2D default).

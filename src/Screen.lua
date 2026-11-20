@@ -31,8 +31,7 @@ end
 
 --- Sets the off-screen canvas as the active Love2D render target.
 function Screen.applySettings(self)
-    -- Respect an already active render target (used by the full-screen post-process pipeline).
-    -- If main.lua has already set begotten_canvas, we must not swap the draw target here.
+    -- Respect an already active render target set by the main scene pass.
     if lg.getCanvas() ~= nil then
         return
     end
