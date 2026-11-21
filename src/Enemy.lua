@@ -85,6 +85,12 @@ function Enemy:new(object, x,y,z)
     inst.sprite.model.fillColor = {1,1,1, 0}
     inst.sprite.model.outlineColor = {1,1,1, .05}
     inst.sprite.aoOccluder = true -- the geometry lives on its sprite (for SSAO occlusion)
+    inst.shadow = FlatShadow:new(
+        inst,
+        inst.shadowWidth or max(inst.w * 1.35, .8),
+        inst.shadowDepth or max(inst.w * .6, .4),
+        inst.shadowOpacity or .4
+    )
 
     inst.maxHealth = inst.health
 
@@ -355,10 +361,11 @@ function Enemy.move(self, dx,dy,dz)
 end
 
 
---- Removes the enemy, its sprite, and collision box from the world.
+--- Removes the enemy, its sprite, shadow, and collision box from the world.
 function Enemy.destroy(self)
     Pawn.destroy(self)
     removeFromTable(Enemy.list, self)
+    self.shadow:destroy()
     self.sprite:destroy()
 end
 

@@ -1,0 +1,37 @@
+// Low-cost radial alpha for a world-space floor ellipse.
+
+uniform mat4 projectionMatrix;
+uniform mat4 viewMatrix;
+uniform mat4 modelMatrix;
+uniform bool isCanvasEnabled;
+
+extern float shadowOpacity = 0.2;
+
+varying vec2 shadowUv;
+
+#ifdef VERTEX
+    vec4 position(mat4 transformProjection, vec4 vertexPosition) {
+        shadowUv = VertexTexCoord.xy;
+
+        vec4 projected = projectionMatrix * viewMatrix * modelMatrix * vertexPosition;
+        if (isCanvasEnabled) {
+            projected.y *= -1.0;
+        }
+
+        return projected;
+    }
+#endif
+
+#ifdef PIXEL
+    vec4 effect(vec4 color, Image texture, vec2 texcoord, vec2 pixel) {
+        vec2 centeredUv = shadowUv * 2.0 - 1.0;
+        float radius = length(centeredUv);
+        float opacity = shadowOpacity * (1.0 - smoothstep(0.15, 1.0, radius));
+
+        if (opacity < 0.001) {
+            discard;
+        }
+
+        return vec4(0.0, 0.0, 0.0, opacity);
+    }
+#endif

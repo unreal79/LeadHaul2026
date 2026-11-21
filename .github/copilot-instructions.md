@@ -12,6 +12,7 @@ The goal of this project is to create a 3D game using Love2D with efficient coll
 - **FXAA**: Fast approximate anti-aliasing smooths jagged edges in the rendered 3D scene.
 - **Fog**: Depth-based fog fades distant geometry into the background.
 - **Bloom**: Adds a soft glow around bright areas in the rendered 3D scene.
+- **Flat shadows under enemies and pickups**: Lightweight ground shadows are rendered as flat geometry slightly above the ground to avoid z-fighting.
 
 ## Project structure
 

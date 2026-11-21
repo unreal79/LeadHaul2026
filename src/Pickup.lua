@@ -23,6 +23,12 @@ function Pickup:new(object, x,y,z)
     inst.sprite:setParent(inst)
     inst.sprite.model.fillColor = {1,1,1, .05}
     inst.sprite.aoOccluder = true -- Solid surface: SSAO must see it, or the AO behind it shows through.
+    inst.shadow = FlatShadow:new(
+        inst,
+        inst.shadowWidth or .8,
+        inst.shadowDepth or .4,
+        inst.shadowOpacity or .4
+    )
 
     inst.object.init(inst)
 
@@ -80,11 +86,12 @@ function Pickup.update(self)
 end
 
 
---- Removes the pickup and its sprite from the world.
+--- Removes the pickup, its sprite, and its shadow from the world.
 function Pickup.destroy(self)
     Entity.destroy(self)
 
     self.destroyed = true
+    self.shadow:destroy()
     self.sprite:destroy()
 
     removeFromTable(Pickup.list, self)
