@@ -11,10 +11,10 @@ function love.conf(t)
     t.window.depth = 16
     t.window.msaa = 0
     t.window.icon = "assets/icon.png"
-    base_res_x = 1280 -- base resolution for scaling, not necessarily the actual window size
-    base_res_y = 720 -- base resolution for scaling, not necessarily the actual window size
-    t.window.width = base_res_x
-    t.window.height = base_res_y
+    base_res_x = 1920 -- base resolution
+    base_res_y = 1080 -- base resolution
+    t.window.width = 1280 -- initial window size
+    t.window.height = 720 -- initial window size
     t.version = "11.5" -- minimum required LÖVE version
     t.window.highdpi = true -- enable high DPI mode for better scaling
     t.window.usedpiscale = true -- use high DPI scaling

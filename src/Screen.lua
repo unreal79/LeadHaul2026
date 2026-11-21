@@ -10,8 +10,8 @@ function Screen:new()
 
     inst.baseWidth = base_res_x
     inst.baseHeight = base_res_y
-    inst.width = 1920
-    inst.height = 1080
+    inst.width = base_res_x
+    inst.height = base_res_y
 
     inst.canvas = lg.newCanvas(inst.width, inst.height)
 
@@ -21,7 +21,7 @@ end
 
 --- Resizes the canvas to the given fraction of 1920x1080.
 function Screen.setResolutionScale(self, scale)
-    local baseW,baseH = 1920, 1080
+    local baseW,baseH = base_res_x, base_res_y
     self.width = baseW * scale
     self.height = baseH * scale
 

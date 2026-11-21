@@ -23,11 +23,11 @@ local PRESETS = {
     },
     ["High"] = {
         enabled = true, aoSamples = 16, denoiseSamples = 8, denoiseRadius = 4,
-        denoiseIterations = 2, resolutionScale = .75,
+        denoiseIterations = 4, resolutionScale = .75,
     },
     ["Ultra"] = {
         enabled = true, aoSamples = 32, denoiseSamples = 16, denoiseRadius = 2,
-        denoiseIterations = 2, resolutionScale = 1,
+        denoiseIterations = 6, resolutionScale = 1,
     },
 }
 
@@ -49,7 +49,7 @@ local PRESETS = {
 -- resolutionScale   : AO buffer size relative to the 3D render canvas
 -- accumulate        : temporal accumulation while the camera is static
 -- temporalPersistence: 0 = history is dropped when the camera moves, 1 = never drop it
-local MEDIUM_CONFIG = {
+local DEFAULT_CONFIG = {
     enabled             = true,
     aoSamples           = PRESETS["Medium"].aoSamples,
     denoiseSamples      = PRESETS["Medium"].denoiseSamples,
@@ -200,7 +200,7 @@ end
 function SSAOClass:new()
     local inst = Class:init(SSAOClass)
 
-    inst:setConfig(MEDIUM_CONFIG, true)
+    inst:setConfig(DEFAULT_CONFIG, true)
     inst.presetName = "Medium"
     inst.presetIndex = presetIndexOf(inst.presetName)
     inst.samples = generateHemisphereSamples(inst.aoSamples)

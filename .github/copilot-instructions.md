@@ -4,6 +4,15 @@
 
 The goal of this project is to create a 3D game using Love2D with efficient collision detection, physics, and rendering systems, while maintaining modular and reusable code for various game entities and mechanics.
 
+### Some technologies
+
+- **Lighting**: Dynamic point lights are managed by `Lighting.lua` and uploaded to the shared g3d shader.
+- **SSAO**: Screen-space ambient occlusion adds contact shadows to the 3D scene. Several presets are available.
+- **Normal mapping**: Surface normals add lighting detail to 3D models without increasing geometric complexity. Normal maps are created with additional script.
+- **FXAA**: Fast approximate anti-aliasing smooths jagged edges in the rendered 3D scene.
+- **Fog**: Depth-based fog fades distant geometry into the background.
+- **Bloom**: Adds a soft glow around bright areas in the rendered 3D scene.
+
 ## Project structure
 
 The project is organized into several directories, each containing Lua modules that handle specific aspects of the game, such as entities, physics, rendering, and user interface. The `src/` directory contains the core game modules, while the `objects/` subdirectories contain data-table definitions for various game elements.
@@ -91,7 +100,7 @@ Each subdirectory contains data-table definitions loaded at startup.  The local 
 
 ### Scaling & resolution
 
-- Window: `base_res_x/y` = 1280×720 (`conf.lua`), high-DPI on, then `love.window.setFullscreen(true)` in `love.load`; `camera.aspectRatio` is read once at startup and never updated on resize.
+- Window: `base_res_x/y` = 1920×1080 (`conf.lua`), high-DPI on, then `love.window.setFullscreen(true)` in `love.load`; `camera.aspectRatio` is read once at startup and never updated on resize.
 - 3D scene: rendered to an off-screen canvas `Screen.canvas`, fixed 1920×1080. Settings → "Resolution scale" calls `Screen:setResolutionScale(slider * .75 + .25)` → `1920*s × 1080*s` (1440×810 … 1920×1080); this only affects sharpness/perf, not layout.
 - Canvas → window: `Hud.drawScreen()` blits the canvas with scale `lg.getWidth() / Screen.width` and `lg.getHeight() / Screen.height`, applying the post-processing shader.
 - UI virtual resolution: 640×360 (`Hud.defaultW=1280`, `Hud.scale=2`, `Hud.w/h = defaultW/scale`). `Hud.applyHudDrawingSettings()` scales by `Screen.width/1280*scale`; combined with the blit scale this resolves to `windowW/640 × windowH/360`. HUD, messages and menus share this space (menus centre at x=320).
@@ -259,7 +268,7 @@ Workflow to link a lever to a door:
 - File header: single `--` comment on **line 1** describing the module's responsibility
 - Function doc comment: `---` (LDoc) **single line** immediately above `function`, describing what the function does — no `@param`/`@return` tags needed
 
-### g3d library (version 1.6.0, in `g3d/`)
+### g3d library (version 1.6.0, in `g3d/`, patched)
 - Entry point: `g3d = require "g3d"`
 - `g3d.newModel(verts, texture, translation, rotation, scale)` — create a 3D model
 - `model:draw([shader])` — draws model; sends `modelMatrix`, `viewMatrix`, `projectionMatrix`, `isCanvasEnabled`, `fillColor` and optional per-model normal-map uniforms
@@ -344,19 +353,19 @@ HUD composite in `Hud.drawScreen` only has to sample the finished occlusion buff
    `false` when AO is inactive, allowing HUD to copy the scene or bloom output unchanged.
 
 **Quality presets**
-`MEDIUM_CONFIG` holds the artist defaults; `PRESETS` mirrors N8AO's `setQualityMode()` table.
+`DEFAULT_CONFIG` holds the artist defaults; `PRESETS` mirrors N8AO's `setQualityMode()` table.
 Switch with `]` (higher) / `[` (lower) — handled by `Input:isScancodePressed` in `src/Input.lua`, so the
 binding works on a non-latin layout and ignores auto-repeat. `SSAO:setPreset(name)` / `SSAO:cyclePreset(n)`
 are the API entry points; `SSAO.presetName` / `SSAO.presetIndex` report the active mode.
 
-| Preset | AO samples | Denoise samples | Denoise radius |
-|---|---|---|---|
-| `AO Off` | — (`enabled = false`) | — | — |
-| `Performance` | 8 | 4 | 6 |
-| `Low` | 16 | 4 | 6 |
-| `Medium` (default) | 16 | 8 | 6 |
-| `High` | 16 | 8 | 3 |
-| `Ultra` | 16 | 16 | 3 |
+| Preset | AO samples | Denoise samples | Denoise radius | Denoise iterations | Resolution scale |
+|---|---|---|---|---|---|
+| `AO Off` | — (`enabled = false`) | — | — | — | — |
+| `Very Low` | 8 | 4 | 16 | 2 | 0.25 |
+| `Low` | 8 | 4 | 8 | 2 | 0.5 |
+| `Medium` (default) | 16 | 8 | 4 | 2 | 0.5 |
+| `High` | 16 | 8 | 4 | 4 | 0.75 |
+| `Ultra` | 32 | 16 | 2 | 6 | 1.0 |
 
 Presets only touch the sampling fields — `aoRadius`, `distanceFalloff`, `intensity` and `color` stay under artist control.
 
