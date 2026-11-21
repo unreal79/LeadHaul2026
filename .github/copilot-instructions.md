@@ -273,7 +273,7 @@ Workflow to link a lever to a door:
 - The project relies on `fillColor` being present on every model and sent to the active shader before drawing.
 - Transparent textures must be discarded in the pixel shader (`texcolor.a < 0.001`) to avoid invisible doors, bars, and walls.
 
-### g3d shader (`g3d/g3d.vert`)
+### g3d shader (`g3d/g3d.glsl`)
 - Split into `#ifdef VERTEX` / `#ifdef PIXEL` blocks (both in one file)
 - Vertex varyings exported: `worldPosition`, `viewPosition`, `screenPosition`, `vertexNormal`, `vertexColor`
 - Pixel shader discards `texcolor.a < 0.001` and applies `fillColor` overlay

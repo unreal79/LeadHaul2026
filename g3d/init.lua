@@ -41,7 +41,7 @@ local g3d = {
         SOFTWARE.
     ]],
     path = ...,
-    shaderpath = (...):gsub("%.", "/") .. "/g3d.vert",
+    shaderpath = (...):gsub("%.", "/") .. "/g3d.glsl",
 }
 package.loaded[g3d.path] = g3d
 

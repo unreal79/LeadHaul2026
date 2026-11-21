@@ -11,7 +11,7 @@ local particle = {
 }
 
 local img_bloodSplat = lg.newImage("assets/particles/bloodSplat.png")
--- The texture must stay a BLACK mask on a transparent background: g3d.vert adds
+-- The texture must stay a BLACK mask on a transparent background: g3d.glsl adds
 -- fillColor on top of it, so black renders exactly blood_color, while a white
 -- mask would clamp the sum to white and never show the fill color.
 
