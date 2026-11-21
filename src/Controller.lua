@@ -193,7 +193,11 @@ end
 
 --- Returns the cursor position scaled into HUD space.
 function Controller.getCursorPos(self)
-    return self.mouse.x / Hud.scale,self.mouse.y / Hud.scale
+    local windowW,windowH = lg.getDimensions()
+    local mx = self.mouse.x / (windowW / Hud.w)
+    local my = self.mouse.y / (windowH / Hud.h)
+
+    return max(0, min(Hud.w, mx)),max(0, min(Hud.h, my))
 end
 
 

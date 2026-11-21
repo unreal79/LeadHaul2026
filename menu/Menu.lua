@@ -92,8 +92,12 @@ function Menu.drawCursor(self)
         end
     end
 
+    local cursorHalfW,cursorHalfH = img:getWidth() * .5,img:getHeight() * .5
+    mx = max(cursorHalfW, min(Hud.w - cursorHalfW, mx))
+    my = max(cursorHalfH, min(Hud.h - cursorHalfH, my))
+
     lg.setColor(1,1,1)
-    lg.draw(img, mx,my, 0, 1,1, img:getWidth() * .5,img:getHeight() * .5)
+    lg.draw(img, mx,my, 0, 1,1, cursorHalfW,cursorHalfH)
 end
 
 
