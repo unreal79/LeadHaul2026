@@ -212,6 +212,7 @@ function SSAOClass:new()
     inst.aoShader = loadShader("assets/shaders/ssao.glsl", {__AO_SAMPLES__ = inst.aoSamples})
     inst.blurShader = loadShader("assets/shaders/ssao_blur.glsl", {__DENOISE_SAMPLES__ = inst.denoiseSamples})
     inst.accumulateShader = lg.newShader("assets/shaders/ssao_accumulate.glsl")
+    inst.compositeShader = lg.newShader("assets/shaders/ssao_composite.glsl")
 
     inst.noiseImage = lg.newImage(NOISE_PATH)
     inst.noiseImage:setFilter("nearest", "nearest")
@@ -605,20 +606,23 @@ function SSAOClass.update_and_draw(self)
 end
 
 
---- Sends the AO uniforms to the screen compositing shader.
---- Used by HUD
-function SSAOClass.applyToShader(self, shader)
-    if not shader or not shader:hasUniform("aoTex") then return end
-
+--- Composites screen-space ambient occlusion onto an image with the standalone SSAO shader.
+function SSAOClass.drawComposite(self, source)
     local active = SSAO_enabled and self.enabled and self.historyValid and self.blurredCanvas ~= nil
-    shader:send("aoEnabled", active and 1 or 0)
+    if not active or not source then
+        return false
+    end
 
-    if not active then return end
+    local shader = self.compositeShader
+    lg.setShader(shader)
+        shader:send("aoTex", self.historyCanvas)
+        shader:send("aoIntensity", self.intensity)
+        shader:send("aoColor", self.color)
+        shader:send("aoColorMultiply", self.colorMultiply and 1 or 0)
+        lg.draw(source, 0,0)
+    lg.setShader()
 
-    shader:send("aoTex", self.historyCanvas)
-    shader:send("aoIntensity", self.intensity)
-    shader:send("aoColor", self.color)
-    shader:send("aoColorMultiply", self.colorMultiply and 1 or 0)
+    return true
 end
 
 

@@ -5,6 +5,7 @@ Hud = {}
 
 local shader_postprocessing = lg.newShader("assets/shaders/postprocessing.glsl")
 local shader_fxaa = lg.newShader("assets/shaders/FXAA_311.glsl")
+local postprocessing_canvas = nil
 local fxaa_source_canvas = nil
 
 local BLOOM_THRESHOLD = 0.5
@@ -66,6 +67,13 @@ function Hud.drawScreen(self)
 
     local w, h = lg.getDimensions()
 
+    if not postprocessing_canvas or postprocessing_canvas:getWidth() ~= Screen.width
+            or postprocessing_canvas:getHeight() ~= Screen.height then
+        postprocessing_canvas = lg.newCanvas(Screen.width, Screen.height)
+        postprocessing_canvas:setFilter("linear", "linear")
+        print("Postprocessing canvas created")
+    end
+
     if not fxaa_source_canvas or fxaa_source_canvas:getWidth() ~= Screen.width
             or fxaa_source_canvas:getHeight() ~= Screen.height then
         fxaa_source_canvas = lg.newCanvas(Screen.width, Screen.height)
@@ -78,12 +86,6 @@ function Hud.drawScreen(self)
 
     if shader_postprocessing_enabled then
         shader_postprocessing:send("resolution", {sourceWidth, sourceHeight})
-
-        if SSAO_enabled and SSAO then
-            SSAO:applyToShader(shader_postprocessing)
-        else
-            shader_postprocessing:send("aoEnabled", 0)
-        end
     end
 
     if FXAA_enabled then
@@ -93,18 +95,27 @@ function Hud.drawScreen(self)
         shader_fxaa:send("qualityEdgeThresholdMin", FXAA_EDGE_THRESHOLD_MIN)
     end
 
+    local source = Screen.canvas
+
     lg.push()
         lg.origin()
-        lg.setCanvas(fxaa_source_canvas)
-            lg.clear(0, 0, 0, 1)
-            if shader_postprocessing_enabled then
+
+        if shader_postprocessing_enabled then
+            lg.setCanvas(postprocessing_canvas)
+                lg.clear(0, 0, 0, 1)
                 lg.setShader(shader_postprocessing)
                     lg.setColor(1, 1, 1, 1)
                     lg.draw(Screen.canvas, 0,0)
                 lg.setShader()
-            else
-                lg.setColor(1, 1, 1, 1)
-                lg.draw(Screen.canvas, 0,0)
+
+            source = postprocessing_canvas
+        end
+
+        lg.setCanvas(fxaa_source_canvas)
+            lg.clear(0, 0, 0, 1)
+            lg.setColor(1, 1, 1, 1)
+            if not (SSAO and SSAO:drawComposite(source)) then
+                lg.draw(source, 0,0)
             end
         lg.setCanvas()
 

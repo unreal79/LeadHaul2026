@@ -296,9 +296,10 @@ Workflow to link a lever to a door:
 The scene is rendered through a **full-screen post-process** chain each frame:
 1. `lg.setCanvas({Screen.canvas, depth = true})` — render the world and scene content
 2. `lg.setCanvas()` — restore the default render target
-3. `Hud.drawScreen()` composites bloom and SSAO into `fxaa_source_canvas`
-4. The FXAA 3.11 shader anti-aliases that source canvas and draws it to the window
-5. HUD and message elements are drawn afterward in HUD coordinates
+3. `Hud.drawScreen()` optionally applies bloom into `postprocessing_canvas`
+4. `SSAO:drawComposite()` optionally applies SSAO into `fxaa_source_canvas`, independently of bloom
+5. The FXAA 3.11 shader anti-aliases that source canvas and draws it to the window
+6. HUD and message elements are drawn afterward in HUD coordinates
 
 ## Screen-space ambient occlusion (SSAO)
 N8AO-derived SSAO, ported to LÖVE and adapted to a view-space (no inverse-matrix) implementation.
@@ -314,7 +315,8 @@ HUD composite in `Hud.drawScreen` only has to sample the finished occlusion buff
 | `assets/shaders/ssao.glsl` | Hemisphere sampling (N8AO `EffectShader`): writes `r = occlusion`, `gba = packed view-space normal` |
 | `assets/shaders/ssao_blur.glsl` | Depth-aware poisson denoise (N8AO `PoissonBlur`), ping-ponged |
 | `assets/shaders/ssao_accumulate.glsl` | Alpha-blended running average into the history canvas |
-| `assets/shaders/postprocessing.glsl` | `applyAmbientOcclusion()` composite — `mix(scene, aoColor, 1 - pow(occ, intensity))` |
+| `assets/shaders/ssao_composite.glsl` | Standalone AO composite — `mix(scene, aoColor, 1 - pow(occ, intensity))` |
+| `assets/shaders/postprocessing.glsl` | Bloom and non-AO screen post-processing |
 | `assets/textures/blueNoise.png` | 64×64 RGBA blue noise (one decorrelated channel per denoise iteration); rebake with `python misc/make_blue_noise.py` |
 
 **Pipeline (per frame)**
@@ -324,7 +326,8 @@ HUD composite in `Hud.drawScreen` only has to sample the finished occlusion buff
 3. `renderBlur` – `denoiseIterations` × `denoiseSamples` poisson taps, ping-ponged (`aoCanvas` ↔ `blurCanvas`).
 4. `renderAccumulation` – `alpha = 1/(frame+1)` blend into `historyCanvas`; `frame` resets whenever the
    camera moves, so the accumulation only stabilises static views and never ghosts.
-5. `Hud.drawScreen` calls `SSAO:applyToShader(shader_screen)` before drawing `Screen.canvas`.
+5. `Hud.drawScreen` calls `SSAO:drawComposite(source)` into `fxaa_source_canvas`; the method returns
+   `false` when AO is inactive, allowing HUD to copy the scene or bloom output unchanged.
 
 **Quality presets**
 `MEDIUM_CONFIG` holds the artist defaults; `PRESETS` mirrors N8AO's `setQualityMode()` table.

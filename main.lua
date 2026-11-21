@@ -37,7 +37,7 @@ Webp = require("libs.love-webp")
 FileHandler = require("FileHandler")
 
 FXAA_enabled = true
-shader_postprocessing_enabled = true -- also disables SSAO when false
+shader_postprocessing_enabled = true
 SSAO_enabled = true
 
 local FOG_COLOR = {170/255, 200/255, 230/255} -- light blue atmospheric fog
