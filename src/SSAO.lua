@@ -4,45 +4,7 @@ local file = {priority = 50}
 
 SSAO = {}
 
--- Artist controls. Change these fields at runtime (call SSAO:applyConfig() afterwards
--- when changing the sample counts) or pass a table to SSAO:setConfig().
---
--- aoRadius          : world-space sampling radius of the occlusion search. N8AO ships 5.0, but this
---                     world uses one unit per tile (a room is ~1 unit tall), so 5.0 would occlude
---                     the entire screen. 0.75 is tuned for tile-sized geometry.
--- distanceFalloff   : how quickly occlusion fades when the depth difference grows
--- intensity         : exponent applied to the AO term; higher values darken corners more
---                     (N8AO's default is 5.0, which is very aggressive on a 0.75 radius)
--- color             : colour of fully occluded pixels
--- colorMultiply     : true tints the scene, false replaces occluded pixels with `color`
--- aoSamples         : hemisphere samples per pixel (quality / cost)
--- denoiseSamples    : poisson taps per denoise iteration
--- denoiseRadius     : denoise radius in AO-buffer pixels
--- denoiseIterations : number of denoise passes
--- resolutionScale   : AO buffer size relative to the 3D render canvas
--- accumulate        : temporal accumulation while the camera is static
--- temporalPersistence: 0 = history is dropped when the camera moves, 1 = never drop it
-local MEDIUM_CONFIG = {
-    enabled             = true,
-    aoRadius            = 0.75,
-    distanceFalloff     = 1.0,
-    intensity           = 2.5,
-    color               = {0, 0, 0},
-    colorMultiply       = true,
-    aoSamples           = 32,
-    denoiseSamples      = 8,
-    denoiseRadius       = 6,
-    denoiseIterations   = 2,
-    biasOffset          = 0.0,
-    biasMultiplier      = 0.0,
-    resolutionScale     = 0.5,
-    accumulate          = true,
-    temporalPersistence = 0.0,
-}
-
--- Quality presets, mirroring N8AO's setQualityMode() table (aoSamples / denoiseSamples /
--- denoiseRadius). Only the sampling fields are set here - aoRadius, distanceFalloff, intensity
--- and color stay under artist control.
+-- Quality presets
 local PRESETS = {
     ["AO Off"] = {
         enabled = false,
@@ -69,6 +31,42 @@ local PRESETS = {
     },
 }
 
+-- Artist controls. Change these fields at runtime (call SSAO:applyConfig() afterwards
+-- when changing the sample counts) or pass a table to SSAO:setConfig().
+--
+-- aoRadius          : world-space sampling radius of the occlusion search. N8AO ships 5.0, but this
+--                     world uses one unit per tile (a room is ~1 unit tall), so 5.0 would occlude
+--                     the entire screen. 0.75 is tuned for tile-sized geometry.
+-- distanceFalloff   : how quickly occlusion fades when the depth difference grows
+-- intensity         : exponent applied to the AO term; higher values darken corners more
+--                     (N8AO's default is 5.0, which is very aggressive on a 0.75 radius)
+-- color             : colour of fully occluded pixels
+-- colorMultiply     : true tints the scene, false replaces occluded pixels with `color`
+-- aoSamples         : hemisphere samples per pixel (quality / cost)
+-- denoiseSamples    : poisson taps per denoise iteration
+-- denoiseRadius     : denoise radius in AO-buffer pixels
+-- denoiseIterations : number of denoise passes
+-- resolutionScale   : AO buffer size relative to the 3D render canvas
+-- accumulate        : temporal accumulation while the camera is static
+-- temporalPersistence: 0 = history is dropped when the camera moves, 1 = never drop it
+local MEDIUM_CONFIG = {
+    enabled             = true,
+    aoSamples           = PRESETS["Medium"].aoSamples,
+    denoiseSamples      = PRESETS["Medium"].denoiseSamples,
+    denoiseRadius       = PRESETS["Medium"].denoiseRadius,
+    denoiseIterations   = PRESETS["Medium"].denoiseIterations,
+    resolutionScale     = PRESETS["Medium"].resolutionScale,
+    aoRadius            = 0.75,
+    distanceFalloff     = 1.0,
+    intensity           = 2.5,
+    color               = {0, 0, 0},
+    colorMultiply       = true,
+    biasOffset          = 0.0,
+    biasMultiplier      = 0.0,
+    accumulate          = true,
+    temporalPersistence = 0.0,
+}
+
 -- Cycle order for the "[" / "]" hotkeys.
 local PRESET_ORDER = {
     "AO Off",
@@ -84,8 +82,8 @@ local PRESET_NEXT_SCANCODE = "]"
 local PRESET_PREVIOUS_SCANCODE = "["
 
 local NOISE_PATH = "assets/textures/blueNoise.png"
-local NOISE_SIZE = 64
-local DENOISE_RINGS = 11
+local NOISE_SIZE = 64 -- Blue-noise texture dimensions in pixels.
+local DENOISE_RINGS = 11 -- Number of spiral turns in the denoise sample disk.
 
 local SSAOClass = {}
 
@@ -204,7 +202,7 @@ function SSAOClass:new()
 
     inst:setConfig(MEDIUM_CONFIG, true)
     inst.presetName = "Medium"
-    inst.presetIndex = presetIndexOf("Medium")
+    inst.presetIndex = presetIndexOf(inst.presetName)
     inst.samples = generateHemisphereSamples(inst.aoSamples)
     inst.denoiseDisk = generateDenoiseSamples(inst.denoiseSamples, DENOISE_RINGS)
     inst.builtAOSamples = inst.aoSamples
