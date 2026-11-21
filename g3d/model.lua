@@ -27,6 +27,7 @@ model.vertexFormat = {
 }
 model.shader = g3d.shader
 
+
 -- this returns a new instance of the model class
 -- a model must be given a .obj file or equivalent lua table, and a texture
 -- translation, rotation, and scale are all 3d vectors and are all optional
@@ -61,6 +62,7 @@ local function newModel(verts, texture, translation, rotation, scale)
     return self
 end
 
+
 -- populate model's normals in model's mesh automatically
 -- if true is passed in, then the normals are all flipped
 function model:makeNormals(isFlipped)
@@ -83,6 +85,7 @@ function model:makeNormals(isFlipped)
     self.mesh:setTexture(self.texture)
 end
 
+
 -- move and rotate given two 3d vectors
 function model:setTransform(translation, rotation, scale)
     self.translation = translation or self.translation
@@ -91,6 +94,7 @@ function model:setTransform(translation, rotation, scale)
     self:updateMatrix()
 end
 
+
 -- move given one 3d vector
 function model:setTranslation(tx,ty,tz)
     self.translation[1] = tx
@@ -98,6 +102,7 @@ function model:setTranslation(tx,ty,tz)
     self.translation[3] = tz
     self:updateMatrix()
 end
+
 
 -- rotate given one 3d vector
 -- using euler angles
@@ -108,6 +113,7 @@ function model:setRotation(rx,ry,rz)
     self.rotation[4] = nil
     self:updateMatrix()
 end
+
 
 -- create a quaternion from an axis and an angle
 function model:setAxisAngleRotation(x,y,z,angle)
@@ -122,6 +128,7 @@ function model:setAxisAngleRotation(x,y,z,angle)
     self:updateMatrix()
 end
 
+
 -- rotate given one quaternion
 function model:setQuaternionRotation(x,y,z,w)
     self.rotation[1] = x
@@ -131,6 +138,7 @@ function model:setQuaternionRotation(x,y,z,w)
     self:updateMatrix()
 end
 
+
 -- resize model's matrix based on a given 3d vector
 function model:setScale(sx,sy,sz)
     self.scale[1] = sx
@@ -139,10 +147,12 @@ function model:setScale(sx,sy,sz)
     self:updateMatrix()
 end
 
+
 -- update the model's transformation matrix
 function model:updateMatrix()
     self.matrix:setTransformationMatrix(self.translation, self.rotation, self.scale)
 end
+
 
 -- align's the model matrix to a given point
 -- up vector is assumed to be normalized
@@ -151,11 +161,10 @@ function model:lookAtFrom(pos, target, up)
     self.matrix:lookAtFrom(pos, target, up or {0,0,1}, self.scale)
 end
 
+
 function model:lookAt(target, up)
     self.matrix:lookAtFrom(self.translation, target, up or {0,0,1}, self.scale)
 end
-
-
 
 
 -- draw the model
@@ -167,9 +176,9 @@ function model:draw(shader)
     shader:send("viewMatrix", camera.viewMatrix)
     shader:send("projectionMatrix", camera.projectionMatrix)
     shader:send("isCanvasEnabled", love.graphics.getCanvas() ~= nil)
-    -- if shader:hasUniform "fillColor" then
+    if shader:hasUniform "fillColor" then
         shader:send("fillColor", self.fillColor or {1,1,1,0})
-    -- end
+    end
     if shader:hasUniform "normalMappingEnabled" then
         local normalMappingEnabled = self.normalMap ~= nil and self.normalMapEnabled == true
         shader:send("normalMappingEnabled", normalMappingEnabled)
@@ -181,10 +190,12 @@ function model:draw(shader)
     love.graphics.setShader(previousShader)
 end
 
+
 -- the fallback function if ffi was not loaded
 function model:compress()
     print_log("[g3d warning] Compression requires FFI!\n" .. debug.traceback())
 end
+
 
 -- makes models use less memory when loaded in ram
 -- by storing the vertex data in an array of vertix structs instead of lua tables
@@ -229,34 +240,40 @@ if success then
     end
 end
 
+
 function model:rayIntersection(...)
     return collisions.rayIntersection(self.verts, self, ...)
 end
+
 
 function model:isPointInside(...)
     return collisions.isPointInside(self.verts, self, ...)
 end
 
+
 function model:sphereIntersection(...)
     return collisions.sphereIntersection(self.verts, self, ...)
 end
+
 
 function model:closestPoint(...)
     return collisions.closestPoint(self.verts, self, ...)
 end
 
+
 function model:capsuleIntersection(...)
     return collisions.capsuleIntersection(self.verts, self, ...)
 end
+
 
 -- quick and dirty clone function
 function model:clone()
     local clone = g3d.newModel(
         self.verts,
         self.texture,
-        { self.translation[1],self.translation[2],self.translation[3] },
-        { self.rotation[1],self.rotation[2],self.rotation[3] },
-        { self.scale[1],self.scale[2],self.scale[3] }
+        { self.translation[1], self.translation[2], self.translation[3] },
+        { self.rotation[1], self.rotation[2], self.rotation[3] },
+        { self.scale[1], self.scale[2], self.scale[3] }
     )
     clone.normalMap = self.normalMap
     clone.normalMapEnabled = self.normalMapEnabled
@@ -265,9 +282,11 @@ function model:clone()
     return clone
 end
 
+
 function model:setTexture( texture )
     self.texture = texture
     self.mesh:setTexture(self.texture)
 end
+
 
 return newModel
