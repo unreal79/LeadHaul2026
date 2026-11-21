@@ -3,8 +3,12 @@ local file = {priority = 11, renderAfter = true}
 
 Hud = {}
 
+local shader_bloom_extract = lg.newShader("assets/shaders/bloom_extract.glsl")
+local shader_bloom_blur = lg.newShader("assets/shaders/bloom_blur.glsl")
 local shader_postprocessing = lg.newShader("assets/shaders/postprocessing.glsl")
 local shader_fxaa = lg.newShader("assets/shaders/FXAA_311.glsl")
+local bloom_canvas_a = nil
+local bloom_canvas_b = nil
 local postprocessing_canvas = nil
 local fxaa_source_canvas = nil
 
@@ -12,11 +16,12 @@ local BLOOM_THRESHOLD = 0.5
 local BLOOM_SOFTNESS = 0.75
 local BLOOM_STRENGTH = 1.8
 local BLOOM_RADIUS = 6
+local BLOOM_RESOLUTION_SCALE = .25
 
+shader_bloom_extract:send("bloomThreshold", BLOOM_THRESHOLD)
 shader_postprocessing:send("bloomThreshold", BLOOM_THRESHOLD)
 shader_postprocessing:send("bloomSoftness", BLOOM_SOFTNESS)
 shader_postprocessing:send("bloomStrength", BLOOM_STRENGTH)
-shader_postprocessing:send("bloomRadius", BLOOM_RADIUS)
 
 -- default FXAA settings
 -- local FXAA_SUBPIX = 0.75 -- Higher values smooth more subpixel aliasing but can blur fine details.
@@ -67,8 +72,9 @@ function Hud.drawScreen(self)
 
     local w, h = lg.getDimensions()
 
-    if not postprocessing_canvas or postprocessing_canvas:getWidth() ~= Screen.width
-            or postprocessing_canvas:getHeight() ~= Screen.height then
+    if shader_postprocessing_enabled and (not postprocessing_canvas
+            or postprocessing_canvas:getWidth() ~= Screen.width
+            or postprocessing_canvas:getHeight() ~= Screen.height) then
         postprocessing_canvas = lg.newCanvas(Screen.width, Screen.height)
         postprocessing_canvas:setFilter("linear", "linear")
         print("Postprocessing canvas created")
@@ -81,11 +87,22 @@ function Hud.drawScreen(self)
         print("FXAA source canvas created")
     end
 
+    assert(fxaa_source_canvas)
     local sourceWidth = fxaa_source_canvas:getWidth()
     local sourceHeight = fxaa_source_canvas:getHeight()
+    local bloomWidth = max(1, floor(sourceWidth * BLOOM_RESOLUTION_SCALE))
+    local bloomHeight = max(1, floor(sourceHeight * BLOOM_RESOLUTION_SCALE))
 
-    if shader_postprocessing_enabled then
-        shader_postprocessing:send("resolution", {sourceWidth, sourceHeight})
+    if shader_postprocessing_enabled and (not bloom_canvas_a or not bloom_canvas_b
+            or bloom_canvas_a:getWidth() ~= bloomWidth
+            or bloom_canvas_a:getHeight() ~= bloomHeight
+            or bloom_canvas_b:getWidth() ~= bloomWidth
+            or bloom_canvas_b:getHeight() ~= bloomHeight) then
+        bloom_canvas_a = lg.newCanvas(bloomWidth, bloomHeight)
+        bloom_canvas_b = lg.newCanvas(bloomWidth, bloomHeight)
+        bloom_canvas_a:setFilter("linear", "linear")
+        bloom_canvas_b:setFilter("linear", "linear")
+        print("Bloom canvases created at " .. bloomWidth .. "x" .. bloomHeight)
     end
 
     if FXAA_enabled then
@@ -101,9 +118,37 @@ function Hud.drawScreen(self)
         lg.origin()
 
         if shader_postprocessing_enabled then
+            assert(bloom_canvas_a and bloom_canvas_b and postprocessing_canvas)
+
+            lg.setCanvas(bloom_canvas_a)
+                lg.clear(0, 0, 0, 1)
+                lg.setShader(shader_bloom_extract)
+                    shader_bloom_extract:send("sourceResolution", {sourceWidth, sourceHeight})
+                    lg.setColor(1, 1, 1, 1)
+                    lg.draw(Screen.canvas, 0,0, 0,
+                        bloomWidth / sourceWidth, bloomHeight / sourceHeight)
+                lg.setShader()
+
+            local blurStep = BLOOM_RADIUS * BLOOM_RESOLUTION_SCALE
+
+            lg.setCanvas(bloom_canvas_b)
+                lg.clear(0, 0, 0, 1)
+                lg.setShader(shader_bloom_blur)
+                    shader_bloom_blur:send("direction", {blurStep / bloomWidth, 0})
+                    lg.draw(bloom_canvas_a, 0,0)
+                lg.setShader()
+
+            lg.setCanvas(bloom_canvas_a)
+                lg.clear(0, 0, 0, 1)
+                lg.setShader(shader_bloom_blur)
+                    shader_bloom_blur:send("direction", {0, blurStep / bloomHeight})
+                    lg.draw(bloom_canvas_b, 0,0)
+                lg.setShader()
+
             lg.setCanvas(postprocessing_canvas)
                 lg.clear(0, 0, 0, 1)
                 lg.setShader(shader_postprocessing)
+                    shader_postprocessing:send("bloomTex", bloom_canvas_a)
                     lg.setColor(1, 1, 1, 1)
                     lg.draw(Screen.canvas, 0,0)
                 lg.setShader()

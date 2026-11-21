@@ -296,10 +296,11 @@ Workflow to link a lever to a door:
 The scene is rendered through a **full-screen post-process** chain each frame:
 1. `lg.setCanvas({Screen.canvas, depth = true})` — render the world and scene content
 2. `lg.setCanvas()` — restore the default render target
-3. `Hud.drawScreen()` optionally applies bloom into `postprocessing_canvas`
-4. `SSAO:drawComposite()` optionally applies SSAO into `fxaa_source_canvas`, independently of bloom
-5. The FXAA 3.11 shader anti-aliases that source canvas and draws it to the window
-6. HUD and message elements are drawn afterward in HUD coordinates
+3. `Hud.drawScreen()` optionally extracts bloom at 25% resolution and runs horizontal/vertical 5-tap blurs
+4. The bloom composite writes the full-resolution result into `postprocessing_canvas`
+5. `SSAO:drawComposite()` optionally applies SSAO into `fxaa_source_canvas`, independently of bloom
+6. The FXAA 3.11 shader anti-aliases that source canvas and draws it to the window
+7. HUD and message elements are drawn afterward in HUD coordinates
 
 ## Screen-space ambient occlusion (SSAO)
 N8AO-derived SSAO, ported to LÖVE and adapted to a view-space (no inverse-matrix) implementation.
@@ -316,7 +317,9 @@ HUD composite in `Hud.drawScreen` only has to sample the finished occlusion buff
 | `assets/shaders/ssao_blur.glsl` | Depth-aware poisson denoise (N8AO `PoissonBlur`), ping-ponged |
 | `assets/shaders/ssao_accumulate.glsl` | Alpha-blended running average into the history canvas |
 | `assets/shaders/ssao_composite.glsl` | Standalone AO composite — `mix(scene, aoColor, 1 - pow(occ, intensity))` |
-| `assets/shaders/postprocessing.glsl` | Bloom and non-AO screen post-processing |
+| `assets/shaders/bloom_extract.glsl` | Threshold extraction and downsample to 25% resolution |
+| `assets/shaders/bloom_blur.glsl` | Separable 5-tap Gaussian blur for the low-resolution bloom buffers |
+| `assets/shaders/postprocessing.glsl` | Composites preblurred bloom over the full-resolution scene |
 | `assets/textures/blueNoise.png` | 64×64 RGBA blue noise (one decorrelated channel per denoise iteration); rebake with `python misc/make_blue_noise.py` |
 
 **Pipeline (per frame)**
