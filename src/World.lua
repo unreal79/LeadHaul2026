@@ -207,7 +207,7 @@ function World.build(self, map)
     self.model = g3d.newModel(verts, texture)
     self.model.fillColor = self.fillColor
     self.model.normalMap = self.normalMap
-    self.model.normalMapStrength = 1.0
+    self.model.normalMapStrength = NORMAL_MAP_STRENGTH
 end
 
 

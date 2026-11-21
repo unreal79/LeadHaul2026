@@ -46,6 +46,8 @@ local FOG_NEAR = 2.0
 local FOG_FAR = 32.0
 local FOG_DENSITY = 0.85
 
+NORMAL_MAP_STRENGTH = 1.0
+
 -- Global variables
 hdt = 0 -- half delta time, clamped to avoid large jumps
 time = 0 -- accumulated time since the start of the game

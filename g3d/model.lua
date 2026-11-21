@@ -54,7 +54,7 @@ local function newModel(verts, texture, translation, rotation, scale)
     self.fillColor = { 1, 1, 1, 0 } -- alpha=0: normal rendering; alpha>0: additive color overlay
     self.normalMap = nil
     self.normalMapEnabled = false
-    self.normalMapStrength = 1.0
+    self.normalMapStrength = NORMAL_MAP_STRENGTH
     if type(scale) == "number" then scale = {scale, scale, scale} end
     self:setTransform(translation or {0,0,0}, rotation or {0,0,0}, scale or {1,1,1})
 
@@ -166,18 +166,15 @@ function model:draw(shader)
     shader:send("modelMatrix", self.matrix)
     shader:send("viewMatrix", camera.viewMatrix)
     shader:send("projectionMatrix", camera.projectionMatrix)
-    if shader:hasUniform "isCanvasEnabled" then
-        shader:send("isCanvasEnabled", love.graphics.getCanvas() ~= nil)
-    end
-    if shader:hasUniform "fillColor" then
+    shader:send("isCanvasEnabled", love.graphics.getCanvas() ~= nil)
+    -- if shader:hasUniform "fillColor" then
         shader:send("fillColor", self.fillColor or {1,1,1,0})
-    end
+    -- end
     if shader:hasUniform "normalMappingEnabled" then
         local normalMappingEnabled = self.normalMap ~= nil and self.normalMapEnabled == true
         shader:send("normalMappingEnabled", normalMappingEnabled)
-        if normalMappingEnabled and shader:hasUniform "normalMap" then
+        if normalMappingEnabled then
             shader:send("normalMap", self.normalMap)
-            shader:send("normalMapStrength", self.normalMapStrength or 1.0)
         end
     end
     love.graphics.draw(self.mesh)
