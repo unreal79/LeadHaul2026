@@ -34,13 +34,14 @@ Each file is a self-contained module loaded by the file-priority system in `main
 | `Hud.lua` | Player HUD: crosshair, health/armor/ammo bars, key icons, boss health |
 | `Interactable.lua` | Levers and end-switches that set flags or trigger level completion |
 | `Juice.lua` | Camera juice effects: screen shake, tilt rotation, zoom scale |
+| `Lighting.lua` | Dynamic point light manager that uploads scene lights to the shared g3d shader |
 | `Menu.lua` | Menu system: manages menus keyed by game state, updates and draws the active one |
 | `MenuButton.lua` | 9-slice button widget with hover state and click callback |
 | `MenuImage.lua` | Static image element for menus |
 | `MenuRect.lua` | Solid-colour rectangle element for menus |
 | `MenuSlider.lua` | Horizontal slider widget for numeric settings |
 | `MenuText.lua` | Text label with drop shadow for menus |
-| `MeshBuilder.lua` | Builds wall/floor/ceiling vertex arrays from texture-atlas UV coordinates |
+| `MeshBuilder.lua` | Builds wall/floor/ceiling UVs and axis-aligned vertex normals for the static world mesh |
 | `Message.lua` | Timed on-screen text messages at the centre of the screen |
 | `MusicPlayer.lua` | Background music controller: play, stop, switch songs, set volume |
 | `Particle.lua` | Generic particle container for visual effects (fire, blood, hits) |
@@ -61,7 +62,7 @@ Each file is a self-contained module loaded by the file-priority system in `main
 | `Trail.lua` | Creates a chain of particles along a line segment (bullet trail) |
 | `ViewModel.lua` | First-person weapon view model with sway, kick, charge, and bob animations |
 | `Wind.lua` | Pixel-based wind map that pushes players and enemies |
-| `World.lua` | Level loading, world mesh construction, occlusion lookup, texture management |
+| `World.lua` | Level loading, static world mesh construction, atlas loading, and optional world-only normal mapping |
 | `WorldSpawner.lua` | Maps pixel colours on level images to constructor calls for objects and enemies |
 
 ### `menu/` module reference
@@ -261,11 +262,20 @@ Workflow to link a lever to a door:
 ### g3d library (version 1.6.0, in `g3d/`)
 - Entry point: `g3d = require "g3d"`
 - `g3d.newModel(verts, texture, translation, rotation, scale)` — create a 3D model
-- `model:draw([shader])` — draws model; sends `modelMatrix`, `viewMatrix`, `projectionMatrix`, `isCanvasEnabled`, `fillColor` uniforms
+- `model:draw([shader])` — draws model; sends `modelMatrix`, `viewMatrix`, `projectionMatrix`, `isCanvasEnabled`, `fillColor` and optional per-model normal-map uniforms
 - `model.fillColor = {r, g, b, a}` — color overlay; `a=0` means normal rendering, `a>0` adds tint (used for hit flash, world tint, etc.)
+- `model.normalMap` plus `model.normalMapEnabled` opt a model into normal mapping; all other models retain the original lighting path
 - `g3d.camera` — singleton camera; call `camera.lookInDirection(x,y,z, dir, pitch)` or `camera.lookAt(...)` to move it
 - `camera.updateViewMatrix()` / `camera.updateProjectionMatrix()` — resend matrices to default shader only; per-model matrices are sent in `model:draw()`
 - `model:clone()`, `model:setTexture(tex)`, `model:compress()` available
+
+### World normal mapping
+- `assets/worldAtlas_normal.webp` is generated from `assets/worldAtlas.webp` by `_scripts/create_normal_maps.py`; the images must retain identical dimensions and tile UV layout.
+- `bloom_enabled` and `normal_mapping_enabled` are independent states: **F7** calls `Controller.toggleBloom`, while **F8** calls only `Controller.toggleNormalMapping`.
+- Normal mapping lives in `g3d/g3d.glsl`; `World.model` is the only model with `normalMap` and `normalMapEnabled` set.
+- `MeshBuilder` stores one unit axis normal per vertex. The shader reconstructs tangent/bitangent analytically from that normal, so the 90-degree world grid needs no tangent attributes, derivatives, or extra per-vertex vectors.
+- When **F8** is off, the world uses the original g3d light response (`lightFactor = 1`). When it is on, the shared shader performs one normal-map sample and modulates each active light relative to the flat face normal, so bloom no longer appears to toggle with F8.
+- The light loop skips unused radius-zero slots. Doors, push-walls, bars, sprites, projectiles, props, and view models leave `normalMappingEnabled` false, so they keep the original path without normal-map texture sampling.
 
 ### g3d compatibility notes
 - Keep `g3d/` aligned with the legacy behavior expected by the project assets and runtime code.
@@ -277,6 +287,7 @@ Workflow to link a lever to a door:
 - Split into `#ifdef VERTEX` / `#ifdef PIXEL` blocks (both in one file)
 - Vertex varyings exported: `worldPosition`, `viewPosition`, `screenPosition`, `vertexNormal`, `vertexColor`
 - Pixel shader discards `texcolor.a < 0.001` and applies `fillColor` overlay
+- Optional `normalMap` sampling is gated by the per-model `normalMappingEnabled` uniform and is currently enabled only for `World.model`
 - `extern vec4 fillColor` — use `shader:hasUniform("fillColor")` before sending in custom shaders
 - `uniform bool isCanvasEnabled` — flips Y when rendering to a canvas
 

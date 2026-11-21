@@ -52,6 +52,9 @@ local function newModel(verts, texture, translation, rotation, scale)
     self.mesh:setTexture(self.texture)
     self.matrix = newMatrix()
     self.fillColor = { 1, 1, 1, 0 } -- alpha=0: normal rendering; alpha>0: additive color overlay
+    self.normalMap = nil
+    self.normalMapEnabled = false
+    self.normalMapStrength = 1.0
     if type(scale) == "number" then scale = {scale, scale, scale} end
     self:setTransform(translation or {0,0,0}, rotation or {0,0,0}, scale or {1,1,1})
 
@@ -169,6 +172,14 @@ function model:draw(shader)
     if shader:hasUniform "fillColor" then
         shader:send("fillColor", self.fillColor or {1,1,1,0})
     end
+    if shader:hasUniform "normalMappingEnabled" then
+        local normalMappingEnabled = self.normalMap ~= nil and self.normalMapEnabled == true
+        shader:send("normalMappingEnabled", normalMappingEnabled)
+        if normalMappingEnabled and shader:hasUniform "normalMap" then
+            shader:send("normalMap", self.normalMap)
+            shader:send("normalMapStrength", self.normalMapStrength or 1.0)
+        end
+    end
     love.graphics.draw(self.mesh)
     love.graphics.setShader(previousShader)
 end
@@ -250,6 +261,9 @@ function model:clone()
         { self.rotation[1],self.rotation[2],self.rotation[3] },
         { self.scale[1],self.scale[2],self.scale[3] }
     )
+    clone.normalMap = self.normalMap
+    clone.normalMapEnabled = self.normalMapEnabled
+    clone.normalMapStrength = self.normalMapStrength
 
     return clone
 end

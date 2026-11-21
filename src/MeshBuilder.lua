@@ -25,13 +25,13 @@ function MeshBuilder.buildFloor(self, verts, x,z, w, quadX,quadY)
     u = u + .5
     nu = nu + .5
 
-    verts[#verts + 1] = {x,0,z, u,v}
-    verts[#verts + 1] = {x + w,0,z, nu,v}
-    verts[#verts + 1] = {x + w,0,z + w, nu,nv}
+    verts[#verts + 1] = {x,0,z, u,v, 0,-1,0}
+    verts[#verts + 1] = {x + w,0,z, nu,v, 0,-1,0}
+    verts[#verts + 1] = {x + w,0,z + w, nu,nv, 0,-1,0}
 
-    verts[#verts + 1] = {x,0,z + w, u,nv}
-    verts[#verts + 1] = {x,0,z, u,v}
-    verts[#verts + 1] = {x + w,0,z + w, nu,nv}
+    verts[#verts + 1] = {x,0,z + w, u,nv, 0,-1,0}
+    verts[#verts + 1] = {x,0,z, u,v, 0,-1,0}
+    verts[#verts + 1] = {x + w,0,z + w, nu,nv, 0,-1,0}
 
     return verts
 end
@@ -45,13 +45,13 @@ function MeshBuilder.buildCeiling(self, verts, x,z, w, quadX,quadY)
     v = v + .5
     nv = nv + .5
 
-    verts[#verts + 1] = {x + w,-w,z, nu,v}
-    verts[#verts + 1] = {x,-w,z, u,v}
-    verts[#verts + 1] = {x + w,-w,z + w, nu,nv}
+    verts[#verts + 1] = {x + w,-w,z, nu,v, 0,1,0}
+    verts[#verts + 1] = {x,-w,z, u,v, 0,1,0}
+    verts[#verts + 1] = {x + w,-w,z + w, nu,nv, 0,1,0}
 
-    verts[#verts + 1] = {x,-w,z, u,v}
-    verts[#verts + 1] = {x,-w,z + w, u,nv}
-    verts[#verts + 1] = {x + w,-w,z + w, nu,nv}
+    verts[#verts + 1] = {x,-w,z, u,v, 0,1,0}
+    verts[#verts + 1] = {x,-w,z + w, u,nv, 0,1,0}
+    verts[#verts + 1] = {x + w,-w,z + w, nu,nv, 0,1,0}
 
     return verts
 end
@@ -61,13 +61,13 @@ end
 function MeshBuilder.buildWallNorth(self, verts, x,z, w, quadX,quadY)
     local u,v,nu,nv = self:getUVs(quadX,quadY)
 
-    verts[#verts + 1] = {x + w,0,z, u,nv}
-    verts[#verts + 1] = {x,0,z, nu,nv}
-    verts[#verts + 1] = {x + w,-w,z, u,v}
+    verts[#verts + 1] = {x + w,0,z, u,nv, 0,0,1}
+    verts[#verts + 1] = {x,0,z, nu,nv, 0,0,1}
+    verts[#verts + 1] = {x + w,-w,z, u,v, 0,0,1}
 
-    verts[#verts + 1] = {x,0,z, nu,nv}
-    verts[#verts + 1] = {x,-w,z, nu,v}
-    verts[#verts + 1] = {x + w,-w,z, u,v}
+    verts[#verts + 1] = {x,0,z, nu,nv, 0,0,1}
+    verts[#verts + 1] = {x,-w,z, nu,v, 0,0,1}
+    verts[#verts + 1] = {x + w,-w,z, u,v, 0,0,1}
 
     return verts
 end
@@ -77,13 +77,13 @@ end
 function MeshBuilder.buildWallSouth(self, verts, x,z, w, quadX,quadY)
     local u,v,nu,nv = self:getUVs(quadX,quadY)
 
-    verts[#verts + 1] = {x,0,z + w, u,nv}
-    verts[#verts + 1] = {x + w,0,z + w, nu,nv}
-    verts[#verts + 1] = {x + w,-w,z + w, nu,v}
+    verts[#verts + 1] = {x,0,z + w, u,nv, 0,0,-1}
+    verts[#verts + 1] = {x + w,0,z + w, nu,nv, 0,0,-1}
+    verts[#verts + 1] = {x + w,-w,z + w, nu,v, 0,0,-1}
 
-    verts[#verts + 1] = {x,-w,z + w, u,v}
-    verts[#verts + 1] = {x,0,z + w, u,nv}
-    verts[#verts + 1] = {x + w,-w,z + w, nu,v}
+    verts[#verts + 1] = {x,-w,z + w, u,v, 0,0,-1}
+    verts[#verts + 1] = {x,0,z + w, u,nv, 0,0,-1}
+    verts[#verts + 1] = {x + w,-w,z + w, nu,v, 0,0,-1}
 
     return verts
 end
@@ -95,13 +95,13 @@ function MeshBuilder.buildWallWest(self, verts, x,z, w, quadX,quadY)
     v = v + .5
     nv = nv + .5
 
-    verts[#verts + 1] = {x,0,z, u,nv}
-    verts[#verts + 1] = {x,0,z + w, nu,nv}
-    verts[#verts + 1] = {x,-w,z + w, nu,v}
+    verts[#verts + 1] = {x,0,z, u,nv, 1,0,0}
+    verts[#verts + 1] = {x,0,z + w, nu,nv, 1,0,0}
+    verts[#verts + 1] = {x,-w,z + w, nu,v, 1,0,0}
 
-    verts[#verts + 1] = {x,-w,z, u,v}
-    verts[#verts + 1] = {x,0,z, u,nv}
-    verts[#verts + 1] = {x,-w,z + w, nu,v}
+    verts[#verts + 1] = {x,-w,z, u,v, 1,0,0}
+    verts[#verts + 1] = {x,0,z, u,nv, 1,0,0}
+    verts[#verts + 1] = {x,-w,z + w, nu,v, 1,0,0}
 
     return verts
 end
@@ -113,13 +113,13 @@ function MeshBuilder.buildWallEast(self, verts, x,z, w, quadX,quadY)
     v = v + .5
     nv = nv + .5
 
-    verts[#verts + 1] = {x + w,0,z + w, u,nv}
-    verts[#verts + 1] = {x + w,0,z, nu,nv}
-    verts[#verts + 1] = {x + w,-w,z + w, u,v}
+    verts[#verts + 1] = {x + w,0,z + w, u,nv, -1,0,0}
+    verts[#verts + 1] = {x + w,0,z, nu,nv, -1,0,0}
+    verts[#verts + 1] = {x + w,-w,z + w, u,v, -1,0,0}
 
-    verts[#verts + 1] = {x + w,0,z, nu,nv}
-    verts[#verts + 1] = {x + w,-w,z, nu,v}
-    verts[#verts + 1] = {x + w,-w,z + w, u,v}
+    verts[#verts + 1] = {x + w,0,z, nu,nv, -1,0,0}
+    verts[#verts + 1] = {x + w,-w,z, nu,v, -1,0,0}
+    verts[#verts + 1] = {x + w,-w,z + w, u,v, -1,0,0}
 
     return verts
 end

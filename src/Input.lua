@@ -25,30 +25,30 @@ end
 
 -- Clears input states that are no longer relevant.
 function Input:clearInput()
-    --clear presses
-    for i, p in pairs(self.presses) do
-        if p.firstFrame then
+    for i = #self.presses, 1, -1 do
+        local press = self.presses[i]
+        if press.firstFrame then
             table.remove(self.presses, i)
         else
-            p.firstFrame = true
+            press.firstFrame = true
         end
     end
 
-    --clear releases
-    for i, r in pairs(self.releases) do
-        if r.firstFrame then
+    for i = #self.releases, 1, -1 do
+        local release = self.releases[i]
+        if release.firstFrame then
             table.remove(self.releases, i)
         else
-            r.firstFrame = true
+            release.firstFrame = true
         end
     end
 
-    --clear text input
-    for i, t in pairs(self.textInput) do
-        if t.firstFrame then
+    for i = #self.textInput, 1, -1 do
+        local text = self.textInput[i]
+        if text.firstFrame then
             table.remove(self.textInput, i)
         else
-            t.firstFrame = true
+            text.firstFrame = true
         end
     end
 end

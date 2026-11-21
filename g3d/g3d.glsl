@@ -23,6 +23,11 @@ extern vec3 lightColors[MAX_LIGHTS];    // RGB intensity (values > 1 allowed)
 extern float lightRadii[MAX_LIGHTS];    // effective radius in world units (0 = slot unused)
 extern vec3 ambientLight;               // scene-wide minimum brightness
 
+// optional normal mapping is activated per model, so moving objects keep the original path
+extern Image normalMap;
+extern bool normalMappingEnabled = false;
+extern float normalMapStrength = 1.0;
+
 // define some varying vectors that are useful for writing custom fragment shaders
 varying vec4 worldPosition;
 varying vec4 viewPosition;
@@ -61,6 +66,29 @@ varying vec4 vertexColor;
         return mix(color, fogColor, fogAmount);
     }
 
+    vec3 decodeWorldNormal(vec2 texcoord, vec3 faceNormal) {
+        vec3 tangentNormal = Texel(normalMap, texcoord).rgb * 2.0 - 1.0;
+        vec3 tangent;
+        vec3 bitangent;
+
+        if (abs(faceNormal.y) > 0.5) {
+            tangent = vec3(1.0, 0.0, 0.0);
+            bitangent = vec3(0.0, 0.0, 1.0);
+        } else if (abs(faceNormal.x) > 0.5) {
+            tangent = vec3(0.0, 0.0, faceNormal.x);
+            bitangent = vec3(0.0, 1.0, 0.0);
+        } else {
+            tangent = vec3(-faceNormal.z, 0.0, 0.0);
+            bitangent = vec3(0.0, 1.0, 0.0);
+        }
+
+        tangentNormal.xy *= normalMapStrength;
+        tangentNormal = normalize(tangentNormal);
+        return tangent * tangentNormal.x
+            + bitangent * tangentNormal.y
+            + faceNormal * tangentNormal.z;
+    }
+
     vec4 effect(vec4 color, Image tex, vec2 texcoord, vec2 pixcoord) {
         vec4 texcolor = Texel(tex, texcoord);
 
@@ -69,17 +97,33 @@ varying vec4 vertexColor;
             discard;
         }
 
+        vec3 mappedNormal = vertexNormal;
+        if (normalMappingEnabled) {
+            mappedNormal = decodeWorldNormal(texcoord, vertexNormal);
+        }
+
         // accumulate point lights using smooth quadratic falloff
         // loop bound is a compile-time constant so the GPU can unroll it
         vec3 lighting = ambientLight;
-        vec3 vp = viewPosition.xyz;
         for (int i = 0; i < MAX_LIGHTS; i++) {
-            vec4 lightViewPos = viewMatrix * vec4(lightPositions[i], 1.0);
-            vec3 delta = vp - lightViewPos.xyz;
-            float dist2 = dot(delta, delta);
-            float r2    = lightRadii[i] * lightRadii[i] + 0.0001;
-            float atten = max(0.0, 1.0 - dist2 / r2);
-            lighting   += lightColors[i] * (atten * atten);
+            if (lightRadii[i] > 0.0) {
+                vec3 delta = lightPositions[i] - worldPosition.xyz;
+                float dist2 = dot(delta, delta);
+                float r2 = lightRadii[i] * lightRadii[i] + 0.0001;
+                float atten = max(0.0, 1.0 - dist2 / r2);
+                float lightFactor = 1.0;
+
+                if (normalMappingEnabled) {
+                    float invDistance = inversesqrt(max(dist2, 0.0001));
+                    vec3 lightDirection = delta * invDistance;
+                    float faceDiffuse = max(dot(vertexNormal, lightDirection), 0.0);
+                    float mappedDiffuse = max(dot(mappedNormal, lightDirection), 0.0);
+                    lightFactor = (0.25 + mappedDiffuse * 0.75)
+                        / (0.25 + faceDiffuse * 0.75);
+                }
+
+                lighting += lightColors[i] * (atten * atten) * lightFactor;
+            }
         }
         texcolor.rgb = min(texcolor.rgb * lighting, vec3(2.0));
 

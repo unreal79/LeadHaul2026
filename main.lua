@@ -37,8 +37,9 @@ Webp = require("libs.love-webp")
 FileHandler = require("FileHandler")
 
 FXAA_enabled = true
-shader_postprocessing_enabled = true
+bloom_enabled = true
 SSAO_enabled = true
+normal_mapping_enabled = true
 
 local FOG_COLOR = {170/255, 200/255, 230/255} -- light blue atmospheric fog
 local FOG_NEAR = 2.0

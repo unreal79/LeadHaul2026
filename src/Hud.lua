@@ -72,7 +72,7 @@ function Hud.drawScreen(self)
 
     local w, h = lg.getDimensions()
 
-    if shader_postprocessing_enabled and (not postprocessing_canvas
+    if bloom_enabled and (not postprocessing_canvas
             or postprocessing_canvas:getWidth() ~= Screen.width
             or postprocessing_canvas:getHeight() ~= Screen.height) then
         postprocessing_canvas = lg.newCanvas(Screen.width, Screen.height)
@@ -93,7 +93,7 @@ function Hud.drawScreen(self)
     local bloomWidth = max(1, floor(sourceWidth * BLOOM_RESOLUTION_SCALE))
     local bloomHeight = max(1, floor(sourceHeight * BLOOM_RESOLUTION_SCALE))
 
-    if shader_postprocessing_enabled and (not bloom_canvas_a or not bloom_canvas_b
+    if bloom_enabled and (not bloom_canvas_a or not bloom_canvas_b
             or bloom_canvas_a:getWidth() ~= bloomWidth
             or bloom_canvas_a:getHeight() ~= bloomHeight
             or bloom_canvas_b:getWidth() ~= bloomWidth
@@ -117,7 +117,7 @@ function Hud.drawScreen(self)
     lg.push()
         lg.origin()
 
-        if shader_postprocessing_enabled then
+        if bloom_enabled then
             assert(bloom_canvas_a and bloom_canvas_b and postprocessing_canvas)
 
             lg.setCanvas(bloom_canvas_a)

@@ -105,23 +105,23 @@ function LightingClass.update(self)
 
     if self.shader:hasUniform("lightPositions") then
         self.shader:send("lightPositions", unpack(_position))
-        self.shader:send("lightColors",    unpack(_color))
-        self.shader:send("lightRadii",     unpack(_radii))
-        self.shader:send("ambientLight",   self.ambientColor)
+        self.shader:send("lightColors", unpack(_color))
+        self.shader:send("lightRadii", unpack(_radii))
+        self.shader:send("ambientLight", self.ambientColor)
     end
 end
 
 
---- Sends zeroed lighting data to the shader on startup.
+--- Sends zeroed lighting data to the g3d shader on startup.
 function file:init()
     Lighting = LightingClass:new()
-
     Lighting.shader = g3d.shader
+
     if Lighting.shader:hasUniform("lightPositions") then
         Lighting.shader:send("lightPositions", unpack(_position))
-        Lighting.shader:send("lightColors",    unpack(_color))
-        Lighting.shader:send("lightRadii",     unpack(_radii))
-        Lighting.shader:send("ambientLight",   Lighting.ambientColor)
+        Lighting.shader:send("lightColors", unpack(_color))
+        Lighting.shader:send("lightRadii", unpack(_radii))
+        Lighting.shader:send("ambientLight", Lighting.ambientColor)
     else
         error("Light shader does not have required light uniforms")
     end

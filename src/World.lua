@@ -40,13 +40,17 @@ for _, level in ipairs(levelList) do
 end
 
 
---- Creates the World singleton with the texture atlas and empty occlusion data.
+--- Creates the World singleton with the texture atlases and normal-map shader.
 function World:new()
     local inst = Class:init(World)
     if DEBUG then
         print_log("Creating World instance from `assets/worldAtlas.webp`")
-        inst.textureAtlas = pic_webp("assets/worldAtlas.webp")
     end
+
+    inst.textureAtlas = pic_webp("assets/worldAtlas.webp")
+    inst.normalMap = pic_webp("assets/worldAtlas_normal.webp")
+    inst.normalMap:setFilter("nearest", "nearest")
+    g3d.shader:send("normalMap", inst.normalMap)
     inst.textureSize = inst.textureAtlas:getWidth()/16
     inst.occlusionArray = {}
     inst.fillColor = {1,1,1, .03}
@@ -202,6 +206,8 @@ function World.build(self, map)
 
     self.model = g3d.newModel(verts, texture)
     self.model.fillColor = self.fillColor
+    self.model.normalMap = self.normalMap
+    self.model.normalMapStrength = 1.0
 end
 
 
@@ -266,8 +272,9 @@ function file:init()
 end
 
 
---- Draws the world mesh each frame.
+--- Draws the world mesh with optional normal mapping in the shared g3d shader.
 function file:draw()
+    World.model.normalMapEnabled = normal_mapping_enabled
     World.model:draw()
 end
 

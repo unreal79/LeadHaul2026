@@ -18,7 +18,8 @@ function Controller:new()
         toggleFullscreen = {"f1"},
         toggleFXAA = {"f5"},
         toggleSSAO = {"f6"},
-        togglePostprocessing = {"f7"},
+        toggleBloom = {"f7"},
+        toggleNormalMapping = {"f8"},
         fire = {"Mouse1"},
         melee = {"q", "Mouse3"},
         equipPistol = {"1"},
@@ -91,11 +92,20 @@ function Controller.toggleSSAO(self)
 end
 
 
---- Toggles postprocessing when the bound key is pressed.
-function Controller.togglePostprocessing(self)
-    if Input:isPressed(self.binds.togglePostprocessing) then
-        shader_postprocessing_enabled = not shader_postprocessing_enabled
-        print("Postprocessing: "..tostring(shader_postprocessing_enabled))
+--- Toggles bloom when F7 is pressed without affecting normal mapping.
+function Controller.toggleBloom(self)
+    if Input:isScancodePressed(self.binds.toggleBloom[1]) then
+        bloom_enabled = not bloom_enabled
+        print("Bloom: "..tostring(bloom_enabled))
+    end
+end
+
+
+--- Toggles normal mapping when F8 is pressed without affecting bloom.
+function Controller.toggleNormalMapping(self)
+    if Input:isScancodePressed(self.binds.toggleNormalMapping[1]) then
+        normal_mapping_enabled = not normal_mapping_enabled
+        print("Normal mapping: "..tostring(normal_mapping_enabled))
     end
 end
 
@@ -113,7 +123,8 @@ function Controller.update(self)
     self:toggleFullscreen()
     self:toggleFXAA()
     self:toggleSSAO()
-    self:togglePostprocessing()
+    self:toggleBloom()
+    self:toggleNormalMapping()
     self:setMousePos()
 end
 
