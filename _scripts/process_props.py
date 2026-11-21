@@ -9,8 +9,8 @@ LOW_THRESHOLD = 128
 HIGH_THRESHOLD = 128
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-INPUT_PATH = SCRIPT_DIR / "props_.webp"
-OUTPUT_PATH = SCRIPT_DIR.parent / "assets" / "props" / "props.webp"
+INPUT_PATH = SCRIPT_DIR / "props_.webp" # input image
+OUTPUT_PATH = SCRIPT_DIR.parent / "assets" / "props" / "props.webp" # output image
 
 
 def clean_alpha(image):

@@ -7,6 +7,16 @@ local shader_postprocessing = lg.newShader("assets/shaders/postprocessing.glsl")
 local shader_fxaa = lg.newShader("assets/shaders/FXAA_311.glsl")
 local fxaa_source_canvas = nil
 
+local BLOOM_THRESHOLD = 0.5
+local BLOOM_SOFTNESS = 0.75
+local BLOOM_STRENGTH = 1.8
+local BLOOM_RADIUS = 6
+
+shader_postprocessing:send("bloomThreshold", BLOOM_THRESHOLD)
+shader_postprocessing:send("bloomSoftness", BLOOM_SOFTNESS)
+shader_postprocessing:send("bloomStrength", BLOOM_STRENGTH)
+shader_postprocessing:send("bloomRadius", BLOOM_RADIUS)
+
 -- default FXAA settings
 -- local FXAA_SUBPIX = 0.75 -- Higher values smooth more subpixel aliasing but can blur fine details.
 -- local FXAA_EDGE_THRESHOLD = 0.166 -- Lower values detect more edges, smoothing more aliasing but potentially blurring fine details.

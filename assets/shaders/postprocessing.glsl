@@ -1,4 +1,5 @@
 // Post-processing shader for the HUD and screen effects.
+// Adds bloom and screen-space ambient occlusion to the scene.
 //
 // Called from `src\Hud.lua` via `Hud.drawScreen` function.
 
@@ -14,10 +15,12 @@ extern float aoIntensity = 5.0;
 extern vec3 aoColor = vec3(0.0, 0.0, 0.0);
 extern float aoColorMultiply = 1.0;
 
-const float BLOOM_THRESHOLD = 0.5;
-const float BLOOM_SOFTNESS = 0.75;
-const float BLOOM_STRENGTH = 1.8;
-const int BLOOM_RADIUS = 6;
+extern float bloomThreshold = 0.5;
+extern float bloomSoftness = 0.75;
+extern float bloomStrength = 1.8;
+extern float bloomRadius = 6.0;
+
+const int BLOOM_RADIUS_LIMIT = 6;
 
 float luminance(vec3 rgb) {
     return dot(rgb, vec3(0.299, 0.587, 0.114));
@@ -42,22 +45,27 @@ vec4 effect(vec4 color, Image texture, vec2 tc, vec2 sc) {
 
     float baseLuma = luminance(pixel.rgb);
     float bloomMask = smoothstep(
-        BLOOM_THRESHOLD - BLOOM_SOFTNESS,
-        BLOOM_THRESHOLD + BLOOM_SOFTNESS,
+        bloomThreshold - bloomSoftness,
+        bloomThreshold + bloomSoftness,
         baseLuma
     );
 
     vec3 bloom = vec3(0.0);
     float totalWeight = 0.0;
 
-    for (int x = -BLOOM_RADIUS; x <= BLOOM_RADIUS; x++) {
-        for (int y = -BLOOM_RADIUS; y <= BLOOM_RADIUS; y++) {
+    float radius = max(bloomRadius, 1.0);
+    for (int x = -BLOOM_RADIUS_LIMIT; x <= BLOOM_RADIUS_LIMIT; x++) {
+        for (int y = -BLOOM_RADIUS_LIMIT; y <= BLOOM_RADIUS_LIMIT; y++) {
+            if (abs(float(x)) > radius || abs(float(y)) > radius) {
+                continue;
+            }
+
             vec2 offset = vec2(float(x), float(y)) * texel;
             float dist = length(vec2(float(x), float(y)));
-            float weight = exp(-(dist * dist) / (2.0 * float(BLOOM_RADIUS) * float(BLOOM_RADIUS) + 0.0001));
+            float weight = exp(-(dist * dist) / (2.0 * radius * radius + 0.0001));
 
             vec3 sampleColor = Texel(texture, tc + offset).rgb;
-            vec3 glow = max(sampleColor - vec3(BLOOM_THRESHOLD), vec3(0.0));
+            vec3 glow = max(sampleColor - vec3(bloomThreshold), vec3(0.0));
             bloom += glow * weight;
             totalWeight += weight;
         }
@@ -65,7 +73,7 @@ vec4 effect(vec4 color, Image texture, vec2 tc, vec2 sc) {
 
     bloom /= max(totalWeight, 0.0001);
 
-    vec3 finalColor = pixel.rgb + bloom * BLOOM_STRENGTH * (0.35 + bloomMask);
+    vec3 finalColor = pixel.rgb + bloom * bloomStrength * (0.35 + bloomMask);
     finalColor = min(finalColor, vec3(1.0));
     finalColor = applyAmbientOcclusion(finalColor, tc);
 
