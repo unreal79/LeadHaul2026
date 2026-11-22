@@ -70,7 +70,7 @@ function Projectile.addWorldDecal(self, verticalNormalY)
 
         local hitX = self.previousX + (self.x - self.previousX) * time
         local hitZ = self.previousZ + (self.z - self.previousZ) * time
-        BulletHoleDecals:add(hitX,surfaceY,hitZ, 0,verticalNormalY,0, self.collisionBox.h * 2)
+        BulletHoleDecals:add(hitX,surfaceY,hitZ, 0,verticalNormalY,0, self.size * .75)
         return
     end
 
@@ -80,7 +80,7 @@ function Projectile.addWorldDecal(self, verticalNormalY)
     )
 
     if hitX then
-        BulletHoleDecals:add(hitX,hitY,hitZ, nx,ny,nz, self.collisionBox.h * 2)
+        BulletHoleDecals:add(hitX,hitY,hitZ, nx,ny,nz, self.size * .75)
     end
 end
 

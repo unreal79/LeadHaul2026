@@ -370,7 +370,7 @@ function Player.fire(self)
                     end
                 end
                 if minDist == worldDist and wnx then
-                    BulletHoleDecals:add(wx,wy,wz, wnx,wny,wnz)
+                    BulletHoleDecals:add(wx,wy,wz, wnx,wny,wnz, self.weapon.damage / 50)
                     Particle:new(particle_wallHit,
                         wx - vx * particleOffset,
                         wy - vy * particleOffset,
