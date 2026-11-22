@@ -13,7 +13,7 @@ local playerDamageSounds = {
     la.newSource("assets/audio/playerdamage6.wav", "static"),
 }
 local meleeSound = la.newSource("assets/audio/melee.wav", "static")
-local deathSound = la.newSource("assets/audio/195954__minian89__death_blood_splatter.mp3", "static")
+local deathSound = la.newSource("assets/audio/playerdeath.wav", "static")
 
 
 --- Creates the PlayerClass pawn with stats, weapons, ammo, camera, and audio settings.
@@ -58,6 +58,9 @@ function Player:new()
         inst.hitSounds[i] = Sound:new(snd, 1)
         inst.hitSounds[i]:setRelative(true)
     end
+
+    inst.deathSound = Sound:new(deathSound, 1)
+    inst.deathSound:setRelative(true)
 
     inst.attackTimer = 0
     inst.chargeTimer = 0
@@ -216,7 +219,8 @@ function Player.startDeath(self)
     self.velocity.y = 0
     self.velocity.z = 0
 
-    la.play(deathSound)
+    self.deathSound:play()
+
     if self.weapon.chargeSound then
         self.weapon.chargeSound:stop()
     end
@@ -271,11 +275,7 @@ function Player.walk(self)
     self.velocity.x = cos(direction) * speed
     self.velocity.z = sin(direction) * speed
 
-    self:move(
-        self.velocity.x * hdt,
-        0,
-        self.velocity.z * hdt
-    )
+    self:move(self.velocity.x * hdt, 0, self.velocity.z * hdt)
 
     self.collisionBox:setPos(self.x,self.y,self.z)
 
@@ -307,11 +307,7 @@ end
 function Player.fall(self)
     self.velocity.y = self.velocity.y + self.gravity * hdt
 
-    self:move(
-        0,
-        self.velocity.y * hdt,
-        0
-    )
+    self:move(0, self.velocity.y * hdt, 0)
 
     if self.y > 0 then
         self:setPos(self.x,0,self.z)
