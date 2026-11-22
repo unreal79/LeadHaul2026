@@ -3,10 +3,25 @@ local file = {priority = 0}
 
 Projectile = {list = {}}
 
+local VERTICAL_SPREAD = rad(2) -- Maximum vertical spread for enemy projectiles.
+local PARTICLE_SCALE = 0.75
+
 
 --- Creates a projectile from an object definition with direction vector and sprite.
 function Projectile:new(object, x,y,z, xDir,yDir,zDir, owner)
     local inst = Class:init(Projectile, Entity, {x,y,z})
+
+    if owner and owner.isEnemy then
+        local pitch = random() * rsign() * VERTICAL_SPREAD
+        local horizontalLength = math.sqrt(xDir * xDir + zDir * zDir)
+
+        if horizontalLength > 0 then
+            local horizontalScale = cos(pitch)
+            xDir = xDir / horizontalLength * horizontalScale
+            yDir = sin(pitch)
+            zDir = zDir / horizontalLength * horizontalScale
+        end
+    end
 
     inst.dir = {x = xDir, y = yDir, z = zDir}
     inst.object = object
@@ -70,7 +85,7 @@ function Projectile.addWorldDecal(self, verticalNormalY)
 
         local hitX = self.previousX + (self.x - self.previousX) * time
         local hitZ = self.previousZ + (self.z - self.previousZ) * time
-        BulletHoleDecals:add(hitX,surfaceY,hitZ, 0,verticalNormalY,0, self.size * .75)
+        BulletHoleDecals:add(hitX,surfaceY,hitZ, 0,verticalNormalY,0, self.size * PARTICLE_SCALE)
         return
     end
 
@@ -80,7 +95,7 @@ function Projectile.addWorldDecal(self, verticalNormalY)
     )
 
     if hitX then
-        BulletHoleDecals:add(hitX,hitY,hitZ, nx,ny,nz, self.size * .75)
+        BulletHoleDecals:add(hitX,hitY,hitZ, nx,ny,nz, self.size * PARTICLE_SCALE)
     end
 end
 
