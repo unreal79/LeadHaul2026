@@ -6,6 +6,7 @@ Player = {}
 local footstepSound = la.newSource("assets/audio/footstep.wav", "static")
 local playerDamageSound = la.newSource("assets/audio/playerdamage.wav", "static")
 local meleeSound = la.newSource("assets/audio/melee.wav", "static")
+local deathSound = la.newSource("assets/audio/195954__minian89__death_blood_splatter.mp3", "static")
 
 
 --- Creates the PlayerClass pawn with stats, weapons, ammo, camera, and audio settings.
@@ -54,6 +55,18 @@ function Player:new()
     inst.switchWeaponTimerMax = .5
     inst.nextWeapon = inst.weapon
     inst.weaponIndex = 1
+
+    inst.isDying = false
+    inst.deathTimer = 0
+    inst.deathDuration = .666
+    inst.deathStartHeight = inst.cam.height
+    inst.deathStartPitch = inst.cam.pitch
+    inst.deathStartDir = inst.cam.dir
+    inst.deathDriftAmplitude = 0
+    inst.deathDriftPhase = 0
+    inst.deathTiltAmplitude = 0
+    inst.deathTiltPhase = 0
+    inst.deathTiltSign = 1
 
     inst.meleeTimer = 0
     inst.meleeTimerMax = 1
@@ -118,8 +131,24 @@ function Player.setGoldenMelee(self, golden)
 end
 
 
+--- Resets the camera and movement state after a death animation.
+function Player.resetDeath(self)
+    self.isDying = false
+    self.deathTimer = 0
+    self.cam.dir = self.deathStartDir or self.cam.dir
+    self.cam.height = self.cam.eyeLevel
+    self.cam.pitch = 0
+    self.cam.tilt = 0
+    self.velocity.x = 0
+    self.velocity.y = 0
+    self.velocity.z = 0
+    g3d.camera.up = {0,-1,0}
+end
+
+
 --- Resets the PlayerClass's health, armor, weapons, ammo, and keys to their initial values.
 function Player.setToStartState(self)
+    self:resetDeath()
     self.health = self.maxHealth
     self.armor = 0
     self:setGoldenMelee(false)
@@ -136,6 +165,16 @@ function Player.setToStartState(self)
 end
 
 
+--- Updates the g3d camera up vector from the current PlayerClass orientation and tilt.
+function Player.updateCameraUp(self)
+    local tilt = self.cam.tilt + Juice:getRotation() + .00001
+    tilt = tilt * sin(self.cam.pitch + rad(90))
+
+    g3d.camera.up = {cos(self.cam.dir) * tilt, -sin(self.cam.pitch + rad(90)) / abs(tilt),
+        -sin(self.cam.dir) * tilt}
+end
+
+
 --- Applies mouse delta to camera yaw and pitch; updates the g3d camera up vector.
 function Player.look(self)
     -- capture the mouse
@@ -146,12 +185,60 @@ function Player.look(self)
     self.cam.dir = self.cam.dir + dx
     self.cam.pitch = max(min(self.cam.pitch - dy, math.pi * .499), math.pi * -.499)
 
-    -- camera tilt
-    local tilt = self.cam.tilt + Juice:getRotation() + .00001
-    tilt = tilt * sin(self.cam.pitch + rad(90))
+    self:updateCameraUp()
+end
 
-    g3d.camera.up = {cos(self.cam.dir) * tilt, -sin(self.cam.pitch + rad(90)) / abs(tilt),
-        -sin(self.cam.dir) * tilt}
+
+--- Starts the timed camera collapse when the PlayerClass dies.
+function Player.startDeath(self)
+    self.isDying = true
+    self.deathTimer = 0
+    self.deathStartHeight = self.cam.height
+    self.deathStartPitch = self.cam.pitch
+    self.deathStartDir = self.cam.dir
+    self.deathDriftAmplitude = rad(3 + random() * 5)
+    self.deathDriftPhase = random() * pi * 2
+    self.deathTiltAmplitude = rad(4 + random() * 5)
+    self.deathTiltPhase = random() * pi * 2
+    self.deathTiltSign = rsign()
+    self.cam.tilt = 0
+    self.velocity.x = 0
+    self.velocity.y = 0
+    self.velocity.z = 0
+
+    la.play(deathSound)
+    if self.weapon.chargeSound then
+        self.weapon.chargeSound:stop()
+    end
+end
+
+
+--- Lowers the camera to the floor and smoothly turns it toward the ceiling.
+function Player.updateDeath(self)
+    self.deathTimer = min(self.deathDuration, self.deathTimer + hdt)
+
+    local progress = self.deathTimer / self.deathDuration
+    local easedProgress = progress * progress * (3 - 2 * progress)
+
+    self.cam.height = lerp(self.deathStartHeight, .15, easedProgress)
+    self.cam.pitch = lerp(self.deathStartPitch, math.pi * .499, easedProgress)
+
+    local driftEnvelope = sin(progress * pi)
+    local drift = sin(progress * pi * 2 * 1.35 + self.deathDriftPhase) *
+        self.deathDriftAmplitude * driftEnvelope
+    self.cam.dir = self.deathStartDir + drift
+
+    local tiltSway = sin(progress * pi * 2 * 1.15 + self.deathTiltPhase) *
+        self.deathTiltAmplitude * (1 - progress * .25)
+    local finalTilt = self.deathTiltSign * self.deathTiltAmplitude * .35
+    self.cam.tilt = lerp(0, tiltSway + finalTilt, easedProgress)
+
+    self:updateCameraUp()
+    self:parentCamera()
+
+    if self.deathTimer == self.deathDuration then
+        Game.state = "gameover"
+    end
 end
 
 
@@ -194,6 +281,7 @@ end
 
 --- Animates the camera height and tilt based on the PlayerClass's movement speed.
 function Player.viewBob(self)
+    -- TODO: add to settings
     local speed = math.dist(0,0, self.velocity.x,self.velocity.z) / self.maxSpeed
     local bobFrequency = 1 / self.stepTimerMax * 2
     local bobFactor = .025
@@ -487,6 +575,11 @@ end
 
 --- Runs all per-frame PlayerClass systems in order.
 function Player.update(self)
+    if self.isDying then
+        self:updateDeath()
+        return
+    end
+
     self:walk()
 
     Pawn.update(self)
@@ -505,6 +598,10 @@ end
 
 --- Applies damage (reduced by armor), triggers camera effects, and checks for death.
 function Player.damage(self, damage)
+    if self.isDying or self.health == 0 then
+        return
+    end
+
     if self.armor > 0 then
         self.armor = floor(max(0, self.armor - max(0, damage * self.armorMult)))
 
@@ -513,10 +610,8 @@ function Player.damage(self, damage)
 
     self.health = max(0, self.health - max(0, damage))
 
-    if self.health == 0 then -- TODO: add death animation (1 second) and scream
-        self.cam.height = .15
-        self:parentCamera()
-        Game.state = "gameover"
+    if self.health == 0 then
+        self:startDeath()
     end
 
     local impactFactor = damage / 15

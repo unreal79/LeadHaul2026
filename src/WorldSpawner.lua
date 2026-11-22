@@ -14,6 +14,7 @@ end
 
 --- Sets the player spawn position and updates the camera direction.
 function WorldSpawner.setPlayerPos(x,z)
+    Player:resetDeath()
     WorldSpawner.playerSpawn = {x = x, z = z}
     Player:setPos(x + .5, Player.y, z + .5)
     WorldSpawner.setPlayerViewDir()
