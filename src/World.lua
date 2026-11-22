@@ -213,6 +213,10 @@ end
 
 --- Destroys all non-player entities and resets level counters and flags.
 function World.clear(self)
+    if BulletHoleDecals and BulletHoleDecals.clear then
+        BulletHoleDecals:clear()
+    end
+
     -- for j = 1, 10 do -- ?
         for i, e in pairs(Entity.list) do
             if not e.isPlayer and not e.parent then

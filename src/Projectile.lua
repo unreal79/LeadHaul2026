@@ -47,13 +47,41 @@ function Projectile.updateAnim(self)
 end
 
 
---- Moves the projectile along its direction vector each frame.
+--- Moves the projectile and keeps its previous point for surface intersections.
 function Projectile.moveForward(self)
+    self.previousX,self.previousY,self.previousZ = self.x,self.y,self.z
+
     self:move(
         self.dir.x * self.speed * hdt,
         self.dir.y * self.speed * hdt,
         self.dir.z * self.speed * hdt
     )
+end
+
+
+--- Adds a permanent mark at the world surface crossed during the last movement step.
+function Projectile.addWorldDecal(self, verticalNormalY)
+    if verticalNormalY then
+        local surfaceY = verticalNormalY < 0 and 0 or -1
+        local centerY = surfaceY + verticalNormalY * self.collisionBox.h
+        local deltaY = self.y - self.previousY
+        local time = deltaY == 0 and 0 or (centerY - self.previousY) / deltaY
+        time = max(0, min(1, time))
+
+        local hitX = self.previousX + (self.x - self.previousX) * time
+        local hitZ = self.previousZ + (self.z - self.previousZ) * time
+        BulletHoleDecals:add(hitX,surfaceY,hitZ, 0,verticalNormalY,0)
+        return
+    end
+
+    local hitX,hitY,hitZ, nx,ny,nz = Collision.worldSurfaceHit(
+        self.previousX,self.previousY,self.previousZ,
+        self.x,self.y,self.z
+    )
+
+    if hitX then
+        BulletHoleDecals:add(hitX,hitY,hitZ, nx,ny,nz)
+    end
 end
 
 
@@ -77,18 +105,26 @@ function Projectile.homeIn(self)
 end
 
 
---- Triggers a hit when the projectile enters an occluded world cell.
+--- Triggers a hit and adds a decal when the projectile enters a wall cell.
 function Projectile.collideWithWorld(self)
+    if self.isDestroyed then return end
+
     if World:isOccluded(self.x,self.z) then
+        self:addWorldDecal()
         self:hit()
     end
 end
 
 
---- Triggers a hit when the projectile leaves the playable vertical bounds.
+--- Triggers a hit and adds a decal when the projectile leaves the vertical room bounds.
 function Projectile.collideWithFloorAndCeiling(self)
-    if self.y + self.collisionBox.h > 0 or
-    self.y - self.collisionBox.h < -1 then
+    if self.isDestroyed then return end
+
+    if self.y + self.collisionBox.h > 0 then
+        self:addWorldDecal(-1)
+        self:hit()
+    elseif self.y - self.collisionBox.h < -1 then
+        self:addWorldDecal(1)
         self:hit()
     end
 end

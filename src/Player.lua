@@ -333,7 +333,11 @@ function Player.fire(self)
                 )
             else    -- hit scan
                 -- fire rays
-                local wx,wy,wz = Collision.worldRay(startX,startY,startZ, endX,endY,endZ, step)
+                local wx,wy,wz, wnx,wny,wnz = Collision.worldRay(
+                    startX,startY,startZ,
+                    endX,endY,endZ,
+                    step
+                )
                 local enemy, ex,ey,ez = Collision.entityRay(startX,startY,startZ, endX,endY,endZ,
                     step, Enemy.list)
                 local door, dx,dy,dz = Collision.entityRay(startX,startY,startZ, endX,endY,endZ,
@@ -365,28 +369,29 @@ function Player.fire(self)
                         shotCount = shotCount + 1
                     end
                 end
-                if minDist == worldDist then
+                if minDist == worldDist and wnx then
+                    BulletHoleDecals:add(wx,wy,wz, wnx,wny,wnz)
                     Particle:new(particle_wallHit,
                         wx - vx * particleOffset,
                         wy - vy * particleOffset,
                         wz - vz * particleOffset
                     )
                 end
-                if minDist == doorDist then
+                if minDist == doorDist and door then
                     Particle:new(particle_wallHit,
                         dx - vx * particleOffset,
                         dy - vy * particleOffset,
                         dz - vz * particleOffset
                     )
                 end
-                if minDist == glassDist then
+                if minDist == glassDist and glass then
                     Particle:new(particle_wallHit,
                         gx - vx * particleOffset,
                         gy - vy * particleOffset,
                         gz - vz * particleOffset
                     )
                 end
-                if minDist == pushDist then
+                if minDist == pushDist and pushWall then
                     Particle:new(particle_wallHit,
                         px - vx * particleOffset,
                         py - vy * particleOffset,
