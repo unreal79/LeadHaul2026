@@ -4,7 +4,14 @@ local file = {priority = 0}
 Player = {}
 
 local footstepSound = la.newSource("assets/audio/footstep.wav", "static")
-local playerDamageSound = la.newSource("assets/audio/playerdamage.wav", "static")
+local playerDamageSounds = {
+    la.newSource("assets/audio/playerdamage1.wav", "static"),
+    la.newSource("assets/audio/playerdamage2.wav", "static"),
+    la.newSource("assets/audio/playerdamage3.wav", "static"),
+    la.newSource("assets/audio/playerdamage4.wav", "static"),
+    la.newSource("assets/audio/playerdamage5.wav", "static"),
+    la.newSource("assets/audio/playerdamage6.wav", "static"),
+}
 local meleeSound = la.newSource("assets/audio/melee.wav", "static")
 local deathSound = la.newSource("assets/audio/195954__minian89__death_blood_splatter.mp3", "static")
 
@@ -46,8 +53,11 @@ function Player:new()
     inst.stepSound = Sound:new(footstepSound, .14)
     inst.stepSound:setRelative(true)
 
-    inst.hitSound = Sound:new(playerDamageSound, 1)
-    inst.hitSound:setRelative(true)
+    inst.hitSounds = {}
+    for i, snd in ipairs(playerDamageSounds) do
+        inst.hitSounds[i] = Sound:new(snd, 1)
+        inst.hitSounds[i]:setRelative(true)
+    end
 
     inst.attackTimer = 0
     inst.chargeTimer = 0
@@ -620,8 +630,9 @@ function Player.damage(self, damage)
     Juice:tilt(.35 * impactFactor)
     Juice:freeze(1/60)
 
-    self.hitSound:setPitch(1 + random() * .1)
-    self.hitSound:play()
+    local hitSound = self.hitSounds[math.random(#self.hitSounds)]
+    hitSound:setPitch(1 + random() * .1)
+    hitSound:play()
 end
 
 
