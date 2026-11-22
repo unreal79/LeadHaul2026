@@ -3,12 +3,6 @@ local file = {priority = 10}
 
 local LightingClass = {}
 
-local MAX_LIGHTS = 32
-
--- Ambient colour for the whole level (acts as scene-wide minimum brightness).
--- Adjust per level or per game state as desired.
-AMBIENT_COLOR = {0.14, 0.13, 0.15}
-
 -- Pre-allocated arrays; always sent to the shader padded to MAX_LIGHTS.
 local _position = {} -- Pre-allocated array for light positions.
 local _color = {} -- Pre-allocated array for light colors.
@@ -37,12 +31,11 @@ local function gatherLights()
         return lights
     end
 
-    local cam          = Player.cam
-    local player_x     = Player.x
-    local player_y     = Player.y - (cam and cam.height or 0.5)
-    local player_z     = Player.z
+    local player_x = Player.x
+    local player_y = Player.y - (Player.cam and Player.cam.height or 0.5)
+    local player_z = Player.z
 
-    -- Props: static warm decorative light
+    -- Props emit static warm decorative light
     for _, prop in pairs(Prop.list) do
         if prop.lightRadius and prop.lightRadius > 0 then
             local dx = prop.x - player_x
@@ -87,9 +80,15 @@ end
 
 --- Gathers all active lights and uploads them to the g3d shader.
 function LightingClass.update(self)
-    local lights = gatherLights()
-    local count  = math.min(#lights, MAX_LIGHTS)
-
+    local lights = {}
+    local count = 0
+    if lighting_enabled then
+        lights = gatherLights()
+        count = math.min(#lights, MAX_LIGHTS)
+    else
+        lights = {}
+        count = 0
+    end
     for i = 1, MAX_LIGHTS do
         if i <= count then
             local l = lights[i]

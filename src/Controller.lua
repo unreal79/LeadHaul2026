@@ -16,6 +16,8 @@ function Controller:new()
         jump = {"space"},
         interact = {"e", "Mouse2"},
         toggleFullscreen = {"f1"},
+        toggleLighting = {"f3"},
+        toggleFog = {"f4"},
         toggleFXAA = {"f5"},
         toggleSSAO = {"f6"},
         toggleBloom = {"f7"},
@@ -62,7 +64,7 @@ function Controller.resetMouseDelta(self)
 end
 
 
---- Toggles fullscreen mode when the bound key is pressed.
+--- Toggles fullscreen mode when the F1 is pressed.
 function Controller.toggleFullscreen(self)
     if Input:isPressed(self.binds.toggleFullscreen) then
         lw.setFullscreen(not lw.getFullscreen())
@@ -71,7 +73,32 @@ function Controller.toggleFullscreen(self)
 end
 
 
---- Toggles FXAA when the bound key is pressed.
+--- Toggles lighting when the F3 is pressed.
+function Controller.toggleLighting(self)
+    if Input:isScancodePressed(self.binds.toggleLighting[1]) then
+        lighting_enabled = not lighting_enabled
+        print("Lighting: "..tostring(lighting_enabled))
+    end
+end
+
+
+--- Toggles fog when the F4 is pressed.
+function Controller.toggleFog(self)
+    if Input:isScancodePressed(self.binds.toggleFog[1]) then
+        fog_enabled = not fog_enabled
+        if Lighting.shader:hasUniform("fogDensity") then
+            if fog_enabled then
+                Lighting.shader:send("fogDensity", FOG_DENSITY)
+            else
+                Lighting.shader:send("fogDensity", 0)
+            end
+            print("Fog: "..tostring(fog_enabled))
+        end
+    end
+end
+
+
+--- Toggles FXAA when the F5 is pressed.
 function Controller.toggleFXAA(self)
     if Input:isPressed(self.binds.toggleFXAA) then
         FXAA_enabled = not FXAA_enabled
@@ -80,7 +107,7 @@ function Controller.toggleFXAA(self)
 end
 
 
---- Toggles SSAO when the bound key is pressed.
+--- Toggles SSAO when the F6 is pressed.
 function Controller.toggleSSAO(self)
     if Input:isPressed(self.binds.toggleSSAO) then
         SSAO_enabled = not SSAO_enabled
@@ -121,6 +148,8 @@ end
 function Controller.update(self)
     self:resetMouseDelta()
     self:toggleFullscreen()
+    self:toggleLighting()
+    self:toggleFog()
     self:toggleFXAA()
     self:toggleSSAO()
     self:toggleBloom()

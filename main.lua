@@ -33,19 +33,22 @@ io.popen("chcp 65001") -- set console code page to UTF-8
 set_UI_language() -- switch to English (United States) for error messages
 
 g3d = require("g3d")
-Webp = require("libs.love-webp")
+Webp = require("libs.love-webp") -- DLLs
 FileHandler = require("FileHandler")
 
+lighting_enabled = true
+fog_enabled = true
 FXAA_enabled = true
-bloom_enabled = true -- in post-processing
+bloom_enabled = true -- in postprocessing
 SSAO_enabled = true
 normal_mapping_enabled = true -- for walls, floors, and ceilings
 
-local FOG_COLOR = {170/255, 200/255, 230/255} -- light blue atmospheric fog
-local FOG_NEAR = 2.0
-local FOG_FAR = 32.0
-local FOG_DENSITY = 0.85
-
+MAX_LIGHTS = 32
+AMBIENT_COLOR = {0.14, 0.13, 0.15} -- Ambient colour for the whole level (acts as scene-wide minimum brightness).
+FOG_COLOR = {170/255, 200/255, 230/255} -- light blue atmospheric fog
+FOG_NEAR = 2.0
+FOG_FAR = 32.0
+FOG_DENSITY = 0.85
 NORMAL_MAP_STRENGTH = 1.0
 
 -- Global variables
@@ -59,7 +62,7 @@ audioSources = {}
 
 
 function love.load()
-    lg.setDefaultFilter("nearest", "nearest", 8) --"nearest")
+    lg.setDefaultFilter("nearest", "nearest", 8)
 
     FileHandler:requireFiles({"src", "libs", "menu", "objects"})
     FileHandler:initScripts()

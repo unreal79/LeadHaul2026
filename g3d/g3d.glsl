@@ -132,7 +132,9 @@ varying vec4 vertexColor;
             texcolor.rgb += fillColor.rgb * fillColor.a;
         }
 
-        texcolor.rgb = applyFog(texcolor.rgb);
+        if (fogDensity > 0.0) {
+            texcolor.rgb = applyFog(texcolor.rgb);
+        }
 
         return texcolor;
     }
