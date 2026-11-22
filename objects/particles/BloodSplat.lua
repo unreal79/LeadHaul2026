@@ -1,4 +1,4 @@
--- Blood splat particle: static decal that appears where blood is spilled.
+-- Blood splat particle: animated sprite that appears where blood is spilled.
 local file = {priority = 0}
 
 local particle = {

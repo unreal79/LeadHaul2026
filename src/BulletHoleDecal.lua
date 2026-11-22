@@ -2,15 +2,16 @@
 local file = {priority = .05}
 
 BulletHoleDecals = {} -- Decal manager for projectiles and player weapon hits.
+-- TODO: add normal mapping for bullet-hole decals.
 
 local BulletHoleDecalClass = {}
 
 local MAX_DECALS = 255
-local SPRITE_COUNT = 8
+local SPRITE_COUNT = 8 -- sprites in the horizontal texture atlas
 local VERTICES_PER_DECAL = 6
-local DECAL_SIZE = .12
+local DECAL_SIZE = .12 -- default decal size
 local SURFACE_OFFSET = .003
-local TEXTURE_PATH = "assets/particles/bullet_holes.webp"
+local img_bullet_hole = pic_webp("assets/particles/bullet_holes.webp") -- horizontal atlas
 
 local placeholderVerts = {
     {0,0,0, 0,0, 0,0,0},
@@ -23,7 +24,7 @@ local placeholderVerts = {
 
 
 --- Creates a world-space quad oriented to the supplied surface normal.
-local function buildDecalVertices(x,y,z, nx,ny,nz, frame, angle)
+local function buildDecalVertices(x,y,z, nx,ny,nz, frame, angle, size)
     local basisX,basisY,basisZ
     local upX,upY,upZ
 
@@ -46,7 +47,7 @@ local function buildDecalVertices(x,y,z, nx,ny,nz, frame, angle)
     local verticalX = basisX * angleSin + upX * angleCos
     local verticalY = basisY * angleSin + upY * angleCos
     local verticalZ = basisZ * angleSin + upZ * angleCos
-    local half = DECAL_SIZE * .5
+    local half = size * .5
 
     x = x + nx * SURFACE_OFFSET
     y = y + ny * SURFACE_OFFSET
@@ -83,7 +84,7 @@ end
 function BulletHoleDecalClass:new()
     local inst = Class:init(BulletHoleDecalClass)
 
-    inst.texture = pic_webp(TEXTURE_PATH)
+    inst.texture = img_bullet_hole
     inst.texture:setFilter("nearest", "nearest")
     inst.model = g3d.newModel(placeholderVerts, inst.texture)
     inst.model.mesh:release()
@@ -102,7 +103,7 @@ end
 
 
 --- Adds a centered decal to the supplied surface, replacing the oldest at capacity.
-function BulletHoleDecalClass.add(self, x,y,z, nx,ny,nz)
+function BulletHoleDecalClass.add(self, x,y,z, nx,ny,nz, size)
     local length = math.sqrt(nx * nx + ny * ny + nz * nz)
     if length == 0 then return end
 
@@ -110,7 +111,7 @@ function BulletHoleDecalClass.add(self, x,y,z, nx,ny,nz)
 
     local frame = random(SPRITE_COUNT) - 1
     local angle = random() * math.pi * 2
-    local verts = buildDecalVertices(x,y,z, nx,ny,nz, frame, angle)
+    local verts = buildDecalVertices(x,y,z, nx,ny,nz, frame, angle, size or DECAL_SIZE)
     local startVertex = self.nextSlot * VERTICES_PER_DECAL + 1
 
     self.model.mesh:setVertices(verts, startVertex)
