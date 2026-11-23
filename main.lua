@@ -31,6 +31,7 @@ require("libs.errorhandler")
 utf8 = require("utf8")
 require("utils")
 
+language = 1 -- default to English
 io.popen("chcp 65001") -- set console code page to UTF-8
 set_UI_language() -- switch to English (United States) for error messages
 

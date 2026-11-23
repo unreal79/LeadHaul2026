@@ -13,6 +13,8 @@ The goal of this project is to create a 3D game using Love2D with efficient coll
 - **Fog**: Depth-based fog fades distant geometry into the background.
 - **Bloom**: Adds a soft glow around bright areas in the rendered 3D scene.
 - **Flat shadows under enemies and pickups**: Lightweight ground shadows are rendered as flat geometry slightly above the ground to avoid z-fighting.
+- **Save system**: Handles saving and loading game state, including player progress, entities, and global flags, using JSON files.
+- **Load screen**: Displays a loading screen while the game loads assets.
 
 ## Project structure
 
