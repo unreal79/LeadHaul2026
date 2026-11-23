@@ -3,7 +3,7 @@ local file = {priority = 0}
 
 Projectile = {list = {}}
 
-local VERTICAL_SPREAD = rad(2) -- Maximum vertical spread for enemy projectiles.
+local VERTICAL_SPREAD = -rad(4) -- Maximum vertical spread for enemy projectiles.
 local PARTICLE_SCALE = 0.75
 
 
@@ -12,7 +12,7 @@ function Projectile:new(object, x,y,z, xDir,yDir,zDir, owner)
     local inst = Class:init(Projectile, Entity, {x,y,z})
 
     if owner and owner.isEnemy then
-        local pitch = random() * rsign() * VERTICAL_SPREAD
+        local pitch = random() * VERTICAL_SPREAD
         local horizontalLength = math.sqrt(xDir * xDir + zDir * zDir)
 
         if horizontalLength > 0 then
