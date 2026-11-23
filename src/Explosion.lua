@@ -21,8 +21,8 @@ local function _damageEntities(self)
 end
 
 
---- Creates an explosion, plays the sound, and deals immediate radius damage.
-function Explosion:new(x,y,z, radius, damage)
+--- Creates an explosion, or restores one without replaying sound and damage.
+function Explosion:new(x,y,z, radius, damage, restoring)
     local inst = Class:init(Explosion, Entity, {x,y,z})
 
     inst.timer = 0
@@ -34,10 +34,12 @@ function Explosion:new(x,y,z, radius, damage)
     inst.volume = 4 / 3 * math.pi * (inst.radius ^ 3) -- Volume of the explosion sphere.
     inst.particleVolume = 4 / 3 * math.pi * (inst.particleRadius ^ 3) -- Volume for particle emission.
 
-    sound_explosion:setPos(inst.x,inst.y,inst.z)
-    sound_explosion:play()
+    if not restoring then
+        sound_explosion:setPos(inst.x,inst.y,inst.z)
+        sound_explosion:play()
 
-    _damageEntities(inst)
+        _damageEntities(inst)
+    end
 
     table.insert(Explosion.list, inst)
 

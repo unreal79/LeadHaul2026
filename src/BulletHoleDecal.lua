@@ -97,8 +97,33 @@ function BulletHoleDecalClass:new()
     inst.model.mesh:setTexture(inst.texture)
     inst.count = 0
     inst.nextSlot = 0
+    inst.decals = {}
 
     return inst
+end
+
+
+--- Writes one decal to the configured slot and records enough data for JSON restoration.
+local function addDecal(self, x,y,z, nx,ny,nz, frame,angle,size)
+    local verts = buildDecalVertices(x,y,z, nx,ny,nz, frame, angle, size)
+    local startVertex = self.nextSlot * VERTICES_PER_DECAL + 1
+
+    self.model.mesh:setVertices(verts, startVertex)
+    self.decals[self.nextSlot + 1] = {
+        x = x,
+        y = y,
+        z = z,
+        nx = nx,
+        ny = ny,
+        nz = nz,
+        frame = frame,
+        angle = angle,
+        size = size,
+    }
+
+    self.nextSlot = (self.nextSlot + 1) % MAX_DECALS
+    self.count = min(self.count + 1, MAX_DECALS)
+    self.model.mesh:setDrawRange(1, self.count * VERTICES_PER_DECAL)
 end
 
 
@@ -111,13 +136,50 @@ function BulletHoleDecalClass.add(self, x,y,z, nx,ny,nz, size)
 
     local frame = random(SPRITE_COUNT) - 1
     local angle = random() * math.pi * 2
-    local verts = buildDecalVertices(x,y,z, nx,ny,nz, frame, angle, size or DECAL_SIZE)
-    local startVertex = self.nextSlot * VERTICES_PER_DECAL + 1
+    addDecal(self, x,y,z, nx,ny,nz, frame,angle,size or DECAL_SIZE)
+end
 
-    self.model.mesh:setVertices(verts, startVertex)
-    self.nextSlot = (self.nextSlot + 1) % MAX_DECALS
-    self.count = min(self.count + 1, MAX_DECALS)
-    self.model.mesh:setDrawRange(1, self.count * VERTICES_PER_DECAL)
+
+--- Returns plain serialisable decal records and the current ring-buffer position.
+function BulletHoleDecalClass.getState(self)
+    local decals = {}
+
+    for slotIndex = 1, self.count do
+        local decal = self.decals[slotIndex]
+        if decal then
+            table.insert(decals, {
+                x = decal.x,
+                y = decal.y,
+                z = decal.z,
+                nx = decal.nx,
+                ny = decal.ny,
+                nz = decal.nz,
+                frame = decal.frame,
+                angle = decal.angle,
+                size = decal.size,
+            })
+        end
+    end
+
+    return {decals = decals, nextSlot = self.nextSlot}
+end
+
+
+--- Rebuilds the decal mesh from a saved serialisable state.
+function BulletHoleDecalClass.restoreState(self, state)
+    self:clear()
+
+    for _, decal in ipairs(state.decals or {}) do
+        addDecal(
+            self,
+            decal.x,decal.y,decal.z,
+            decal.nx,decal.ny,decal.nz,
+            decal.frame,decal.angle,decal.size
+        )
+    end
+
+    local nextSlot = state.nextSlot or self.nextSlot
+    self.nextSlot = max(0, min(MAX_DECALS - 1, nextSlot))
 end
 
 
@@ -125,6 +187,7 @@ end
 function BulletHoleDecalClass.clear(self)
     self.count = 0
     self.nextSlot = 0
+    self.decals = {}
 end
 
 

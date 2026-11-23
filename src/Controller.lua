@@ -15,13 +15,15 @@ function Controller:new()
         moveRight = {"d"},
         jump = {"space"},
         interact = {"e", "Mouse2"},
-        toggleFullscreen = {"f1"},
+        gameSave = {"f1"},
+        gameLoad = {"f2"},
         toggleLighting = {"f3"},
         toggleFog = {"f4"},
         toggleFXAA = {"f5"},
         toggleSSAO = {"f6"},
         toggleBloom = {"f7"},
         toggleNormalMapping = {"f8"},
+        toggleFullscreen = {"f12"},
         fire = {"Mouse1"},
         melee = {"q", "Mouse3"},
         equipPistol = {"1"},
@@ -64,7 +66,7 @@ function Controller.resetMouseDelta(self)
 end
 
 
---- Toggles fullscreen mode when the F1 is pressed.
+--- Toggles fullscreen mode when the F12 is pressed.
 function Controller.toggleFullscreen(self)
     if Input:isPressed(self.binds.toggleFullscreen) then
         lw.setFullscreen(not lw.getFullscreen())
@@ -137,6 +139,22 @@ function Controller.toggleNormalMapping(self)
 end
 
 
+--- Saves the current game state to the quick-save slot when F1 is pressed.
+function Controller.saveGame(self)
+    if Input:isScancodePressed(self.binds.gameSave[1]) then
+        Persistence:save()
+    end
+end
+
+
+--- Loads the quick-save slot when F2 is pressed.
+function Controller.loadGame(self)
+    if Input:isScancodePressed(self.binds.gameLoad[1]) then
+        Persistence:load()
+    end
+end
+
+
 --- Stores the current OS cursor screen position.
 function Controller.setMousePos(self)
     self.mouse.x = lm.getX()
@@ -147,6 +165,8 @@ end
 --- Runs all per-frame input housekeeping.
 function Controller.update(self)
     self:resetMouseDelta()
+    self:saveGame()
+    self:loadGame()
     self:toggleFullscreen()
     self:toggleLighting()
     self:toggleFog()

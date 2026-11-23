@@ -56,7 +56,7 @@ Each file is a self-contained module loaded by the file-priority system in `main
 | `MusicPlayer.lua` | Background music controller: play, stop, switch songs, set volume |
 | `Particle.lua` | Generic particle container for visual effects (fire, blood, hits) |
 | `Pawn.lua` | Mobile character base with collision box and multi-step environment collision |
-| `Persistence.lua` | Save/load player progress by serialising state to a Lua script file |
+| `Persistence.lua` | Full game-state save/load as versioned JSON, including player, level entities, globals, animations, and references |
 | `Pickup.lua` | Pickup items (weapons, health, keys) with proximity detection |
 | `Player.lua` | Player character: movement, camera, firing, melee, weapon switching, damage |
 | `Projectile.lua` | Moving projectiles with homing, collision, and on-hit explosion |
@@ -98,6 +98,23 @@ Each subdirectory contains data-table definitions loaded at startup.  The local 
 | `pickups/` | `pickup` | `pickup_<name>` | Item data; `init(self)` + `pickup(self)` |
 | `projectiles/` | `projectile` | `projectile_<name>` | Projectile stats; `init(self)` |
 | `weapons/` | `weapon` | `weapon_<name>` | Weapon stats, model, crosshair (no functions) |
+
+### Save and load
+
+- `src/Persistence.lua` uses `JsonLib` (`libs/json.lua`) to write versioned JSON snapshots. Do not execute saved data as Lua and do not serialise raw LÖVE resources such as `Image`, `Source`, `Shader`, `Mesh`, or `Canvas`.
+- `F1` calls `Persistence:save()` and writes the default `savegames/quicksave.json`; `F2` calls `Persistence:load()` and recreates the saved level before restoring runtime state. Menu saves such as `Level start` use the same JSON format and automatically receive the `.json` suffix.
+- A save snapshot contains the current level, game state, player state, active level entities, timers and animation state, entity/global definition references, flags, kill/secret counters, visual settings, `Juice`, and bullet-hole decals.
+- Objects with GPU/audio resources are reconstructed through their normal constructors. Their plain mutable state is restored afterward, while derived child objects (`Sprite`, `CollisionBox`, `FlatShadow`, sounds, models, and parent links) are rebuilt or finalised by the existing runtime classes.
+- Saved references and arrays use tagged JSON values (`table`, `entity`, `global`, `animation`) because runtime instances contain cycles and resource userdata that the JSON library cannot encode directly.
+- `Explosion:new(..., restoring)` suppresses sound and immediate damage when an in-progress explosion is reconstructed. Preserve this kind of side-effect control for other constructors that replay gameplay events during restoration.
+
+**Important: adding or changing an entity type may require updating the save/load implementation.** Before considering the entity complete, determine whether it is persistent, derived, or intentionally ephemeral, then update every relevant part of `src/Persistence.lua`:
+- Add the runtime class to `getEntityDescriptors()` when its instances must be saved.
+- Add constructor inputs to `getEntitySpawn()` and the matching reconstruction branch to `createEntity()`.
+- Add derived-resource synchronisation to `finalizeEntity()` when positions, models, collision boxes, sounds, animations, or parent relationships cannot be restored by generic state assignment alone.
+- Extend `STATE_SKIP_KEYS`, `encodeValue()`, `decodeValue()`, or the global-reference registry when the entity owns non-JSON LÖVE resources, cycles, or a new global object-definition family.
+- Add any entity-specific counters, lists, maps, or singleton state that is not derivable from the level and constructors to the snapshot, then restore it after the entities are rebuilt.
+- Test both a same-level save/load and a load from a different level. Verify that every new entity survives the round trip with its constructor side effects, visual resources, collision state, timers, and references intact.
 
 ### Scaling & resolution
 

@@ -35,6 +35,7 @@ set_UI_language() -- switch to English (United States) for error messages
 
 g3d = require("g3d")
 Webp = require("libs.love-webp") -- DLLs
+JsonLib = require("libs.json")
 FileHandler = require("FileHandler")
 LoadingScreen = require("LoadingScreen")
 
