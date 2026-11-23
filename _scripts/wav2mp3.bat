@@ -1,3 +1,5 @@
+:: Converts WAV files in this folder to MP3 without overwriting existing files.
+
 @echo off
 setlocal
 

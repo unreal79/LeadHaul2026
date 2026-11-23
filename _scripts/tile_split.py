@@ -1,3 +1,5 @@
+# Splits a tileset image into sequentially numbered PNG tiles.
+
 import os
 from PIL import Image
 
