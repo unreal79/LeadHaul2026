@@ -24,6 +24,7 @@ pi = math.pi
 
 font_iosevkaCharon12 = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 12)
 font_iosevkaCharon16 = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 16)
+font_iosevkaCharon32 = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 32)
 
 require("libs.errorhandler")
 utf8 = require("utf8")
@@ -35,6 +36,7 @@ set_UI_language() -- switch to English (United States) for error messages
 g3d = require("g3d")
 Webp = require("libs.love-webp") -- DLLs
 FileHandler = require("FileHandler")
+LoadingScreen = require("LoadingScreen")
 
 lighting_enabled = true
 fog_enabled = true
@@ -63,11 +65,20 @@ audioSources = {}
 
 function love.load()
     lg.setDefaultFilter("nearest", "nearest", 8)
-
-    FileHandler:requireFiles({"src", "libs", "menu", "objects"})
-    FileHandler:initScripts()
-
     love.window.setFullscreen(true)
+
+    LoadingScreen:begin()
+    FileHandler:requireFiles({"src", "libs", "menu", "objects"},
+        function(current, total, path) -- callback for file loading progress
+            LoadingScreen:fileLoaded(current, total, path)
+        end
+    )
+    LoadingScreen:prepareInit(#FileHandler.scriptList)
+    FileHandler:initScripts(
+        function(current, total, path) -- callback for script initialization progress
+            LoadingScreen:scriptInitialized(current, total, path)
+        end
+    )
 
     g3d.shader:send("fogColor", FOG_COLOR)
     g3d.shader:send("fogNear", FOG_NEAR)

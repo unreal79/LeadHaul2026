@@ -1,11 +1,13 @@
 -- File Handler Library: handles requiring, initializing, updating, and drawing all scripts
-local handler = {scriptList = {}}
+local handler = {scriptList = {}, sourcePaths = {}}
 
 local flagAfterName = "renderAfter" -- The flag used to determine if a script should be rendered after others
 
 
--- Requires all Lua files in a directory and its subdirectories, excluding the file handler itself.
-function handler:requireFiles(list)
+--- Loads all Lua files in the listed directories and reports progress after each file.
+--- @param list any # Directories to search recursively for Lua files.
+--- @param onProgress any # Optional callback receiving (current, total, sourcePath) after each file is required.
+function handler:requireFiles(list, onProgress)
     local files = {} -- all Lua files collected from the directories
 
     local function collectFiles(currentDir)
@@ -27,6 +29,10 @@ function handler:requireFiles(list)
         collectFiles(list[i])
     end
 
+    if onProgress then
+        onProgress(0, #files, nil)
+    end
+
     for i = 1, #files do
         local scriptPath = files[i]
         if DEBUG then
@@ -36,6 +42,11 @@ function handler:requireFiles(list)
         local script = require(scriptPath)
         if script and script ~= true and not script.ignore then
             table.insert(handler.scriptList, script)
+            handler.sourcePaths[script] = scriptPath
+        end
+
+        if onProgress then
+            onProgress(i, #files, scriptPath)
         end
     end
 end
@@ -60,14 +71,24 @@ local function sortScriptList(o1, o2)
 end
 
 
---- Initializes all scripts in the sorted script list
-function handler:initScripts()
+--- Initializes all scripts in the sorted script list and reports each completed step.
+--- @param onProgress any # Optional callback receiving (current, total, sourcePath) after each script is initialized.
+function handler:initScripts(onProgress)
     table.sort(handler.scriptList, sortScriptList)
+
+    if onProgress then
+        onProgress(0, #handler.scriptList, nil)
+    end
+
     for i = 1, #handler.scriptList do
         local script = handler.scriptList[i]
 
         if script.init then
             script:init()
+        end
+
+        if onProgress then
+            onProgress(i, #handler.scriptList, handler.sourcePaths[script])
         end
     end
 end
