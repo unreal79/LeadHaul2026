@@ -4,6 +4,7 @@ local LoadingScreen = {
     status = "(0/0) loaded",
     detail = "Preparing module list",
     progress = 0,
+    shouldQuit = false,
     requireCurrent = 0,
     requireTotal = 0,
     initCurrent = 0,
@@ -20,6 +21,15 @@ local MUTED_COLOR = {0.55, 0.62, 0.60, 0.82}
 local TRACK_COLOR = {0.11, 0.14, 0.14, 1}
 local ACCENT_COLOR = {0.88, 0.43, 0.18, 1}
 local SECONDARY_COLOR = {0.28, 0.70, 0.61, 1}
+
+local getAsyncKeyState = nil
+if love.system and love.system.getOS() == "Windows" then
+    local ffi = require("ffi")
+    ffi.cdef[[
+        short GetAsyncKeyState(int vKey);
+    ]]
+    getAsyncKeyState = ffi.C.GetAsyncKeyState
+end
 
 
 --- Limits a value to the range from zero to one.
@@ -139,17 +149,41 @@ local function formatStatus(current, total)
 end
 
 
+--- Polls keyboard state and requests an immediate exit for Alt+F4.
+function LoadingScreen:pollKeyboardExit()
+    local altDown = lk.isDown("lalt", "ralt")
+    local f4Down = lk.isDown("f4")
+
+    if getAsyncKeyState then
+        altDown = getAsyncKeyState(0x12) < 0 or altDown
+        f4Down = getAsyncKeyState(0x73) < 0 or f4Down
+    end
+
+    if altDown and f4Down then
+        if not self.shouldQuit then
+            self.shouldQuit = true
+            love.event.quit()
+        end
+
+        return true
+    end
+
+    return false
+end
+
+
 --- Resets the loading display and presents its initial state immediately.
 function LoadingScreen:begin()
     self.phase = "LOADING"
     self.status = formatStatus(0, 0)
     self.detail = "Preparing module list"
     self.progress = 0
+    self.shouldQuit = false
     self.requireCurrent = 0
     self.requireTotal = 0
     self.initCurrent = 0
     self.initTotal = 0
-    self:present()
+    return self:present()
 end
 
 
@@ -171,7 +205,7 @@ function LoadingScreen:fileLoaded(current, total, path)
     end
 
     self.detail = path or "Preparing module list"
-    self:present()
+    return self:present()
 end
 
 
@@ -192,7 +226,22 @@ function LoadingScreen:prepareInit(total)
     end
 
     self.detail = "Preparing game systems"
-    self:present()
+    return self:present()
+end
+
+
+--- Updates and presents the loading screen immediately before a script initializes.
+function LoadingScreen:beforeScriptInit(current, total, path)
+    self.initCurrent = current
+    self.initTotal = total
+    self.phase = "LOADING"
+
+    local combinedCurrent = self.requireCurrent + self.initCurrent
+    local combinedTotal = self.requireTotal + self.initTotal
+    self.status = formatStatus(combinedCurrent, combinedTotal)
+    self.progress = combinedTotal > 0 and clampUnit(combinedCurrent / combinedTotal) or 1
+    self.detail = path or "Preparing game systems"
+    return self:present()
 end
 
 
@@ -207,12 +256,16 @@ function LoadingScreen:scriptInitialized(current, total, path)
     self.status = formatStatus(combinedCurrent, combinedTotal)
     self.progress = combinedTotal > 0 and clampUnit(combinedCurrent / combinedTotal) or 1
     self.detail = path or "Preparing game systems"
-    self:present()
+    return self:present()
 end
 
 
 --- Draws a complete loading frame into the active window and presents it manually.
 function LoadingScreen:present()
+    if self:pollKeyboardExit() then
+        return false
+    end
+
     local previousFont = lg.getFont()
     local width, height = lg.getDimensions()
 
@@ -231,6 +284,8 @@ function LoadingScreen:present()
         lg.present()
     lg.pop()
     lg.setFont(previousFont)
+
+    return true
 end
 
 

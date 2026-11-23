@@ -67,18 +67,35 @@ function love.load()
     lg.setDefaultFilter("nearest", "nearest", 8)
     love.window.setFullscreen(true)
 
-    LoadingScreen:begin()
-    FileHandler:requireFiles({"src", "libs", "menu", "objects"},
+    if not LoadingScreen:begin() then
+        love.event.quit()
+        return
+    end
+
+    local requireComplete = FileHandler:requireFiles({"src", "libs", "menu", "objects"},
         function(current, total, path) -- callback for file loading progress
-            LoadingScreen:fileLoaded(current, total, path)
+            return LoadingScreen:fileLoaded(current, total, path)
         end
     )
-    LoadingScreen:prepareInit(#FileHandler.scriptList)
-    FileHandler:initScripts(
+    if not requireComplete then
+        love.event.quit()
+        return
+    end
+
+    if not LoadingScreen:prepareInit(#FileHandler.scriptList) then
+        love.event.quit()
+        return
+    end
+
+    local initComplete = FileHandler:initScripts(
         function(current, total, path) -- callback for script initialization progress
-            LoadingScreen:scriptInitialized(current, total, path)
+            return LoadingScreen:scriptInitialized(current, total, path)
         end
     )
+    if not initComplete then
+        love.event.quit()
+        return
+    end
 
     g3d.shader:send("fogColor", FOG_COLOR)
     g3d.shader:send("fogNear", FOG_NEAR)

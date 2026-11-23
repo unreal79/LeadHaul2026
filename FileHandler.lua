@@ -30,7 +30,10 @@ function handler:requireFiles(list, onProgress)
     end
 
     if onProgress then
-        onProgress(0, #files, nil)
+        local keepLoading = onProgress(0, #files, nil)
+        if keepLoading == false then
+            return false
+        end
     end
 
     for i = 1, #files do
@@ -46,9 +49,14 @@ function handler:requireFiles(list, onProgress)
         end
 
         if onProgress then
-            onProgress(i, #files, scriptPath)
+            local keepLoading = onProgress(i, #files, scriptPath)
+            if keepLoading == false then
+                return false
+            end
         end
     end
+
+    return true
 end
 
 
@@ -77,7 +85,10 @@ function handler:initScripts(onProgress)
     table.sort(handler.scriptList, sortScriptList)
 
     if onProgress then
-        onProgress(0, #handler.scriptList, nil)
+        local keepLoading = onProgress(0, #handler.scriptList, nil)
+        if keepLoading == false then
+            return false
+        end
     end
 
     for i = 1, #handler.scriptList do
@@ -88,9 +99,14 @@ function handler:initScripts(onProgress)
         end
 
         if onProgress then
-            onProgress(i, #handler.scriptList, handler.sourcePaths[script])
+            local keepLoading = onProgress(i, #handler.scriptList, handler.sourcePaths[script])
+            if keepLoading == false then
+                return false
+            end
         end
     end
+
+    return true
 end
 
 
