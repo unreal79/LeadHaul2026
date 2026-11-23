@@ -7,10 +7,8 @@ Message = {list = {}}
 --- Creates a new timed on-screen message string.
 function Message:new(str, timer)
     local inst = Class:init(Message)
-
     inst.str = str -- The message text.
     inst.timer = timer or 4
-
     table.insert(Message.list, inst)
 
     return inst
@@ -39,7 +37,6 @@ function Message.draw(self)
     for i, msg in pairs(Message.list) do
         local y = (i - 1) * spacing + 10
         local alpha = min(1, msg.timer)
-
         lg.setColor(0,0,1, alpha)
         lg.printf(msg.str, 0, y, w / scaleX, "center", 0, 1,1)
     end
@@ -54,7 +51,7 @@ end
 
 --- Loads the message font.
 function file:init()
-    Message.font = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 18)
+    Message.font = font_iosevkaCharon18
 end
 
 

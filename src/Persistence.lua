@@ -880,21 +880,25 @@ function Persistence.save(self, name, location)
 
     if not ok then
         print_log("Cannot save game: " .. tostring(snapshot))
+        Message:new("Failed to save game", 4)
         return false
     end
 
     local encodedOk, encoded = pcall(JsonLib.encode, snapshot)
     if not encodedOk then
         print_log("Cannot encode save file: " .. tostring(encoded))
+        Message:new("Failed to save game", 4)
         return false
     end
 
     if not lf.write(path, encoded) then
         print_log("Cannot write save file: " .. path)
+        Message:new("Failed to save game", 4)
         return false
     end
 
     print_log("Game saved: " .. path)
+    Message:new("Game saved", 4)
     return true
 end
 
@@ -906,6 +910,7 @@ function Persistence.load(self, name, location)
 
     if not contents then
         print_log("Save file `" .. path .. "` does not exist")
+        Message:new("Save file not found", 4)
         if not World.levelName or World.levelName == "menu" then
             Game.state = "playing"
             Player:setToStartState()
@@ -919,16 +924,19 @@ function Persistence.load(self, name, location)
     local decodedOk, snapshot = pcall(JsonLib.decode, contents)
     if not decodedOk then
         print_log("Cannot decode save file `" .. path .. "`: " .. tostring(snapshot))
+        Message:new("Failed to load game", 4)
         return false
     end
 
     local restoredOk, restoredError = pcall(restoreSnapshot, snapshot)
     if not restoredOk then
         print_log("Cannot load save file `" .. path .. "`: " .. tostring(restoredError))
+        Message:new("Failed to load game", 4)
         return false
     end
 
     print_log("Game loaded: " .. path)
+    Message:new("Game loaded", 4)
     return true
 end
 

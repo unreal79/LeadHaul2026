@@ -24,6 +24,7 @@ pi = math.pi
 
 font_iosevkaCharon12 = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 12)
 font_iosevkaCharon16 = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 16)
+font_iosevkaCharon18 = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 18)
 font_iosevkaCharon32 = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 32)
 
 require("libs.errorhandler")
