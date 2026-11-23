@@ -84,9 +84,13 @@ end
 function MenuSlider.drawLabel(self)
     local stringHeight = 22
     local labelOffset = 10
+    local label = self.label
+    if type(label) == "table" then
+        label = get_localized(label)
+    end
 
     lg.setColor(1,1,1)
-    lg.printf(self.label, self.x + self.w + labelOffset,self.y + (self.h - stringHeight) * .5, self.w, "left")
+    lg.printf(label, self.x + self.w + labelOffset,self.y + (self.h - stringHeight) * .5, self.w, "left")
 end
 
 

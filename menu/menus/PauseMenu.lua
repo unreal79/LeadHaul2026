@@ -18,9 +18,9 @@ local menu = {
     state = "paused",
 
     elements = {
-        MenuButton:new(resume, "Resume", "center",160),
-        MenuButton:new(returnToMainMenu, "Exit level", "center",195),
-        MenuText:new("Paused", {219 / 255,244 / 255,252 / 255}, "center",80, "center", 0, 2,2),
+        MenuButton:new(resume, t.continue, "center",160),
+        MenuButton:new(returnToMainMenu, t.exit_level, "center",195),
+        MenuText:new(t.paused, {219 / 255,244 / 255,252 / 255}, "center",80, "center", 0, 2,2),
     },
 }
 

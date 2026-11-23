@@ -168,9 +168,15 @@ function Door.open(self)
                 self.openSound:play()
             end
         else
-            local str = "Locked"
-            if type(self.lock) == "string" then
-                str = str..". Come back with a "..self.lock.." key"
+            local keyLabels = {
+                blue = t.key_blue,
+                green = t.key_green,
+                red = t.key_red,
+            }
+            local keyLabel = keyLabels[self.lock]
+            local str = get_localized(t.locked)
+            if keyLabel then
+                str = get_localized(t.locked_with_key, get_localized(keyLabel))
             end
 
             self.lockedSound:play()

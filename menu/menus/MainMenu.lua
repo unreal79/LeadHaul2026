@@ -52,10 +52,10 @@ local menu = {
     elements = {
         MenuImage:new(lg.newImage("assets/hud/logo.png"), 10,10),
 
-        MenuButton:new(loadRecentSave, "Continue", 15,150),
-        MenuButton:new(levelSelect, "Level Select", 15,185),
-        MenuButton:new(goToSettings, "Settings", 15,220),
-        MenuButton:new(quit, "Quit", 15,255),
+        MenuButton:new(loadRecentSave, t.continue, 15,150),
+        MenuButton:new(levelSelect, t.level_select, 15,185),
+        MenuButton:new(goToSettings, t.settings, 15,220),
+        MenuButton:new(quit, t.exit, 15,255),
     },
 
     updateMenu = updateMenu,

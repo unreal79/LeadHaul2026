@@ -48,11 +48,11 @@ function love.errorhandler(msg)
 
     love.graphics.origin()
 
-    local sanitizedmsg = {}
+    local sanitizedmsgs = {}
     for char in msg:gmatch(utf8.charpattern) do
-        table.insert(sanitizedmsg, char)
+        table.insert(sanitizedmsgs, char)
     end
-    sanitizedmsg = table.concat(sanitizedmsg)
+    local sanitizedmsg = table.concat(sanitizedmsgs)
 
     local err = {}
 

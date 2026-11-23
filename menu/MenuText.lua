@@ -31,13 +31,17 @@ end
 function MenuText.drawLabel(self)
     local w = 10^5
     local x = self.align == "center" and self.x - w * .5 * self.sx or self.x
+    local label = self.label
+    if type(label) == "table" then
+        label = get_localized(label)
+    end
 
     local shadowOffset = 2
     lg.setColor(0,0,0, .5)
-    lg.printf(self.label, x + shadowOffset,self.y + shadowOffset, w, self.align, self.r, self.sx,self.sy)
+    lg.printf(label, x + shadowOffset,self.y + shadowOffset, w, self.align, self.r, self.sx,self.sy)
 
     lg.setColor(self.color)
-    lg.printf(self.label, x,self.y, w, self.align, self.r, self.sx,self.sy)
+    lg.printf(label, x,self.y, w, self.align, self.r, self.sx,self.sy)
 end
 
 

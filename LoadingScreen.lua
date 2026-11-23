@@ -1,8 +1,8 @@
 -- Loading screen rendered manually while the game modules and assets initialize.
 local LoadingScreen = {
-    phase = "LOADING",
-    status = "(0/0) loaded",
-    detail = "Preparing module list",
+    phase = t.loading,
+    status = get_localized(t.loading_progress, 0,0),
+    detail = get_localized(t.preparing_module_list),
     progress = 0,
     shouldQuit = false,
     requireCurrent = 0,
@@ -78,7 +78,7 @@ local function drawStatus(width, height, status, detail, progress)
 
     lg.setFont(font_iosevkaCharon32)
     lg.setColor(TEXT_COLOR)
-    lg.printf("Loding...", 0, centerY - 24, width, "center")
+    lg.printf(get_localized(t.loading), 0, centerY - 24, width, "center")
 
     lg.setColor(MUTED_COLOR)
     lg.printf(status, 0, centerY + 30, width, "center")
@@ -114,7 +114,8 @@ local function drawProgress(width, height, phase, progress)
 
     lg.setFont(font_iosevkaCharon32)
     lg.setColor(MUTED_COLOR)
-    lg.print(phase, barX, barY - 40)
+    local phaseLabel = type(phase) == "table" and get_localized(phase) or phase
+    lg.print(phaseLabel, barX, barY - 40)
     lg.printf(floor(progress * 100 + 0.5) .. "%", barX, barY - 40, barWidth, "right")
 
     lg.setColor(TRACK_COLOR)
@@ -145,7 +146,7 @@ end
 
 --- Returns the loading status text exposed by FileHandler progress callbacks.
 local function formatStatus(current, total)
-    return "(" .. current .. "/" .. total .. ") loaded"
+    return get_localized(t.loading_progress, current,total)
 end
 
 
@@ -174,9 +175,9 @@ end
 
 --- Resets the loading display and presents its initial state immediately.
 function LoadingScreen:begin()
-    self.phase = "LOADING"
+    self.phase = t.loading
     self.status = formatStatus(0, 0)
-    self.detail = "Preparing module list"
+    self.detail = get_localized(t.preparing_module_list)
     self.progress = 0
     self.shouldQuit = false
     self.requireCurrent = 0
@@ -192,7 +193,7 @@ function LoadingScreen:fileLoaded(current, total, path)
     local fraction = total > 0 and current / total or 0
     self.requireCurrent = current
     self.requireTotal = total
-    self.phase = "LOADING"
+    self.phase = t.loading
 
     if self.initTotal > 0 then
         local combinedCurrent = self.requireCurrent + self.initCurrent
@@ -204,7 +205,7 @@ function LoadingScreen:fileLoaded(current, total, path)
         self.progress = clampUnit(fraction * REQUIRE_WEIGHT)
     end
 
-    self.detail = path or "Preparing module list"
+    self.detail = path or get_localized(t.preparing_module_list)
     return self:present()
 end
 
@@ -213,7 +214,7 @@ end
 function LoadingScreen:prepareInit(total)
     self.initCurrent = 0
     self.initTotal = total
-    self.phase = "LOADING"
+    self.phase = t.loading
 
     local combinedTotal = self.requireTotal + self.initTotal
     local combinedCurrent = self.requireCurrent + self.initCurrent
@@ -225,7 +226,7 @@ function LoadingScreen:prepareInit(total)
         self.progress = 1
     end
 
-    self.detail = "Preparing game systems"
+    self.detail = get_localized(t.preparing_game_systems)
     return self:present()
 end
 
@@ -234,13 +235,13 @@ end
 function LoadingScreen:beforeScriptInit(current, total, path)
     self.initCurrent = current
     self.initTotal = total
-    self.phase = "LOADING"
+    self.phase = t.loading
 
     local combinedCurrent = self.requireCurrent + self.initCurrent
     local combinedTotal = self.requireTotal + self.initTotal
     self.status = formatStatus(combinedCurrent, combinedTotal)
     self.progress = combinedTotal > 0 and clampUnit(combinedCurrent / combinedTotal) or 1
-    self.detail = path or "Preparing game systems"
+    self.detail = path or get_localized(t.preparing_game_systems)
     return self:present()
 end
 
@@ -249,13 +250,13 @@ end
 function LoadingScreen:scriptInitialized(current, total, path)
     self.initCurrent = current
     self.initTotal = total
-    self.phase = "LOADING"
+    self.phase = t.loading
 
     local combinedCurrent = self.requireCurrent + self.initCurrent
     local combinedTotal = self.requireTotal + self.initTotal
     self.status = formatStatus(combinedCurrent, combinedTotal)
     self.progress = combinedTotal > 0 and clampUnit(combinedCurrent / combinedTotal) or 1
-    self.detail = path or "Preparing game systems"
+    self.detail = path or get_localized(t.preparing_game_systems)
     return self:present()
 end
 

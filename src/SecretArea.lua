@@ -31,7 +31,7 @@ function SecretArea.checkForPlayer(self)
 
         SecretArea.secretsFound = SecretArea.secretsFound + 1
 
-        Message:new("Secret revealed!")
+        Message:new(get_localized(t.secret_revealed))
         self.sound:play()
     end
 end

@@ -68,6 +68,15 @@ local function returnToMainMenu()
     Game.state = "mainmenu"
 end
 
+local function updateMenu(self)
+    self.elements.level1Button.label = get_localized(t.level_number, 1)
+    self.elements.level2Button.label = get_localized(t.level_number, 2)
+    self.elements.level3Button.label = get_localized(t.level_number, 3)
+    self.elements.level4Button.label = get_localized(t.level_number, 4)
+    self.elements.level5Button.label = get_localized(t.level_number, 5)
+end
+
+
 local x = 15
 local y = 100
 local w,h = 75,30
@@ -76,17 +85,19 @@ local menu = {
     state = "levelselect",
 
     elements = {
-        MenuButton:new(returnToMainMenu, "Back", x, 360 - 25 - x),
+        backButton = MenuButton:new(returnToMainMenu, t.back, x, 360 - 25 - x),
 
-        MenuButton:new(e1m1, "Level 1", x, y, w,h),
-        MenuButton:new(e1m2, "Level 2", x + (w + spacing), y, w,h),
-        MenuButton:new(e1m3, "Level 3", x + (w + spacing) * 2, y, w,h),
-        MenuButton:new(e1m4, "Level 4", x + (w + spacing) * 0, y + h + spacing, w,h),
-        MenuButton:new(e1m5, "Level 5", x + (w + spacing) * 1, y + h + spacing, w,h),
-        MenuButton:new(e1m6, "Final", x + (w + spacing) * 2, y + h + spacing, w,h),
+        level1Button = MenuButton:new(e1m1, get_localized(t.level_number, 1), x, y, w,h),
+        level2Button = MenuButton:new(e1m2, get_localized(t.level_number, 2), x + (w + spacing), y, w,h),
+        level3Button = MenuButton:new(e1m3, get_localized(t.level_number, 3), x + (w + spacing) * 2, y, w,h),
+        level4Button = MenuButton:new(e1m4, get_localized(t.level_number, 4), x + (w + spacing) * 0, y + h + spacing, w,h),
+        level5Button = MenuButton:new(e1m5, get_localized(t.level_number, 5), x + (w + spacing) * 1, y + h + spacing, w,h),
+        finalButton = MenuButton:new(e1m6, t.final_level, x + (w + spacing) * 2, y + h + spacing, w,h),
 
-        MenuText:new("Level select", {219 / 255,244 / 255,252 / 255}, x + spacing,40, "left", 0, 2,2),
+        title = MenuText:new(t.level_select, {219 / 255,244 / 255,252 / 255}, x + spacing,40, "left", 0, 2,2),
     },
+
+    updateMenu = updateMenu,
 }
 
 menu_levelselect = menu

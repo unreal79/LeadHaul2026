@@ -33,21 +33,35 @@ local function setAimSensitivity(sensitivity)
 end
 
 
+--- Switches between the available interface languages.
+local function switchLanguage()
+    language = language % #t.language_name + 1
+end
+
+
+--- Updates dynamic labels and keeps the main-menu camera movement.
+local function updateMenu(self)
+    self.elements.languageButton.label = get_localized(t.language) .. ": " .. get_localized(t.language_name)
+    menu_main.updateMenu(self)
+end
+
+
 local x = 15
 local menu = {
     state = "settings",
 
     elements = {
-        MenuButton:new(toggleFullscreen, "Fullscreen", x,150),
-        MenuSlider:new(setResolutionScale, "Resolution scale", x,185, nil,nil, .1, 1),
-        MenuSlider:new(setAudioVolume, "Audio volume", x,220, nil,nil, .1, 1),
-        MenuSlider:new(setAimSensitivity, "Aim sensitivity", x,255, nil,nil, .05, .5),
-        MenuButton:new(returnToMainMenu, "Back", x,360 - 25 - x),
+        MenuButton:new(toggleFullscreen, t.full_screen, x,150),
+        MenuSlider:new(setResolutionScale, t.resolution_scale, x,185, nil,nil, .1, 1),
+        MenuSlider:new(setAudioVolume, t.master_volume, x,220, nil,nil, .1, 1),
+        MenuSlider:new(setAimSensitivity, t.aim_sensitivity, x,255, nil,nil, .05, .5),
+        languageButton = MenuButton:new(switchLanguage, get_localized(t.language), x,290),
+        MenuButton:new(returnToMainMenu, t.back, x,360 - 25 - x),
 
-        MenuText:new("Settings", {219/255, 244/255, 252/255}, x,40, "left", 0, 2,2),
+        MenuText:new(t.settings, {219/255, 244/255, 252/255}, x,40, "left", 0, 2,2),
     },
 
-    updateMenu = menu_main.updateMenu,
+    updateMenu = updateMenu,
 }
 
 menu_settings = menu

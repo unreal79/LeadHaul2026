@@ -30,11 +30,11 @@ local menu = {
 
     elements = {
         MenuRect:new({0,0,0,.3}, 0,80,640,30),
-        MenuButton:new(loadRecentSave, "Restart", "center",160),
-        MenuButton:new(pistolStart, "Pistol start", "center",195),
-        MenuButton:new(returnToMainMenu, "Return to main menu", "center",230),
+        MenuButton:new(loadRecentSave, t.restart, "center",160),
+        MenuButton:new(pistolStart, t.pistol_start, "center",195),
+        MenuButton:new(returnToMainMenu, t.return_to_main_menu, "center",230),
 
-        MenuText:new("You are dead", {215 / 255,45 / 255,45 / 255}, "center",80, "center", 0, 2,2),
+        MenuText:new(t.game_over, {215 / 255,45 / 255,45 / 255}, "center",80, "center", 0, 2,2),
     },
 }
 

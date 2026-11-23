@@ -77,6 +77,15 @@ local PRESET_ORDER = {
     "Ultra",
 }
 
+local PRESET_LABELS = {
+    ["AO Off"] = t.ao_off,
+    ["Very Low"] = t.ao_very_low,
+    ["Low"] = t.ao_low,
+    ["Medium"] = t.ao_medium,
+    ["High"] = t.ao_high,
+    ["Ultra"] = t.ao_ultra,
+}
+
 -- Physical keys (scancodes) that switch presets, so the binding also works on a non-latin layout.
 local PRESET_NEXT_SCANCODE = "]"
 local PRESET_PREVIOUS_SCANCODE = "["
@@ -310,7 +319,8 @@ function SSAOClass.setPreset(self, name)
             self.presetMessage:destroy()
         end
 
-        self.presetMessage = Message:new("Ambient occlusion: " .. name, 1.5)
+        local presetLabel = get_localized(PRESET_LABELS[name])
+        self.presetMessage = Message:new(get_localized(t.ambient_occlusion, presetLabel), 1.5)
     end
 
     return true
