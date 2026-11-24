@@ -2,9 +2,11 @@
 
 ## Project goal
 
-The goal of this project is to create a 3D game using Love2D with efficient collision detection, physics, and rendering systems, while maintaining modular and reusable code for various game entities and mechanics.
+The goal of this project is to create a 3D shooter game using Love2D with efficient collision detection, physics, and rendering systems, while maintaining modular and reusable code for various game entities and mechanics.
 
-### Some technologies
+The game aims to keep 60 frames per second for smooth gameplay even on low-end hardware (like integrated graphics or older GPUs) by optimizing rendering, physics, and collision detection.
+
+### Some features
 
 - **Lighting**: Dynamic point lights are managed by `Lighting.lua` and uploaded to the shared g3d shader.
 - **SSAO**: Screen-space ambient occlusion adds contact shadows to the 3D scene. Several presets are available.
@@ -15,6 +17,7 @@ The goal of this project is to create a 3D game using Love2D with efficient coll
 - **Flat shadows under enemies and pickups**: Lightweight ground shadows are rendered as flat geometry slightly above the ground to avoid z-fighting.
 - **Save system**: Handles saving and loading game state, including player progress, entities, and global flags, using JSON files.
 - **Load screen**: Displays a loading screen while the game loads assets.
+- **Localization**: Displays in-game text in the player's selected language, with support for English and Russian translations.
 
 ## Project structure
 
@@ -47,6 +50,7 @@ Each file is a self-contained module loaded by the file-priority system in `main
 | `Interactable.lua` | Levers and end-switches that set flags or trigger level completion |
 | `Juice.lua` | Camera juice effects: screen shake, tilt rotation, zoom scale |
 | `Lighting.lua` | Dynamic point light manager that uploads scene lights to the shared g3d shader |
+| `Localization.lua` | EN/RU player-facing translations and `get_localized()` formatting helper |
 | `Menu.lua` | Menu system: manages menus keyed by game state, updates and draws the active one |
 | `MenuButton.lua` | 9-slice button widget with hover state and click callback |
 | `MenuImage.lua` | Static image element for menus |
@@ -104,7 +108,7 @@ Each subdirectory contains data-table definitions loaded at startup.  The local 
 ### Save and load
 
 - `src/Persistence.lua` uses `JsonLib` (`libs/json.lua`) to write versioned JSON snapshots. Do not execute saved data as Lua and do not serialise raw LÖVE resources such as `Image`, `Source`, `Shader`, `Mesh`, or `Canvas`.
-- `F1` calls `Persistence:save()` and writes the default `savegames/quicksave.json`; `F2` calls `Persistence:load()` and recreates the saved level before restoring runtime state. Menu saves such as `Level start` use the same JSON format and automatically receive the `.json` suffix.
+- `F1` calls `Persistence:save()` and writes the default `savegames/quicksave.json`; `F2` calls `Persistence:load()` and recreates the saved level before restoring runtime state. Menu saves such as `level_start` use the same JSON format and automatically receive the `.json` suffix.
 - A save snapshot contains the current level, game state, player state, active level entities, timers and animation state, entity/global definition references, flags, kill/secret counters, visual settings, `Juice`, and bullet-hole decals.
 - Objects with GPU/audio resources are reconstructed through their normal constructors. Their plain mutable state is restored afterward, while derived child objects (`Sprite`, `CollisionBox`, `FlatShadow`, sounds, models, and parent links) are rebuilt or finalised by the existing runtime classes.
 - Saved references and arrays use tagged JSON values (`table`, `entity`, `global`, `animation`) because runtime instances contain cycles and resource userdata that the JSON library cannot encode directly.
@@ -117,6 +121,9 @@ Each subdirectory contains data-table definitions loaded at startup.  The local 
 - Extend `STATE_SKIP_KEYS`, `encodeValue()`, `decodeValue()`, or the global-reference registry when the entity owns non-JSON LÖVE resources, cycles, or a new global object-definition family.
 - Add any entity-specific counters, lists, maps, or singleton state that is not derivable from the level and constructors to the snapshot, then restore it after the entities are rebuilt.
 - Test both a same-level save/load and a load from a different level. Verify that every new entity survives the round trip with its constructor side effects, visual resources, collision state, timers, and references intact.
+
+### Localization
+`src/Localization.lua` stores EN/RU text in `t` and exposes `get_localized(key, ...)`; use translation keys for player-facing text and retain existing keys.
 
 ### Scaling & resolution
 
@@ -404,6 +411,8 @@ Presets only touch the sampling fields — `aoRadius`, `distanceFalloff`, `inten
 - Changing `aoSamples` / `denoiseSamples` recompiles that shader on the spot, so presets are cheap but a
   rapid key-repeat would stutter — hence the auto-repeat filter in `Input:isScancodePressed`.
 - FXAA 3.11 runs in `Hud.drawScreen()` after bloom and SSAO compositing.
+
+**Documentation maintenance**: Whenever project functionality, structure, conventions, formats, or validation steps change, update this file so the instructions remain accurate.
 
 ## FXAA shader (`assets/shaders/FXAA_311.glsl`)
 Love2D GLSL fragment shader. Entry: `vec4 effect(vec4 color, Image texture, vec2 uv, vec2 screen_coords)`.

@@ -9,7 +9,7 @@ local function continue()
     else
         Game.state = "playing"
         World:loadLevel(World.nextlevel)
-        Persistence:save("Level start")
+        Persistence:save("level_start")
     end
     lm.setPosition(lg.getWidth() / 2, lg.getHeight() / 2)
 end

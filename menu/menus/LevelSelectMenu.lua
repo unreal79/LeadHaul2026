@@ -68,6 +68,7 @@ local function returnToMainMenu()
     Game.state = "mainmenu"
 end
 
+
 local function updateMenu(self)
     self.elements.level1Button.label = get_localized(t.level_number, 1)
     self.elements.level2Button.label = get_localized(t.level_number, 2)

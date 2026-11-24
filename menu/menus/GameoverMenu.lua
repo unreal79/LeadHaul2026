@@ -5,7 +5,7 @@ local file = {priority = 15}
 --- Loads the most recent level-start save and starts playing.
 local function loadRecentSave()
     Game.state = "playing"
-    Persistence:load("Level start")
+    Persistence:load("level_start")
     lm.setPosition(lg.getWidth() / 2, lg.getHeight() / 2)
 end
 
@@ -13,9 +13,9 @@ end
 --- Resets player to pistol-start state and restarts from the current level.
 local function pistolStart()
     Game.state = "playing"
-    Persistence:load("Level start")
+    Persistence:load("level_start")
     Player:setToStartState()
-    Persistence:save("Level start")
+    Persistence:save("level_start")
 end
 
 
