@@ -8,9 +8,29 @@ local function resume()
 end
 
 
+--- Opens the settings screen and remembers the pause menu as the return state.
+local function openSettings()
+    settingsReturnState = "paused"
+    Game.state = "settings"
+end
+
+
 --- Transitions the game state back to the main menu.
 local function returnToMainMenu()
     Game.state = "mainmenu"
+end
+
+
+--- Returns to gameplay when Escape is pressed in the pause menu.
+local function updateMenu(self)
+    if pauseMenuOpenedThisFrame then
+        pauseMenuOpenedThisFrame = false
+        return
+    end
+
+    if Controller:toggledPause() then
+        resume()
+    end
 end
 
 
@@ -19,9 +39,12 @@ local menu = {
 
     elements = {
         MenuButton:new(resume, t.continue, "center",160),
-        MenuButton:new(returnToMainMenu, t.exit_level, "center",195),
+        MenuButton:new(openSettings, t.settings, "center",195),
+        MenuButton:new(returnToMainMenu, t.exit_level, "center",230),
         MenuText:new(t.paused, {219 / 255,244 / 255,252 / 255}, "center",80, "center", 0, 2,2),
     },
+
+    updateMenu = updateMenu,
 }
 
 menu_pause = menu

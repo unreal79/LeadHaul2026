@@ -113,7 +113,6 @@ function Input:isPressed(key)
     local keys = Input:asKeyList(key)
 
     for i, p in pairs(self.presses) do
-        local p = self.presses[i]
         if Input:matchesAnyKey(keys, p.key) then
             return true
         end

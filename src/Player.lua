@@ -574,6 +574,7 @@ end
 --- Transitions the game to the paused state when the pause key is pressed.
 function Player.pause(self)
     if Controller:toggledPause() then
+        pauseMenuOpenedThisFrame = true
         Game.state = "paused"
     end
 end

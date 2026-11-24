@@ -22,8 +22,9 @@ local function quit()
 end
 
 
---- Opens the settings screen.
+--- Opens the settings screen and remembers the main menu as the return state.
 local function goToSettings()
+    settingsReturnState = "mainmenu"
     Game.state = "settings"
 end
 

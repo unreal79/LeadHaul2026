@@ -1,6 +1,8 @@
 -- Settings menu: audio, video, aim, language, and SSAO controls.
 local file = {priority = 15}
 
+settingsReturnState = "mainmenu"
+
 
 --- Toggles fullscreen mode on or off.
 local function toggleFullscreen()
@@ -10,9 +12,9 @@ local function toggleFullscreen()
 end
 
 
---- Transitions the game state back to the main menu.
-local function returnToMainMenu()
-    Game.state = "mainmenu"
+--- Returns to the menu from which settings were opened.
+local function returnToPreviousMenu()
+    Game.state = settingsReturnState or "mainmenu"
 end
 
 
@@ -149,6 +151,11 @@ end
 
 --- Updates dynamic labels and keeps the main-menu camera movement.
 local function updateMenu(self)
+    if Controller:toggledPause() then
+        returnToPreviousMenu()
+        return
+    end
+
     Settings:syncMenu()
     self.elements.languageButton.label = get_localized(t.language) .. ": " .. get_localized(t.language_name)
     self.elements.maxFpsSlider.label = get_localized(t.max_fps) .. ": " .. tostring(Settings.data.maxFPS)
@@ -193,7 +200,7 @@ local menu = {
         bloomButton = MenuButton:new(toggleBloom, "Bloom: On", rightX,255, rightW,25),
         normalMappingButton = MenuButton:new(toggleNormalMapping, "Normal mapping: On", rightX,290, rightW,25),
 
-        MenuButton:new(returnToMainMenu, t.back, x,320),
+        MenuButton:new(returnToPreviousMenu, t.back, x,320),
     },
 
     updateMenu = updateMenu,
