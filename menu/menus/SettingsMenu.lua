@@ -159,7 +159,7 @@ local menu = {
     state = "settings",
 
     elements = {
-        MenuText:new(t.settings, {219/255, 244/255, 252/255}, x,40, "left", 0, 1.3,1.3),
+        MenuText:new(t.settings, {219/255, 244/255, 252/255}, x,10, "left", 0, 1.3,1.3),
 
         languageButton = MenuButton:new(switchLanguage, get_localized(t.language), x,80),
         MenuButton:new(toggleFullscreen, t.full_screen, x,150),
@@ -175,7 +175,7 @@ local menu = {
         bloomButton = MenuButton:new(toggleBloom, "Bloom: On", rightX,255, rightW,25),
         normalMappingButton = MenuButton:new(toggleNormalMapping, "Normal mapping: On", rightX,290, rightW,25),
 
-        MenuButton:new(returnToMainMenu, t.back, x,360 - 25 - x),
+        MenuButton:new(returnToMainMenu, t.back, x,320),
     },
 
     updateMenu = updateMenu,

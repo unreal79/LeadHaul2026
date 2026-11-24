@@ -5,7 +5,7 @@ function love.conf(t)
     end
 
     t.identity = "Lead haul 2026"
-    t.title = "Lead haul 2026"
+    t.title = "Lead Haul 2026"
     t.console = true
     t.window.vsync = true
     t.window.depth = 16
@@ -18,4 +18,12 @@ function love.conf(t)
     t.version = "11.5" -- minimum required LÖVE version
     t.window.highdpi = true -- enable high DPI mode for better scaling
     t.window.usedpiscale = true -- use high DPI scaling
+
+    MAX_LIGHTS = 32
+    AMBIENT_COLOR = {0.14, 0.13, 0.15} -- Ambient colour for the whole level (acts as scene-wide minimum brightness).
+    FOG_COLOR = {170/255, 200/255, 230/255} -- light blue atmospheric fog
+    FOG_NEAR = 2.0
+    FOG_FAR = 32.0
+    FOG_DENSITY = 0.85
+    NORMAL_MAP_STRENGTH = 1.0
 end

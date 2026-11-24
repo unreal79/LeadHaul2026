@@ -29,8 +29,8 @@ function Message.draw(self)
     if not Message.list or #Message.list == 0 then return end
 
     local w, h = Screen.width, Screen.height
-    local scaleX = 3 * Screen.width / Screen.baseWidth
-    local scaleY = 3 * Screen.height / Screen.baseHeight
+    local scaleX = UI_SCALE * Screen.width / Screen.baseWidth
+    local scaleY = UI_SCALE * Screen.height / Screen.baseHeight
     local spacing = 14 * scaleY
 
     lg.setFont(Message.font)
