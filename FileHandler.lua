@@ -5,9 +5,10 @@ local flagAfterName = "renderAfter" -- The flag used to determine if a script sh
 
 
 --- Loads all Lua files in the listed directories and reports progress after each file.
---- @param list any # Directories to search recursively for Lua files.
+--- @param list table # Directories to search recursively for Lua files.
+--- @param ignoreList table # List of Lua files to ignore during requiring.
 --- @param onProgress any # Optional callback receiving (current, total, sourcePath) after each file is required.
-function handler:requireFiles(list, onProgress)
+function handler:requireFiles(list, ignoreList, onProgress)
     local files = {} -- all Lua files collected from the directories
 
     local function collectFiles(currentDir)
@@ -18,7 +19,17 @@ function handler:requireFiles(list, onProgress)
             local itemPath = currentDir .. "/" .. item
 
             if item:sub(-4) == ".lua" then
-                table.insert(files, itemPath:sub(1, -5))
+                local ignore = false
+                for j = 1, #ignoreList do
+                    if item == ignoreList[j] then
+                        ignore = true
+                        break
+                    end
+                end
+
+                if not ignore then
+                    table.insert(files, itemPath:sub(1, -5))
+                end
             else
                 collectFiles(itemPath)
             end

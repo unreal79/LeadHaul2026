@@ -20,7 +20,7 @@ end
 
 
 --- Resets the scene canvas to render resolution.
-function Screen.setResolutionScale(self)
+function Screen.setCanvas(self)
     self.width = base_res_x
     self.height = base_res_y
 

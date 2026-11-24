@@ -36,6 +36,7 @@ require("src/Localization")
 io.popen("chcp 65001") -- set console code page to UTF-8
 set_UI_language() -- switch to English (United States) for error messages
 
+Tick = require("libs.tick")
 g3d = require("g3d")
 Webp = require("libs.love-webp") -- DLLs
 JsonLib = require("libs.json")
@@ -62,6 +63,7 @@ audioSources = {}
 
 
 function love.load()
+    Tick.rate = 1 / 60 -- default tick rate: 60 FPS
     lg.setDefaultFilter("nearest", "nearest", 8)
     love.window.setFullscreen(true)
 
@@ -71,6 +73,7 @@ function love.load()
     end
 
     local requireComplete = FileHandler:requireFiles({"src", "libs", "menu", "objects"},
+        {"tick.lua"},
         function(current, total, path) -- callback for file loading progress
             return LoadingScreen:fileLoaded(current, total, path)
         end

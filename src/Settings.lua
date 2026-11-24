@@ -31,6 +31,8 @@ function Settings.getDefaults(self)
         version = SETTINGS_VERSION,
         language = 1,
         fullscreen = lw.getFullscreen(),
+        maxFPS = 60,
+        vsync = true,
         masterVolume = .5,
         musicVolume = .5,
         aimSensitivity = 0.25,
@@ -82,6 +84,8 @@ function Settings.load(self)
     end
 
     self.data.fullscreen = self.data.fullscreen == true
+    self.data.vsync = self.data.vsync == true
+    self.data.maxFPS = max(30, min(240, floor(tonumber(self.data.maxFPS) or 60)))
     self.data.masterVolume = max(0, min(1, tonumber(self.data.masterVolume) or .5))
     self.data.musicVolume = max(0, min(1, tonumber(self.data.musicVolume) or .5))
     self.data.aimSensitivity = max(.05, min(.5, tonumber(self.data.aimSensitivity) or .25))
@@ -93,9 +97,7 @@ function Settings.load(self)
 
     self.data.version = SETTINGS_VERSION
 
-    if decoded.resolutionScale ~= nil then
-        self:save()
-    end
+    self:save()
 
     return true
 end
@@ -103,8 +105,6 @@ end
 
 --- Writes the independent JSON settings profile.
 function Settings.save(self)
-    self.data.resolutionScale = nil
-
     local encodedOk, encoded = pcall(JsonLib.encode, self.data)
     if not encodedOk then
         print_log("Cannot encode settings file: " .. tostring(encoded))
@@ -129,6 +129,9 @@ function Settings.syncMenu(self)
 
     local elements = menu_settings.elements
 
+    if elements.maxFpsSlider then
+        elements.maxFpsSlider.value = max(0, min(1, (self.data.maxFPS - 30) / (240 - 30)))
+    end
     if elements.masterVolumeSlider then
         elements.masterVolumeSlider.value = self.data.masterVolume
     end
@@ -157,8 +160,11 @@ end
 --- Applies the independent profile to all runtime subsystems.
 function Settings.apply(self)
     lw.setFullscreen(self.data.fullscreen)
+    lw.setVSync(self.data.vsync and 1 or 0)
+    vsync_enabled = self.data.vsync
+    Tick.rate = 1 / self.data.maxFPS
 
-    Screen:setResolutionScale()
+    Screen:setCanvas()
 
     la.setVolume(self.data.masterVolume)
 
@@ -207,6 +213,26 @@ end
 --- Stores and saves the fullscreen setting.
 function Settings.setFullscreen(self, value)
     return self:setValue("fullscreen", value)
+end
+
+
+--- Stores and saves the maximum frame rate.
+function Settings.setMaxFPS(self, value)
+    value = max(30, min(240, floor(tonumber(value) or 60)))
+    Tick.framerate = value
+    return self:setValue("maxFPS", value)
+end
+
+
+--- Stores and saves the vertical synchronization setting.
+function Settings.setVSync(self, value)
+    if type(value) ~= "boolean" then
+        return false
+    end
+
+    lw.setVSync(value and 1 or 0)
+    vsync_enabled = value
+    return self:setValue("vsync", value)
 end
 
 

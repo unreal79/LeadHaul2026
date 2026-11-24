@@ -62,6 +62,10 @@ t = {
         [1] = "Maximum FPS",
         [2] = "Максимум FPS",
     },
+    vsync = {
+        [1] = "V-sync",
+        [2] = "Вертикальная синхронизация",
+    },
     anti_aliasing = {
         [1] = "Anti-aliasing (nearest)",
         [2] = "Сглаживание (nearest)",
