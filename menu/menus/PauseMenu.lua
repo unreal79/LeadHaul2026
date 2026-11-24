@@ -23,6 +23,8 @@ end
 
 --- Returns to gameplay when Escape is pressed in the pause menu.
 local function updateMenu(self)
+    Player:parentCamera()
+
     if pauseMenuOpenedThisFrame then
         pauseMenuOpenedThisFrame = false
         return

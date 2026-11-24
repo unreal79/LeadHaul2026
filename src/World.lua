@@ -158,10 +158,6 @@ function World.loadLevel(self, level)
     end
 
     Player.keys = {}
-
-    local fullScreen = lw.getFullscreen()
-    lw.setFullscreen(not fullScreen)
-    lw.setFullscreen(fullScreen)
 end
 
 

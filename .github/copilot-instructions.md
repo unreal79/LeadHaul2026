@@ -18,6 +18,7 @@ The game aims to keep 60 frames per second for smooth gameplay even on low-end h
 - **Save system**: Handles saving and loading game state, including player progress, entities, and global flags, using JSON files.
 - **Load screen**: Displays a loading screen while the game loads assets.
 - **Localization**: Displays in-game text in the player's selected language, with support for English and Russian translations.
+- **Settings**: In-game settings menu for adjusting audio, graphics, and control preferences.
 
 ## Project structure
 
