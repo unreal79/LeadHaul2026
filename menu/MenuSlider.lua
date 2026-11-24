@@ -8,7 +8,7 @@ MenuSlider = {list = {}}
 
 
 --- Creates a slider with label, range, step size, and a value-change callback.
-function MenuSlider:new(func, label, x,y,w,h, steps, defaultValue, minValue, maxValue)
+function MenuSlider:new(func, label, x,y,w,h, steps, defaultValue, minValue, maxValue, labelOffset, labelWidth)
     local inst = Class:init(MenuSlider)
 
     inst.func = func
@@ -20,6 +20,8 @@ function MenuSlider:new(func, label, x,y,w,h, steps, defaultValue, minValue, max
     inst.steps = steps or 0.0001
     inst.minValue = minValue
     inst.maxValue = maxValue
+    inst.labelOffset = labelOffset
+    inst.labelWidth = labelWidth
 
     inst.value = defaultValue or .5
 
@@ -107,8 +109,11 @@ function MenuSlider.drawLabel(self)
         label = get_localized(label)
     end
 
+    local labelXOffset = self.labelOffset or labelOffset
+    local labelWidth = self.labelWidth or self.w
+
     lg.setColor(1,1,1)
-    lg.printf(label, self.x + self.w + labelOffset,self.y + (self.h - stringHeight) * .5, self.w, "left")
+    lg.printf(label, self.x + self.w + labelXOffset,self.y + (self.h - stringHeight) * .5, labelWidth, "left")
 end
 
 

@@ -22,6 +22,42 @@ t = {
         [1] = "Full screen",
         [2] = "Полный экран",
     },
+    lighting = {
+        [1] = "Lighting",
+        [2] = "Освещение",
+    },
+    fog = {
+        [1] = "Fog",
+        [2] = "Туман",
+    },
+    fxaa = {
+        [1] = "FXAA anti-aliasing",
+        [2] = "Сглаживание FXAA",
+    },
+    ssao = {
+        [1] = "SSAO",
+        [2] = "SSAO",
+    },
+    bloom = {
+        [1] = "Bloom",
+        [2] = "Свечение",
+    },
+    normal_mapping = {
+        [1] = "Normal mapping",
+        [2] = "Карты нормалей",
+    },
+    ssao_preset = {
+        [1] = "SSAO preset",
+        [2] = "Пресет SSAO",
+    },
+    on = {
+        [1] = "On",
+        [2] = "Вкл",
+    },
+    off = {
+        [1] = "Off",
+        [2] = "Выкл",
+    },
     max_fps = {
         [1] = "Maximum FPS",
         [2] = "Максимум FPS",

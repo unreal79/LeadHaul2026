@@ -15,6 +15,15 @@ local SSAO_PRESETS = {
     ["Ultra"] = true,
 }
 
+local SSAO_PRESET_ORDER = {
+    "AO Off",
+    "Very Low",
+    "Low",
+    "Medium",
+    "High",
+    "Ultra",
+}
+
 
 --- Returns default values for the independent settings profile.
 function Settings.getDefaults(self)
@@ -131,6 +140,16 @@ function Settings.syncMenu(self)
         local maxSensitivity = elements.aimSensitivitySlider.maxValue or .5
         elements.aimSensitivitySlider.value = max(0, min(1,
             (self.data.aimSensitivity - minSensitivity) / (maxSensitivity - minSensitivity)))
+    end
+    if elements.ssaoPresetSlider then
+        local presetIndex = 3
+        for i, presetName in ipairs(SSAO_PRESET_ORDER) do
+            if presetName == self.data.ssaoPreset then
+                presetIndex = i - 1
+                break
+            end
+        end
+        elements.ssaoPresetSlider.value = presetIndex / 5
     end
 end
 
