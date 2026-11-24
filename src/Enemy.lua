@@ -11,6 +11,128 @@ local pathGoalDist = .75 -- Distance the destination must move before the path i
 local pathWaypointDist = .3 -- Distance at which a path waypoint counts as reached
 local pathDirs = {{1,0}, {-1,0}, {0,1}, {0,-1}} -- 4-directional BFS neighbours
 local pathBlockedCache = {level = nil, count = -1, tiles = {}} -- Tiles blocked by bars or glass
+local enemyCrowdAvoidDist = 1.1 -- Minimum distance to maintain from other enemies to avoid crowding
+local enemyCrowdStopScale = 1.35 -- Scale factor for the stopping distance when avoiding other enemies
+local enemyCrowdLateralScale = .55 -- Scale factor for lateral movement when avoiding other enemies
+local enemyCrowdYieldTime = .7 -- Time an enemy yields before retrying to move past another enemy
+local enemyCrowdRetryTime = 1.2 -- Time to wait before retrying movement after yielding
+
+
+--- Replaces a direct enemy move with lane steering and timed yielding near crowded enemies.
+local function crowdAvoidEnemyMove(enemy, dx,dz)
+    local desiredLength = math.sqrt(dx * dx + dz * dz)
+
+    if desiredLength < .0001 then
+        enemy.crowdMoveDirX,enemy.crowdMoveDirZ = 0,0
+        return dx,dz
+    end
+
+    local desiredX,desiredZ = dx / desiredLength,dz / desiredLength
+    local lateralX,lateralZ = -desiredZ,desiredX
+
+    enemy.crowdMoveDirX,enemy.crowdMoveDirZ = desiredX,desiredZ
+
+    local previousYieldTimer = enemy.crowdYieldTimer or 0
+    enemy.crowdYieldTimer = max(0, previousYieldTimer - hdt)
+
+    if previousYieldTimer > 0 and enemy.crowdYieldTimer == 0 then
+        enemy.crowdRetryTimer = enemyCrowdRetryTime
+        enemy.pathTimer = 0
+        enemy.path = nil
+        enemy.pathIndex = 1
+    else
+        enemy.crowdRetryTimer = max(0, (enemy.crowdRetryTimer or 0) - hdt)
+    end
+
+    if (enemy.crowdRetryTimer or 0) > 0 then
+        return dx,dz
+    end
+
+    if enemy.crowdYieldTimer > 0 then
+        local moveLength = enemy.speed * hdt
+        local retreatSide = enemy.crowdSide or 1
+        local retreatX = -desiredX * .75 + lateralX * retreatSide * .35
+        local retreatZ = -desiredZ * .75 + lateralZ * retreatSide * .35
+        local retreatLength = math.sqrt(retreatX * retreatX + retreatZ * retreatZ)
+
+        if retreatLength > .0001 then
+            retreatX,retreatZ = retreatX / retreatLength,retreatZ / retreatLength
+        end
+
+        return retreatX * moveLength * .8,retreatZ * moveLength * .8
+    end
+
+    local enemyIndex = 0
+    for i, other in ipairs(Enemy.list) do
+        if other == enemy then
+            enemyIndex = i
+            break
+        end
+    end
+
+    local steerX,steerZ = 0,0
+
+    for i, other in ipairs(Enemy.list) do
+        if other ~= enemy and other.collisionBox then
+            local offsetX,offsetZ = other.x - enemy.x,other.z - enemy.z
+            local distance = math.sqrt(offsetX * offsetX + offsetZ * offsetZ)
+
+            if distance > .0001 and distance < enemyCrowdAvoidDist then
+                local forward = offsetX * desiredX + offsetZ * desiredZ
+                local side = offsetX * lateralX + offsetZ * lateralZ
+                local stopDistance = (enemy.collisionBox.w + other.collisionBox.w) * enemyCrowdStopScale
+
+                if forward > .05 and distance <= stopDistance then
+                    local yield = true
+
+                    if other.crowdMoveDirX then
+                        local directionDot = desiredX * other.crowdMoveDirX + desiredZ * other.crowdMoveDirZ
+
+                        if directionDot < -.25 then
+                            yield = enemyIndex > i
+                        end
+                    end
+
+                    if yield then
+                        enemy.crowdYieldTimer = enemyCrowdYieldTime
+                        enemy.crowdRetryTimer = 0
+                        enemy.crowdSide = side > .05 and -1 or (side < -.05 and 1 or (enemyIndex % 2 == 0 and -1 or 1))
+                        enemy.pathTimer = 0
+                        enemy.path = nil
+                        enemy.pathIndex = 1
+
+                        local moveLength = enemy.speed * hdt
+                        local retreatSide = enemy.crowdSide
+                        local retreatX = -desiredX * .75 + lateralX * retreatSide * .35
+                        local retreatZ = -desiredZ * .75 + lateralZ * retreatSide * .35
+                        local retreatLength = math.sqrt(retreatX * retreatX + retreatZ * retreatZ)
+
+                        if retreatLength > .0001 then
+                            retreatX,retreatZ = retreatX / retreatLength,retreatZ / retreatLength
+                        end
+
+                        return retreatX * moveLength * .8,retreatZ * moveLength * .8
+                    end
+                end
+
+                if forward > -.15 then
+                    local lane = side > .05 and -1 or (side < -.05 and 1 or (enemyIndex % 2 == 0 and -1 or 1))
+                    local strength = (1 - distance / enemyCrowdAvoidDist) * enemyCrowdLateralScale
+                    steerX = steerX + lateralX * lane * strength
+                    steerZ = steerZ + lateralZ * lane * strength
+                end
+            end
+        end
+    end
+
+    local steerLength = math.sqrt(steerX * steerX + steerZ * steerZ)
+    if steerLength > 1 then
+        steerX,steerZ = steerX / steerLength,steerZ / steerLength
+    end
+
+    local moveLength = enemy.speed * hdt
+    return dx + steerX * moveLength,dz + steerZ * moveLength
+end
 
 
 --- Rebuilds and returns the tiles that block movement but not line of sight (bars, glass).
@@ -62,6 +184,7 @@ function Enemy:new(object, x,y,z)
     local inst = Class:init(Enemy, Pawn, {x,y,z, object.w,object.h})
 
     inst.object = object
+    inst.isEnemy = true
 
     for key, value in pairs(object) do
         if type(value) ~= "function" then
@@ -72,14 +195,6 @@ function Enemy:new(object, x,y,z)
     inst.wakeState = inst.state -- The state the enemy will return to when waking up from idle.
     inst.state = "idle" -- Initial state of the enemy.
 
-    inst.isEnemy = true
-    inst.lastKnownX = nil -- Last known player X position
-    inst.lastKnownZ = nil -- Last known player Z position
-    inst.path = nil -- Cached list of tile waypoints around walls
-    inst.pathIndex = 1 -- Current waypoint index in the cached path
-    inst.pathTimer = 0 -- Seconds until the cached path is rebuilt
-    inst.pathGoalX = nil -- Destination X the cached path was built for
-    inst.pathGoalZ = nil -- Destination Z the cached path was built for
     inst.sprite = Sprite:new(nil, x,y,z)
     inst.sprite:setParent(inst)
     inst.sprite.model.fillColor = {1,1,1, 0}
@@ -129,6 +244,17 @@ function Enemy:new(object, x,y,z)
 
     inst.spottedSound = sound_enemySpot:clone()
     inst.spottedSound:setParent(inst)
+
+    inst.lastKnownX = nil -- Last known player X position
+    inst.lastKnownZ = nil -- Last known player Z position
+    inst.path = nil -- Cached list of tile waypoints around walls
+    inst.pathIndex = 1 -- Current waypoint index in the cached path
+    inst.pathTimer = 0 -- Seconds until the cached path is rebuilt
+    inst.pathGoalX = nil -- Destination X the cached path was built for
+    inst.pathGoalZ = nil -- Destination Z the cached path was built for
+    inst.crowdYieldTimer = 0 -- Timer for how long the enemy has been yielding to avoid crowding
+    inst.crowdRetryTimer = 0 -- Timer for how long the enemy waits before retrying movement after yielding
+    inst.crowdSide = random() < .5 and -1 or 1 -- Side to which the enemy will move when avoiding crowding
 
     Enemy.totalCount = Enemy.totalCount + 1
 
@@ -349,6 +475,9 @@ end
 
 --- Moves the enemy, sliding along walls when the direct destination is blocked.
 function Enemy.move(self, dx,dy,dz)
+    dx,dz = crowdAvoidEnemyMove(self, dx,dz)
+    if dx == 0 and dz == 0 then return end
+
     local nx,ny,nz = self.x + dx, self.y + dy, self.z + dz
 
     if not World:isOccluded(nx,nz) then

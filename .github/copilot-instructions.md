@@ -38,7 +38,7 @@ Each file is a self-contained module loaded by the file-priority system in `main
 | `Controller.lua` | Keyboard/mouse input abstraction for player and menu control |
 | `Corpse.lua` | Static enemy corpse sprites with squash-and-stretch spawn animation |
 | `Door.lua` | Sliding doors with key-lock support and exit-door variant |
-| `Enemy.lua` | Base class for all enemies: AI states, hit reactions, death effects |
+| `Enemy.lua` | Base class for all enemies: AI states, hit reactions, death effects, crowd separation and doorway yielding |
 | `Entity.lua` | Base class for all world objects; global entity list and parent hierarchy |
 | `Explosion.lua` | Area-of-effect explosions: damage, particles, shockwave, camera shake |
 | `Fan.lua` | Animated fan that populates the wind map in cardinal directions |
