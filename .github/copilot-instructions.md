@@ -438,20 +438,35 @@ Love2D GLSL fragment shader. Entry: `vec4 effect(vec4 color, Image texture, vec2
 ## Love2D version
 11.5 on Windows 10 x64. Shader language: GLSL 1.20 compatible (Love2D default).
 
-## Lua validation & running the game
+## Lua validation and running the game
 
 ### Check Lua syntax (luac)
 ```powershell
-D:\gamedev\Love2D\Lua5.1\luac.exe -p path\to\file.lua
+& 'D:\gamedev\Love2D\Lua5.1\luac.exe' -p 'path\to\file.lua'
+if ($LASTEXITCODE -ne 0) { throw 'Lua syntax check failed.' }
 ```
-Returns exit code 0 on success, non-zero on syntax error.
-
-### Run the game (Love2D)
-```powershell
-D:\gamedev\Love2D\love-11.5-win64\love.exe .
-```
+Exit code `0` means success; a non-zero exit code means syntax error.
 
 ### Quick syntax check for all Lua files
+Run the command from the project root:
 ```powershell
-Get-ChildItem -Recurse -Filter *.lua | ForEach-Object { D:\gamedev\Love2D\Lua5.1\luac.exe -p $_.FullName }
+$luac = 'D:\gamedev\Love2D\Lua5.1\luac.exe'
+$failed = @()
+
+Get-ChildItem -Recurse -File -Filter *.lua | ForEach-Object {
+  & $luac -p $_.FullName
+  if ($LASTEXITCODE -ne 0) { $failed += $_.FullName }
+}
+
+if ($failed.Count -gt 0) {
+  throw "Lua syntax check failed for:`n$($failed -join "`n")"
+}
+
+Write-Host 'Lua syntax check passed.'
+```
+
+### Run the game (Love2D)
+Run this from the project root:
+```powershell
+& 'D:\gamedev\Love2D\love-11.5-win64\love.exe' '.'
 ```
