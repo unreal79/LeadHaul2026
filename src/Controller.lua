@@ -71,6 +71,7 @@ function Controller.toggleFullscreen(self)
     if Input:isPressed(self.binds.toggleFullscreen) then
         lw.setFullscreen(not lw.getFullscreen())
         print("Fullscreen: "..tostring(lw.getFullscreen()))
+        Settings:setFullscreen(lw.getFullscreen())
     end
 end
 
@@ -80,6 +81,7 @@ function Controller.toggleLighting(self)
     if Input:isScancodePressed(self.binds.toggleLighting[1]) then
         lighting_enabled = not lighting_enabled
         print("Lighting: "..tostring(lighting_enabled))
+        Settings:setVisualSetting("lighting", lighting_enabled)
     end
 end
 
@@ -96,6 +98,7 @@ function Controller.toggleFog(self)
             end
             print("Fog: "..tostring(fog_enabled))
         end
+        Settings:setVisualSetting("fog", fog_enabled)
     end
 end
 
@@ -105,6 +108,7 @@ function Controller.toggleFXAA(self)
     if Input:isPressed(self.binds.toggleFXAA) then
         FXAA_enabled = not FXAA_enabled
         print("FXAA: "..tostring(FXAA_enabled))
+        Settings:setVisualSetting("fxaa", FXAA_enabled)
     end
 end
 
@@ -117,6 +121,7 @@ function Controller.toggleSSAO(self)
             SSAO:invalidate()
         end
         print("SSAO: "..tostring(SSAO_enabled))
+        Settings:setVisualSetting("ssao", SSAO_enabled)
     end
 end
 
@@ -126,6 +131,7 @@ function Controller.toggleBloom(self)
     if Input:isScancodePressed(self.binds.toggleBloom[1]) then
         bloom_enabled = not bloom_enabled
         print("Bloom: "..tostring(bloom_enabled))
+        Settings:setVisualSetting("bloom", bloom_enabled)
     end
 end
 
@@ -135,6 +141,7 @@ function Controller.toggleNormalMapping(self)
     if Input:isScancodePressed(self.binds.toggleNormalMapping[1]) then
         normal_mapping_enabled = not normal_mapping_enabled
         print("Normal mapping: "..tostring(normal_mapping_enabled))
+        Settings:setVisualSetting("normalMapping", normal_mapping_enabled)
     end
 end
 

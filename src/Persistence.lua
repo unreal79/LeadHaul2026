@@ -423,7 +423,7 @@ local function createSnapshot()
     end
 
     local bulletHoles = {}
-    if BulletHoleDecals and BulletHoleDecals.getState then
+    if BulletHoleDecals.getState then
         bulletHoles = BulletHoleDecals:getState()
     end
 
@@ -451,14 +451,6 @@ local function createSnapshot()
         },
         juice = encodeObjectState(Juice, context),
         bulletHoles = bulletHoles,
-        settings = {
-            bloom = bloom_enabled,
-            fog = fog_enabled,
-            fxaa = FXAA_enabled,
-            lighting = lighting_enabled,
-            normalMapping = normal_mapping_enabled,
-            ssao = SSAO_enabled,
-        },
     }
 end
 
@@ -623,13 +615,11 @@ local function getProtectedSounds(registry)
         end
     end
 
-    if Player then
-        sounds[Player.stepSound] = true
-        sounds[Player.deathSound] = true
-        sounds[Player.meleeSound] = true
-        for _, hitSound in pairs(Player.hitSounds or {}) do
-            sounds[hitSound] = true
-        end
+    sounds[Player.stepSound] = true
+    sounds[Player.deathSound] = true
+    sounds[Player.meleeSound] = true
+    for _, hitSound in pairs(Player.hitSounds or {}) do
+        sounds[hitSound] = true
     end
 
     return sounds
@@ -823,24 +813,13 @@ local function restoreSnapshot(snapshot)
         fan:addWind()
     end
 
-    if BulletHoleDecals and BulletHoleDecals.restoreState then
+    if BulletHoleDecals.restoreState then
         BulletHoleDecals:restoreState(snapshot.bulletHoles or {})
     end
 
     applyObjectState(Juice, snapshot.juice, context)
     time = snapshot.time or time
     Game.state = snapshot.gameState or "playing"
-
-    bloom_enabled = snapshot.settings.bloom
-    fog_enabled = snapshot.settings.fog
-    FXAA_enabled = snapshot.settings.fxaa
-    lighting_enabled = snapshot.settings.lighting
-    normal_mapping_enabled = snapshot.settings.normalMapping
-    SSAO_enabled = snapshot.settings.ssao
-
-    if Lighting.shader:hasUniform("fogDensity") then
-        Lighting.shader:send("fogDensity", fog_enabled and FOG_DENSITY or 0)
-    end
 
     if SSAO then
         SSAO:invalidate()

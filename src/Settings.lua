@@ -1,0 +1,237 @@
+-- Independent game-settings profile with JSON save/load.
+local file = {priority = 51}
+
+Settings = {}
+
+local SETTINGS_VERSION = 1
+local SETTINGS_PATH = "settings.json"
+
+local SSAO_PRESETS = {
+    ["AO Off"] = true,
+    ["Very Low"] = true,
+    ["Low"] = true,
+    ["Medium"] = true,
+    ["High"] = true,
+    ["Ultra"] = true,
+}
+
+
+--- Returns default values for the independent settings profile.
+function Settings.getDefaults(self)
+    return {
+        version = SETTINGS_VERSION,
+        fullscreen = lw.getFullscreen(),
+        resolutionScale = 1,
+        masterVolume = .5,
+        aimSensitivity = 0.25,
+        language = 1,
+        lighting = true,
+        fog = true,
+        fxaa = true,
+        ssao = true,
+        bloom = true,
+        normalMapping = true,
+        ssaoPreset = "Medium",
+    }
+end
+
+
+--- Creates the settings singleton and starts with default values.
+function Settings:new()
+    local inst = Class:init(Settings)
+    inst.location = SETTINGS_PATH
+    inst.data = inst:getDefaults()
+
+    return inst
+end
+
+
+--- Loads and validates values from the independent JSON settings profile.
+function Settings.load(self)
+    local contents = lf.read(self.location)
+
+    if not contents then
+        self.data = self:getDefaults()
+        self:save()
+        return true
+    end
+
+    local decodedOk, decoded = pcall(JsonLib.decode, contents)
+    if not decodedOk or type(decoded) ~= "table" or decoded.version ~= SETTINGS_VERSION then
+        self.data = self:getDefaults()
+        self:save()
+        return false
+    end
+
+    local defaults = self:getDefaults()
+    for key, defaultValue in pairs(defaults) do
+        local value = decoded[key]
+
+        if type(value) == type(defaultValue) then
+            self.data[key] = value
+        end
+    end
+
+    self.data.fullscreen = self.data.fullscreen == true
+    self.data.resolutionScale = max(.25, min(1, tonumber(self.data.resolutionScale) or 1))
+    self.data.masterVolume = max(0, min(1, tonumber(self.data.masterVolume) or 1))
+    self.data.aimSensitivity = max(.05, min(.5, tonumber(self.data.aimSensitivity) or .25))
+    self.data.language = max(1, min(#t.language_name, tonumber(self.data.language) or 1))
+
+    if not SSAO_PRESETS[self.data.ssaoPreset] then
+        self.data.ssaoPreset = "Medium"
+    end
+
+    self.data.version = SETTINGS_VERSION
+
+    return true
+end
+
+
+--- Writes the independent JSON settings profile.
+function Settings.save(self)
+    local encodedOk, encoded = pcall(JsonLib.encode, self.data)
+    if not encodedOk then
+        print_log("Cannot encode settings file: " .. tostring(encoded))
+        return false
+    end
+
+    if not lf.write(self.location, encoded) then
+        print_log("Cannot write settings file: " .. self.location)
+        return false
+    end
+
+    print_log("Game settings saved: " .. self.location)
+    return true
+end
+
+
+--- Updates menu slider and button state after settings are loaded.
+function Settings.syncMenu(self)
+    if not menu_settings or not menu_settings.elements then
+        return
+    end
+
+    if menu_settings.resolutionSlider then
+        menu_settings.resolutionSlider.value = max(0, min(1, (self.data.resolutionScale - .25) / .75))
+    end
+    if menu_settings.masterVolumeSlider then
+        menu_settings.masterVolumeSlider.value = self.data.masterVolume
+    end
+    if menu_settings.aimSensitivitySlider then
+        menu_settings.aimSensitivitySlider.value = self.data.aimSensitivity
+    end
+end
+
+
+--- Applies the independent profile to all runtime subsystems.
+function Settings.apply(self)
+    lw.setFullscreen(self.data.fullscreen)
+
+    Screen:setResolutionScale(self.data.resolutionScale)
+
+    la.setVolume(self.data.masterVolume)
+
+    Controller:setAimSensitivity(self.data.aimSensitivity)
+
+    language = self.data.language
+
+    lighting_enabled = self.data.lighting
+    fog_enabled = self.data.fog
+    FXAA_enabled = self.data.fxaa
+    SSAO_enabled = self.data.ssao
+    bloom_enabled = self.data.bloom
+    normal_mapping_enabled = self.data.normalMapping
+
+    if Lighting.shader and Lighting.shader:hasUniform("fogDensity") then
+        Lighting.shader:send("fogDensity", fog_enabled and FOG_DENSITY or 0)
+    end
+
+    SSAO:setPreset(self.data.ssaoPreset, true)
+    SSAO:checkBuffers()
+    SSAO:invalidate()
+
+    lm.setPosition(lg.getWidth() / 2, lg.getHeight() / 2)
+
+    self:syncMenu()
+end
+
+
+--- Stores and saves a setting by its profile key.
+function Settings.setValue(self, key, value)
+    if self.data[key] == nil then
+        return false
+    end
+
+    if self.data[key] == value then
+        return true
+    end
+
+    self.data[key] = value
+    return self:save()
+end
+
+
+--- Stores and saves the fullscreen setting.
+function Settings.setFullscreen(self, value)
+    return self:setValue("fullscreen", value)
+end
+
+
+--- Stores and saves the render resolution scale.
+function Settings.setResolutionScale(self, value)
+    value = max(.25, min(1, tonumber(value) or 1))
+    return self:setValue("resolutionScale", value)
+end
+
+
+--- Stores and saves the master audio volume.
+function Settings.setMasterVolume(self, value)
+    value = max(0, min(1, tonumber(value) or 1))
+    return self:setValue("masterVolume", value)
+end
+
+
+--- Stores and saves the mouse aim sensitivity.
+function Settings.setAimSensitivity(self, value)
+    value = max(.05, min(.5, tonumber(value) or .25))
+    return self:setValue("aimSensitivity", value)
+end
+
+
+--- Stores and saves the interface language.
+function Settings.setLanguage(self, value)
+    value = max(1, min(#t.language_name, tonumber(value) or 1))
+    return self:setValue("language", value)
+end
+
+
+--- Stores and saves the SSAO quality preset.
+function Settings.setSSAOPreset(self, value)
+    if not SSAO_PRESETS[value] then
+        return false
+    end
+
+    return self:setValue("ssaoPreset", value)
+end
+
+
+--- Stores and saves a boolean visual-rendering setting.
+function Settings.setVisualSetting(self, key, value)
+    if self.data[key] == nil or type(value) ~= "boolean" then
+        return false
+    end
+
+    return self:setValue(key, value)
+end
+
+
+--- Initializes the settings singleton after the runtime subsystems.
+function file:init()
+    Settings = Settings:new()
+    Settings:load()
+    Settings:apply()
+end
+
+
+return file

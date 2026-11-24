@@ -6,6 +6,7 @@ local file = {priority = 15}
 local function toggleFullscreen()
     lw.setFullscreen(not lw.getFullscreen())
     lm.setPosition(lg.getWidth() / 2, lg.getHeight() / 2)
+    Settings:setFullscreen(lw.getFullscreen())
 end
 
 
@@ -17,25 +18,31 @@ end
 
 --- Updates the render canvas resolution scale.
 local function setResolutionScale(scale)
-    Screen:setResolutionScale(scale * .75 + .25)
+    local resolutionScale = scale * .75 + .25
+    Screen:setResolutionScale(resolutionScale)
+    SSAO:checkBuffers()
+    Settings:setResolutionScale(resolutionScale)
 end
 
 
 --- Sets the global Love2D audio volume.
 local function setAudioVolume(volume)
     la.setVolume(volume)
+    Settings:setMasterVolume(volume)
 end
 
 
 --- Adjusts the mouse aim sensitivity multiplier.
 local function setAimSensitivity(sensitivity)
-    Controller:setAimSensitivity(sensitivity / 2 + .05)
+    Controller:setAimSensitivity(sensitivity)
+    Settings:setAimSensitivity(sensitivity)
 end
 
 
 --- Switches between the available interface languages.
 local function switchLanguage()
     language = language % #t.language_name + 1
+    Settings:setLanguage(language)
 end
 
 
@@ -52,9 +59,9 @@ local menu = {
 
     elements = {
         MenuButton:new(toggleFullscreen, t.full_screen, x,150),
-        MenuSlider:new(setResolutionScale, t.resolution_scale, x,185, nil,nil, .1, 1),
-        MenuSlider:new(setAudioVolume, t.master_volume, x,220, nil,nil, .1, 1),
-        MenuSlider:new(setAimSensitivity, t.aim_sensitivity, x,255, nil,nil, .05, .5),
+        resolutionSlider = MenuSlider:new(setResolutionScale, t.resolution_scale, x,185, nil,nil, .05, 1),
+        masterVolumeSlider = MenuSlider:new(setAudioVolume, t.master_volume, x,220, nil,nil, .05, .5),
+        aimSensitivitySlider = MenuSlider:new(setAimSensitivity, t.aim_sensitivity, x,255, nil,nil, .025, .25),
         languageButton = MenuButton:new(switchLanguage, get_localized(t.language), x,290),
         MenuButton:new(returnToMainMenu, t.back, x,360 - 25 - x),
 

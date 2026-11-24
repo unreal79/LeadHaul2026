@@ -71,6 +71,7 @@ Each file is a self-contained module loaded by the file-priority system in `main
 | `PushWall.lua` | Secret push-walls that slide away when the player interacts with them |
 | `Screen.lua` | Manages the off-screen render canvas for the 3-D scene |
 | `ScreenShaders.lua` | Screen post-process shader setup (currently pass-through) |
+| `Settings.lua` | Independent JSON profile for fullscreen, resolution, audio, sensitivity, language, visual toggles, and SSAO preset |
 | `SecretArea.lua` | Secret area triggers that track player proximity and update the secrets counter |
 | `Sound.lua` | 3-D positional sound wrapper around Love2D audio sources |
 | `Sprite.lua` | Billboard sprites that always face the camera, with hit-flash support |
@@ -109,7 +110,8 @@ Each subdirectory contains data-table definitions loaded at startup.  The local 
 
 - `src/Persistence.lua` uses `JsonLib` (`libs/json.lua`) to write versioned JSON snapshots. Do not execute saved data as Lua and do not serialise raw LÖVE resources such as `Image`, `Source`, `Shader`, `Mesh`, or `Canvas`.
 - `F1` calls `Persistence:save()` and writes the default `savegames/quicksave.json`; `F2` calls `Persistence:load()` and recreates the saved level before restoring runtime state. Menu saves such as `level_start` use the same JSON format and automatically receive the `.json` suffix.
-- A save snapshot contains the current level, game state, player state, active level entities, timers and animation state, entity/global definition references, flags, kill/secret counters, visual settings, `Juice`, and bullet-hole decals.
+- A gameplay save snapshot contains the current level, game state, player state, active level entities, timers and animation state, entity/global definition references, flags, kill/secret counters, `Juice`, and bullet-hole decals. Gameplay saves do not contain visual or interface settings.
+- Game settings are stored independently in `settings.json` by `src/Settings.lua`. This profile includes fullscreen, resolution scale, master volume, aim sensitivity, language, lighting/fog/FXAA/SSAO/bloom/normal-mapping toggles, and the SSAO preset. Loading a gameplay save must not overwrite this profile.
 - Objects with GPU/audio resources are reconstructed through their normal constructors. Their plain mutable state is restored afterward, while derived child objects (`Sprite`, `CollisionBox`, `FlatShadow`, sounds, models, and parent links) are rebuilt or finalised by the existing runtime classes.
 - Saved references and arrays use tagged JSON values (`table`, `entity`, `global`, `animation`) because runtime instances contain cycles and resource userdata that the JSON library cannot encode directly.
 - `Explosion:new(..., restoring)` suppresses sound and immediate damage when an in-progress explosion is reconstructed. Preserve this kind of side-effect control for other constructors that replay gameplay events during restoration.

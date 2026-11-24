@@ -293,7 +293,7 @@ end
 
 
 --- Applies a named quality preset (see PRESETS) and rebuilds the sample dependent resources.
-function SSAOClass.setPreset(self, name)
+function SSAOClass.setPreset(self, name, silent)
     local preset = PRESETS[name]
 
     if not preset then
@@ -307,13 +307,17 @@ function SSAOClass.setPreset(self, name)
     self:checkBuffers()
     self:invalidate()
 
-    print_log("SSAO preset: " .. name
-        .. " (aoSamples=" .. self.aoSamples
-        .. ", denoiseSamples=" .. self.denoiseSamples
-        .. ", denoiseRadius=" .. self.denoiseRadius
-        .. ", scale=" .. self.resolutionScale .. ")", true)
+    if not silent then
+        print_log("SSAO preset: " .. name
+            .. " (aoSamples=" .. self.aoSamples
+            .. ", denoiseSamples=" .. self.denoiseSamples
+            .. ", denoiseRadius=" .. self.denoiseRadius
+            .. ", scale=" .. self.resolutionScale .. ")", true)
 
-    if Message then
+        Settings:setSSAOPreset(name)
+    end
+
+    if not silent then
         -- replace the previous notification instead of stacking one line per key press
         if self.presetMessage then
             self.presetMessage:destroy()
@@ -339,7 +343,7 @@ end
 --- Switches quality presets with the "[" (previous) and "]" (next) keys.
 --- Uses scancodes so the binding keeps working on a non-latin keyboard layout.
 function SSAOClass.handle_preset_input(self)
-    if not (Input and Input.isScancodePressed) then
+    if not Input.isScancodePressed then
         return
     end
 
