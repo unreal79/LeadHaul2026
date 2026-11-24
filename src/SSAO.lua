@@ -548,6 +548,10 @@ end
 --- Runs the full AO chain and restores the graphics state afterwards.
 function SSAOClass.render(self)
     local previousCanvas = lg.getCanvas()
+    local previousShader = lg.getShader()
+    local previousBlendMode,previousAlphaMode = lg.getBlendMode()
+    local previousDepthMode,previousDepthWrite = lg.getDepthMode()
+    local previousCullMode = lg.getMeshCullMode()
     local r,g,b,a = lg.getColor()
 
     lg.push()
@@ -562,9 +566,10 @@ function SSAOClass.render(self)
         self:renderBlur()
         self:renderAccumulation()
 
-        lg.setShader()
-        lg.setBlendMode("alpha", "alphamultiply")
-        lg.setDepthMode("lequal", true)
+        lg.setShader(previousShader)
+        lg.setBlendMode(previousBlendMode, previousAlphaMode)
+        lg.setDepthMode(previousDepthMode, previousDepthWrite)
+        lg.setMeshCullMode(previousCullMode)
         lg.setColor(r, g, b, a)
 
         if previousCanvas then
@@ -627,14 +632,16 @@ function SSAOClass.drawComposite(self, source)
         return false
     end
 
+    local previousShader = lg.getShader()
     local shader = self.compositeShader
+
     lg.setShader(shader)
         shader:send("aoTex", self.historyCanvas)
         shader:send("aoIntensity", self.intensity)
         shader:send("aoColor", self.color)
         shader:send("aoColorMultiply", self.colorMultiply and 1 or 0)
         lg.draw(source, 0,0)
-    lg.setShader()
+    lg.setShader(previousShader)
 
     return true
 end

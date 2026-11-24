@@ -157,12 +157,24 @@ function Settings.syncMenu(self)
 end
 
 
+--- Keeps updates fixed while assigning frame pacing to either VSync or Tick.
+function Settings.applyFramePacing(self)
+    Tick.rate = 1 / 60
+
+    if self.data.vsync then
+        Tick.framerate = nil
+    else
+        Tick.framerate = self.data.maxFPS
+    end
+end
+
+
 --- Applies the independent profile to all runtime subsystems.
 function Settings.apply(self)
     lw.setFullscreen(self.data.fullscreen)
     lw.setVSync(self.data.vsync and 1 or 0)
     vsync_enabled = self.data.vsync
-    Tick.rate = 1 / self.data.maxFPS
+    self:applyFramePacing()
 
     Screen:setCanvas()
 
@@ -219,8 +231,9 @@ end
 --- Stores and saves the maximum frame rate.
 function Settings.setMaxFPS(self, value)
     value = max(30, min(240, floor(tonumber(value) or 60)))
-    Tick.framerate = value
-    return self:setValue("maxFPS", value)
+    local saved = self:setValue("maxFPS", value)
+    self:applyFramePacing()
+    return saved
 end
 
 
@@ -232,7 +245,9 @@ function Settings.setVSync(self, value)
 
     lw.setVSync(value and 1 or 0)
     vsync_enabled = value
-    return self:setValue("vsync", value)
+    local saved = self:setValue("vsync", value)
+    self:applyFramePacing()
+    return saved
 end
 
 

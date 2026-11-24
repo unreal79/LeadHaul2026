@@ -27,10 +27,12 @@ local fpsController = {
     pitch = 0
 }
 
+
 -- read-only variables, can't be set by the end user
 function camera.getDirectionPitch()
     return fpsController.direction, fpsController.pitch
 end
+
 
 -- convenient function to return the camera's normalized look vector
 function camera.getLookVector()
@@ -45,6 +47,7 @@ function camera.getLookVector()
     end
     return vx,vy,vz
 end
+
 
 -- give the camera a point to look from and a point to look towards
 function camera.lookAt(x,y,z, xAt,yAt,zAt)
@@ -64,6 +67,7 @@ function camera.lookAt(x,y,z, xAt,yAt,zAt)
     -- update the camera in the shader
     camera.updateViewMatrix()
 end
+
 
 -- move and rotate the camera, given a point and a direction and a pitch (vertical direction)
 function camera.lookInDirection(x,y,z, directionTowards,pitchTowards)
@@ -91,6 +95,7 @@ function camera.lookInDirection(x,y,z, directionTowards,pitchTowards)
     camera.updateViewMatrix()
 end
 
+
 -- recreate the camera's view matrix from its current values
 -- and send the matrix to the shader specified, or the default shader
 function camera.updateViewMatrix(shaderGiven)
@@ -98,6 +103,7 @@ function camera.updateViewMatrix(shaderGiven)
     camera.viewMatrix:setViewMatrix(camera.position, camera.target, camera.up)
     shader:send("viewMatrix", camera.viewMatrix)
 end
+
 
 -- recreate the camera's projection matrix from its current values
 -- and send the matrix to the shader specified, or the default shader
@@ -114,6 +120,7 @@ function camera.updateOrthographicMatrix(shaderGiven, size)
     camera.projectionMatrix:setOrthographicMatrix(camera.fov, size or 5, camera.nearClip, camera.farClip, camera.aspectRatio)
     shader:send("projectionMatrix", camera.projectionMatrix)
 end
+
 
 -- simple first person camera movement with WASD
 -- put this local function in your love.update to use, passing in dt
@@ -151,6 +158,7 @@ function camera.firstPersonMovement(dt)
     end
 end
 
+
 -- use this in your love.mousemoved function, passing in the movements
 function camera.firstPersonLook(dx,dy)
     -- capture the mouse
@@ -162,5 +170,6 @@ function camera.firstPersonLook(dx,dy)
 
     camera.lookInDirection(camera.position[1],camera.position[2],camera.position[3], fpsController.direction,fpsController.pitch)
 end
+
 
 return camera

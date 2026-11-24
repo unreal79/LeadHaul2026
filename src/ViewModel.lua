@@ -15,6 +15,39 @@ local verts = {
 local i_error = lg.newImage("assets/error.png")
 
 
+--- Saves the world camera state changed by the first-person view-model pass.
+local function saveCameraState()
+    local camera = g3d.camera
+    local direction, pitch = camera.getDirectionPitch()
+
+    return {
+        fov = camera.fov,
+        position = {camera.position[1], camera.position[2], camera.position[3]},
+        target = {camera.target[1], camera.target[2], camera.target[3]},
+        up = {camera.up[1], camera.up[2], camera.up[3]},
+        direction = direction,
+        pitch = pitch,
+    }
+end
+
+
+--- Restores the world camera after drawing the first-person view-model.
+local function restoreCameraState(state)
+    local camera = g3d.camera
+
+    camera.fov = state.fov
+    camera.up[1], camera.up[2], camera.up[3] = state.up[1], state.up[2], state.up[3]
+    camera.lookInDirection(
+        state.position[1], state.position[2], state.position[3],
+        state.direction, state.pitch
+    )
+    camera.target[1], camera.target[2], camera.target[3] =
+        state.target[1], state.target[2], state.target[3]
+    camera.updateViewMatrix()
+    camera.updateProjectionMatrix()
+end
+
+
 --- Creates the ViewModel singleton with flash model and zeroed offset/rotation.
 function ViewModel:new()
     local inst = Class:init(ViewModel)
@@ -241,10 +274,9 @@ end
 --- Applies stored offset and rotation to weapon models in view space.
 function ViewModel.setTranslation(self)
     g3d.camera.fov = self.fov
-    g3d.camera.updateProjectionMatrix()
-
-    g3d.camera.lookAt(0,0,0, 1,0,0)
     g3d.camera.up = {0,-1,0}
+    g3d.camera.updateProjectionMatrix()
+    g3d.camera.lookAt(0,0,0, 1,0,0)
 
     -- apply offset
     local x,y,z = self.offset.x,self.offset.y,self.offset.z
@@ -266,11 +298,15 @@ end
 --- Draws the weapon, muzzle flash, and melee models in first-person view.
 function ViewModel.draw(self)
     if Game.state == "playing" then
+        local cameraState = saveCameraState()
+
         self:setTranslation()
 
         Player.weapon.model:draw()
         self.flashModel:draw()
         self.meleeModel:draw()
+
+        restoreCameraState(cameraState)
     end
 end
 

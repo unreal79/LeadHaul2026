@@ -117,8 +117,12 @@ function love.draw(dt)
         return
     end
 
+    -- lg.setShader()
+    -- lg.setBlendMode("alpha", "alphamultiply")
+    lg.setDepthMode("lequal", true)
+    -- lg.setMeshCullMode("back")
     lg.setCanvas({Screen.canvas, depth = true})
-    lg.clear(0, 0, 0, 1)
+    lg.clear(0, 0, 0, 1, true, true)
     lg.setColor(1, 1, 1, 1)
 
     FileHandler:drawScripts()

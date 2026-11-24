@@ -70,6 +70,9 @@ function Hud.drawScreen(self)
         return
     end
 
+    -- lg.setShader()
+    -- lg.setBlendMode("alpha", "alphamultiply")
+    -- lg.setDepthMode()
     local w, h = lg.getDimensions()
 
     if bloom_enabled and (not postprocessing_canvas
