@@ -8,7 +8,7 @@ MenuSlider = {list = {}}
 
 
 --- Creates a slider with label, range, step size, and a value-change callback.
-function MenuSlider:new(func, label, x,y,w,h, steps, defaultValue)
+function MenuSlider:new(func, label, x,y,w,h, steps, defaultValue, minValue, maxValue)
     local inst = Class:init(MenuSlider)
 
     inst.func = func
@@ -18,8 +18,14 @@ function MenuSlider:new(func, label, x,y,w,h, steps, defaultValue)
     inst.w = w or 200
     inst.h = h or 25
     inst.steps = steps or 0.0001
+    inst.minValue = minValue
+    inst.maxValue = maxValue
 
     inst.value = defaultValue or .5
+
+    if inst.minValue ~= nil and inst.maxValue ~= nil then
+        inst.value = max(0, min(1, (inst.value - inst.minValue) / (inst.maxValue - inst.minValue)))
+    end
 
     inst.hover = false
 
@@ -49,9 +55,21 @@ function MenuSlider.setValue(self)
     local mx,my = Controller:getCursorPos()
 
     if self.hover and Controller:isMenuHolding() then
-        self.value = floor((mx - self.x) / self.w / self.steps + .5) * self.steps
+        local position = max(0, min(1, (mx - self.x) / self.w))
 
-        self.func(self.value)
+        if self.minValue ~= nil and self.maxValue ~= nil then
+            local actualValue = self.minValue + position * (self.maxValue - self.minValue)
+            actualValue = floor((actualValue - self.minValue) / self.steps + .5) * self.steps + self.minValue
+            actualValue = max(self.minValue, min(self.maxValue, actualValue))
+
+            self.value = (actualValue - self.minValue) / (self.maxValue - self.minValue)
+            self.func(actualValue)
+        else
+            self.value = floor(position / self.steps + .5) * self.steps
+            self.value = max(0, min(1, self.value))
+
+            self.func(self.value)
+        end
     end
 end
 

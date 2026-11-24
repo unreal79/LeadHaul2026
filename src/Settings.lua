@@ -23,6 +23,7 @@ function Settings.getDefaults(self)
         fullscreen = lw.getFullscreen(),
         resolutionScale = 1,
         masterVolume = .5,
+        musicVolume = 1,
         aimSensitivity = 0.25,
         language = 1,
         lighting = true,
@@ -75,6 +76,7 @@ function Settings.load(self)
     self.data.fullscreen = self.data.fullscreen == true
     self.data.resolutionScale = max(.25, min(1, tonumber(self.data.resolutionScale) or 1))
     self.data.masterVolume = max(0, min(1, tonumber(self.data.masterVolume) or 1))
+    self.data.musicVolume = max(0, min(1, tonumber(self.data.musicVolume) or 1))
     self.data.aimSensitivity = max(.05, min(.5, tonumber(self.data.aimSensitivity) or .25))
     self.data.language = max(1, min(#t.language_name, tonumber(self.data.language) or 1))
 
@@ -112,14 +114,22 @@ function Settings.syncMenu(self)
         return
     end
 
-    if menu_settings.resolutionSlider then
-        menu_settings.resolutionSlider.value = max(0, min(1, (self.data.resolutionScale - .25) / .75))
+    local elements = menu_settings.elements
+
+    if elements.resolutionSlider then
+        elements.resolutionSlider.value = max(0, min(1, (self.data.resolutionScale - .25) / .75))
     end
-    if menu_settings.masterVolumeSlider then
-        menu_settings.masterVolumeSlider.value = self.data.masterVolume
+    if elements.masterVolumeSlider then
+        elements.masterVolumeSlider.value = self.data.masterVolume
     end
-    if menu_settings.aimSensitivitySlider then
-        menu_settings.aimSensitivitySlider.value = self.data.aimSensitivity
+    if elements.musicVolumeSlider then
+        elements.musicVolumeSlider.value = self.data.musicVolume
+    end
+    if elements.aimSensitivitySlider then
+        local minSensitivity = elements.aimSensitivitySlider.minValue or .05
+        local maxSensitivity = elements.aimSensitivitySlider.maxValue or .5
+        elements.aimSensitivitySlider.value = max(0, min(1,
+            (self.data.aimSensitivity - minSensitivity) / (maxSensitivity - minSensitivity)))
     end
 end
 
@@ -131,6 +141,10 @@ function Settings.apply(self)
     Screen:setResolutionScale(self.data.resolutionScale)
 
     la.setVolume(self.data.masterVolume)
+
+    if MusicPlayer then
+        MusicPlayer:setVolume(self.data.musicVolume)
+    end
 
     Controller:setAimSensitivity(self.data.aimSensitivity)
 
@@ -189,6 +203,13 @@ end
 function Settings.setMasterVolume(self, value)
     value = max(0, min(1, tonumber(value) or 1))
     return self:setValue("masterVolume", value)
+end
+
+
+--- Stores and saves the background music volume.
+function Settings.setMusicVolume(self, value)
+    value = max(0, min(1, tonumber(value) or 1))
+    return self:setValue("musicVolume", value)
 end
 
 

@@ -32,6 +32,13 @@ local function setAudioVolume(volume)
 end
 
 
+--- Sets the background music volume.
+local function setMusicVolume(volume)
+    MusicPlayer:setVolume(volume)
+    Settings:setMusicVolume(volume)
+end
+
+
 --- Adjusts the mouse aim sensitivity multiplier.
 local function setAimSensitivity(sensitivity)
     Controller:setAimSensitivity(sensitivity)
@@ -48,6 +55,7 @@ end
 
 --- Updates dynamic labels and keeps the main-menu camera movement.
 local function updateMenu(self)
+    Settings:syncMenu()
     self.elements.languageButton.label = get_localized(t.language) .. ": " .. get_localized(t.language_name)
     menu_main.updateMenu(self)
 end
@@ -58,14 +66,15 @@ local menu = {
     state = "settings",
 
     elements = {
+        MenuText:new(t.settings, {219/255, 244/255, 252/255}, x,40, "left", 0, 1.3,1.3),
+
+        languageButton = MenuButton:new(switchLanguage, get_localized(t.language), x,75),
         MenuButton:new(toggleFullscreen, t.full_screen, x,150),
         resolutionSlider = MenuSlider:new(setResolutionScale, t.resolution_scale, x,185, nil,nil, .05, 1),
         masterVolumeSlider = MenuSlider:new(setAudioVolume, t.master_volume, x,220, nil,nil, .05, .5),
-        aimSensitivitySlider = MenuSlider:new(setAimSensitivity, t.aim_sensitivity, x,255, nil,nil, .025, .25),
-        languageButton = MenuButton:new(switchLanguage, get_localized(t.language), x,290),
+        musicVolumeSlider = MenuSlider:new(setMusicVolume, t.music_volume, x,255, nil,nil, .05, 1),
+        aimSensitivitySlider = MenuSlider:new(setAimSensitivity, t.aim_sensitivity, x,290, nil,nil, .025, .25, .05, .5),
         MenuButton:new(returnToMainMenu, t.back, x,360 - 25 - x),
-
-        MenuText:new(t.settings, {219/255, 244/255, 252/255}, x,40, "left", 0, 2,2),
     },
 
     updateMenu = updateMenu,
