@@ -20,12 +20,11 @@ local SSAO_PRESETS = {
 function Settings.getDefaults(self)
     return {
         version = SETTINGS_VERSION,
-        fullscreen = lw.getFullscreen(),
-        resolutionScale = 1,
-        masterVolume = .5,
-        musicVolume = 1,
-        aimSensitivity = 0.25,
         language = 1,
+        fullscreen = lw.getFullscreen(),
+        masterVolume = .5,
+        musicVolume = .5,
+        aimSensitivity = 0.25,
         lighting = true,
         fog = true,
         fxaa = true,
@@ -74,9 +73,8 @@ function Settings.load(self)
     end
 
     self.data.fullscreen = self.data.fullscreen == true
-    self.data.resolutionScale = max(.25, min(1, tonumber(self.data.resolutionScale) or 1))
-    self.data.masterVolume = max(0, min(1, tonumber(self.data.masterVolume) or 1))
-    self.data.musicVolume = max(0, min(1, tonumber(self.data.musicVolume) or 1))
+    self.data.masterVolume = max(0, min(1, tonumber(self.data.masterVolume) or .5))
+    self.data.musicVolume = max(0, min(1, tonumber(self.data.musicVolume) or .5))
     self.data.aimSensitivity = max(.05, min(.5, tonumber(self.data.aimSensitivity) or .25))
     self.data.language = max(1, min(#t.language_name, tonumber(self.data.language) or 1))
 
@@ -86,12 +84,18 @@ function Settings.load(self)
 
     self.data.version = SETTINGS_VERSION
 
+    if decoded.resolutionScale ~= nil then
+        self:save()
+    end
+
     return true
 end
 
 
 --- Writes the independent JSON settings profile.
 function Settings.save(self)
+    self.data.resolutionScale = nil
+
     local encodedOk, encoded = pcall(JsonLib.encode, self.data)
     if not encodedOk then
         print_log("Cannot encode settings file: " .. tostring(encoded))
@@ -116,9 +120,6 @@ function Settings.syncMenu(self)
 
     local elements = menu_settings.elements
 
-    if elements.resolutionSlider then
-        elements.resolutionSlider.value = max(0, min(1, (self.data.resolutionScale - .25) / .75))
-    end
     if elements.masterVolumeSlider then
         elements.masterVolumeSlider.value = self.data.masterVolume
     end
@@ -138,13 +139,11 @@ end
 function Settings.apply(self)
     lw.setFullscreen(self.data.fullscreen)
 
-    Screen:setResolutionScale(self.data.resolutionScale)
+    Screen:setResolutionScale()
 
     la.setVolume(self.data.masterVolume)
 
-    if MusicPlayer then
-        MusicPlayer:setVolume(self.data.musicVolume)
-    end
+    MusicPlayer:setVolume(self.data.musicVolume)
 
     Controller:setAimSensitivity(self.data.aimSensitivity)
 
@@ -192,23 +191,16 @@ function Settings.setFullscreen(self, value)
 end
 
 
---- Stores and saves the render resolution scale.
-function Settings.setResolutionScale(self, value)
-    value = max(.25, min(1, tonumber(value) or 1))
-    return self:setValue("resolutionScale", value)
-end
-
-
 --- Stores and saves the master audio volume.
 function Settings.setMasterVolume(self, value)
-    value = max(0, min(1, tonumber(value) or 1))
+    value = max(0, min(1, tonumber(value) or .5))
     return self:setValue("masterVolume", value)
 end
 
 
 --- Stores and saves the background music volume.
 function Settings.setMusicVolume(self, value)
-    value = max(0, min(1, tonumber(value) or 1))
+    value = max(0, min(1, tonumber(value) or .5))
     return self:setValue("musicVolume", value)
 end
 

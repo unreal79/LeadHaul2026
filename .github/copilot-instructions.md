@@ -130,7 +130,7 @@ Each subdirectory contains data-table definitions loaded at startup.  The local 
 ### Scaling & resolution
 
 - Window: `base_res_x/y` = 1920×1080 (`conf.lua`), high-DPI on, then `love.window.setFullscreen(true)` in `love.load`; `camera.aspectRatio` is read once at startup and never updated on resize.
-- 3D scene: rendered to an off-screen canvas `Screen.canvas`, fixed 1920×1080. Settings → "Resolution scale" calls `Screen:setResolutionScale(slider * .75 + .25)` → `1920*s × 1080*s` (1440×810 … 1920×1080); this only affects sharpness/perf, not layout.
+- 3D scene: rendered to an off-screen canvas `Screen.canvas`, fixed 1920×1080. `Settings.apply()` calls `Screen:setResolutionScale()` to keep the scene at full resolution.
 - Canvas → window: `Hud.drawScreen()` blits the canvas with scale `lg.getWidth() / Screen.width` and `lg.getHeight() / Screen.height`, applying the post-processing shader.
 - UI virtual resolution: 640×360 (`Hud.defaultW=1280`, `Hud.scale=2`, `Hud.w/h = defaultW/scale`). `Hud.applyHudDrawingSettings()` scales by `Screen.width/1280*scale`; combined with the blit scale this resolves to `windowW/640 × windowH/360`. HUD, messages and menus share this space (menus centre at x=320).
 - Scale is cumulative: `Hud.scaleCoords()` multiplies `Hud.scaleX/Y` and calls `lg.scale`; reset only at the start of `Hud.draw()` via `Hud.resetScale()`. No `lg.push/pop` between after-render scripts, so the UI transform stays active for `Message` and `Menu`.

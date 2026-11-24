@@ -19,11 +19,10 @@ function Screen:new()
 end
 
 
---- Resizes the canvas to the given fraction of 1920x1080.
-function Screen.setResolutionScale(self, scale)
-    local baseW,baseH = base_res_x, base_res_y
-    self.width = baseW * scale
-    self.height = baseH * scale
+--- Resets the scene canvas to render resolution.
+function Screen.setResolutionScale(self)
+    self.width = base_res_x
+    self.height = base_res_y
 
     self.canvas = lg.newCanvas(self.width, self.height)
 end

@@ -126,10 +126,6 @@ t = {
         [1] = "Secrets: %d / %d",
         [2] = "Секреты: %d / %d",
     },
-    resolution_scale = {
-        [1] = "Resolution scale",
-        [2] = "Масштаб разрешения",
-    },
     aim_sensitivity = {
         [1] = "Aim sensitivity",
         [2] = "Чувствительность прицела",
