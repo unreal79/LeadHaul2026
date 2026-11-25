@@ -50,6 +50,8 @@ FXAA_enabled = true
 bloom_enabled = true -- in postprocessing
 SSAO_enabled = true
 normal_mapping_enabled = true -- for walls, floors, and ceilings
+is_out_of_focus = false -- will be set to true when window loses focus, and false when regains it
+SoundSources = {} -- to store paused audio sources when window loses focus
 
 TICK_RATE = 1 / 60 -- default tick rate: 60 ticks per second (independent of actual frame rate)
 HDT_RATE = 1 / 30 -- maximum half delta time rate (1/300 is slowmo), affects animation speed and mouse
@@ -116,16 +118,19 @@ end
 
 
 function love.update(dt)
+    if is_out_of_focus then
+        return
+    end
+    KnifeTimer.update(dt, GlobalTimers)
     g3d.beginUpdate()
     hdt = math.min(dt, HDT_RATE) -- affects animation speed. 300 = slowmo
     time = time + hdt
     FileHandler:updateScripts()
-    KnifeTimer.update(dt, GlobalTimers)
 end
 
 
 function love.draw(dt)
-    if not Screen or not Screen.canvas then
+    if not Screen or not Screen.canvas or is_out_of_focus then
         return
     end
 
@@ -157,5 +162,18 @@ function love.draw(dt)
         lg.setFont(font_iosevkaCharon12)
         lg.print("FPS: "..love.timer.getFPS()..", X: "..floor(Player.x)..", Z: "..floor(Player.z),
                 base_res_x - 300,10)
+    end
+end
+
+
+function love.focus(focused)
+    is_out_of_focus = not focused
+    if focused then
+        if SoundSources then
+            love.audio.play(SoundSources)
+        end
+        SoundSources = nil
+    else
+        SoundSources = love.audio.pause()
     end
 end
