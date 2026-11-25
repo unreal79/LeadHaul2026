@@ -123,6 +123,7 @@ Each subdirectory contains data-table definitions loaded at startup.  The local 
 - A gameplay save snapshot contains the current level, game state, player state, active level entities, timers and animation state, entity/global definition references, flags, kill/secret counters, `Juice`, and bullet-hole decals. Gameplay saves do not contain visual or interface settings.
 - Game settings are stored independently in `settings.json` by `src/Settings.lua`. This profile includes fullscreen, V-sync, maximum FPS, master volume, music volume, aim sensitivity, language, lighting/fog/FXAA/SSAO/bloom/normal-mapping toggles, and the SSAO preset. Loading a gameplay save must not overwrite this profile.
 - Frame pacing is configured in `Settings.applyFramePacing()`: simulation stays on a fixed 60 Hz Tick update; V-sync owns presentation while enabled, otherwise Tick uses the configured maximum FPS only for presentation. Keep `libs/tick.lua` unchanged and avoid running the two presentation limiters together.
+- Global `hdt` is the clamped per-tick delta derived from `love.update(dt)`; with the current Tick loop it is normally the fixed `Tick.rate` of `1/60` and drives gameplay, timers, animation, and physics. Presentation FPS does not change that rate, and rendering above 60 FPS repeats the latest simulation state because no interpolation is performed.
 - Objects with GPU/audio resources are reconstructed through their normal constructors. Their plain mutable state is restored afterward, while derived child objects (`Sprite`, `CollisionBox`, `FlatShadow`, sounds, models, and parent links) are rebuilt or finalised by the existing runtime classes.
 - Saved references and arrays use tagged JSON values (`table`, `entity`, `global`, `animation`) because runtime instances contain cycles and resource userdata that the JSON library cannot encode directly.
 - `Explosion:new(..., restoring)` suppresses sound and immediate damage when an in-progress explosion is reconstructed. Preserve this kind of side-effect control for other constructors that replay gameplay events during restoration.
@@ -471,7 +472,7 @@ Whenever project functionality, structure, conventions, formats, or validation s
 
 ### Screenshot functionality
 
-Use `take_screenshot(file_name)` function to capture the current screen and copy it to the clipboard or save it to a PNG file if `file_name` is provided.
+Use `take_screenshot(file_name)` function to capture the current screen and copy it to the clipboard or save it to a PNG file if `file_name` is provided. Could be used in conjunction with `KnifeTimer`.
 
 ### Check Lua syntax (luac)
 

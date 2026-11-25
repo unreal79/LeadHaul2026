@@ -51,8 +51,11 @@ bloom_enabled = true -- in postprocessing
 SSAO_enabled = true
 normal_mapping_enabled = true -- for walls, floors, and ceilings
 
+TICK_RATE = 1 / 60 -- default tick rate: 60 ticks per second (independent of actual frame rate)
+HDT_RATE = 1 / 30 -- maximum half delta time rate (1/300 is slowmo)
+
 -- Global variables
-hdt = 0 -- half delta time, clamped to avoid large jumps
+hdt = 0 -- half delta time
 time = 0 -- accumulated time since the start of the game
 World = nil
 WorldSpawner = nil
@@ -67,7 +70,7 @@ function love.load()
         print_log(tostring(k) .. ": " .. tostring(v))
     end
 
-    Tick.rate = 1 / 60 -- default tick rate: 60 FPS
+    Tick.rate = TICK_RATE
     lg.setDefaultFilter("nearest", "nearest", 8)
     love.window.setFullscreen(true)
 
@@ -116,7 +119,7 @@ end
 
 
 function love.update(dt)
-    hdt = math.min(dt, 1 / 30) -- affects animation speed. 300 = slowmo
+    hdt = math.min(dt, HDT_RATE) -- affects animation speed. 300 = slowmo
     time = time + hdt
     FileHandler:updateScripts()
     KnifeTimer.update(dt, GlobalTimers)
