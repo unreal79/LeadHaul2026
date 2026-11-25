@@ -175,6 +175,21 @@ end
 
 -- Runs the input system for the current frame, updating mouse and clearing old input states.
 function love.keypressed(key, scancode, isrepeat)
+    if key == "printscreen" and use_printscreen_to_clipboard then
+        local function imagedata_to_clipboard(image_data)
+            local ok, err = set_clipboard_image(image_data)
+            if ok then
+                print("Screenshot copied to clipboard: " ..
+                    image_data:getWidth() .. "x" .. image_data:getHeight())
+            else
+                print("Screenshot captured, clipboard copy failed: " .. tostring(err))
+            end
+        end
+
+        love.graphics.captureScreenshot(imagedata_to_clipboard)
+        return
+    end
+
     table.insert(Input.presses, {key = key, scancode = scancode, isrepeat = isrepeat, id = "keyboard"})
 end
 

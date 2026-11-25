@@ -49,6 +49,7 @@ Each file is a self-contained module loaded by the file-priority system in `main
 | `Game.lua` | Global game state manager (current screen, state transitions) |
 | `Glass.lua` | Transparent glass pane obstacle with two-sided rendering |
 | `Hud.lua` | Player HUD: crosshair, health/armor/ammo bars, key icons, boss health |
+| `Input.lua` | Frame-buffered keyboard/mouse events and `PrintScreen` capture copied to the Windows clipboard through `set_clipboard_image()` |
 | `Interactable.lua` | Levers and end-switches that set flags or trigger level completion |
 | `Juice.lua` | Camera juice effects: screen shake, tilt rotation, zoom scale |
 | `Lighting.lua` | Dynamic point light manager that uploads scene lights to the shared g3d shader |
@@ -226,7 +227,7 @@ Pixel value per atlas coordinate:
 
 ### `entities.png` — enemies and pickups
 
-#### **Keys**
+#### Keys
 
 | RGB | Item |
 | --- | --- |
@@ -234,7 +235,7 @@ Pixel value per atlas coordinate:
 | `(255, 0, 0)` | Red key |
 | `(0, 38, 255)` | Blue key |
 
-#### **Ammo and special items**
+#### Ammo and special items
 
 | RGB | Item |
 | --- | --- |
@@ -246,7 +247,7 @@ Pixel value per atlas coordinate:
 | `(214, 127, 255)` | Loot chest |
 | `(255, 127, 237)` | Vitality chest |
 
-#### **Health items**
+#### Health items
 
 | RGB | Item |
 | --- | --- |
@@ -255,7 +256,7 @@ Pixel value per atlas coordinate:
 | `(63, 127, 98)` | Rum |
 | `(82, 127, 63)` | Barrel of rum |
 
-#### **Weapons**
+#### Weapons
 
 | RGB | Item |
 | --- | --- |
@@ -264,7 +265,7 @@ Pixel value per atlas coordinate:
 | `(63, 100, 127)` | Charge rifle |
 | `(127, 63, 118)` | Rocket launcher |
 
-#### **Enemies**
+#### Enemies
 
 | RGB | Enemy |
 | --- | --- |
@@ -327,6 +328,7 @@ Workflow to link a lever to a door:
 - `model:clone()`, `model:setTexture(tex)`, `model:compress()` available
 
 ### World normal mapping
+
 - `assets/worldAtlas_normal.webp` is generated from `assets/worldAtlas.webp` by `_scripts/create_normal_maps.py`; the images must retain identical dimensions and tile UV layout.
 - `bloom_enabled` and `normal_mapping_enabled` are independent states: **F7** calls `Controller.toggleBloom`, while **F8** calls only `Controller.toggleNormalMapping`.
 - Normal mapping lives in `g3d/g3d.glsl`; `World.model` is the only model with `normalMap` and `normalMapEnabled` set.
@@ -335,12 +337,14 @@ Workflow to link a lever to a door:
 - The light loop skips unused radius-zero slots. Doors, push-walls, bars, sprites, projectiles, props, and view models leave `normalMappingEnabled` false, so they keep the original path without normal-map texture sampling.
 
 ### g3d compatibility notes
+
 - Keep `g3d/` aligned with the legacy behavior expected by the project assets and runtime code.
 - OBJ import must preserve the old coordinate convention: X/Y positions are negated and V coordinates are flipped to match the legacy loader output.
 - The project relies on `fillColor` being present on every model and sent to the active shader before drawing.
 - Transparent textures must be discarded in the pixel shader (`texcolor.a < 0.001`) to avoid invisible doors, bars, and walls.
 
 ### g3d shader (`g3d/g3d.glsl`)
+
 - Split into `#ifdef VERTEX` / `#ifdef PIXEL` blocks (both in one file)
 - Vertex varyings exported: `worldPosition`, `viewPosition`, `screenPosition`, `vertexNormal`, `vertexColor`
 - Pixel shader discards `texcolor.a < 0.001` and applies `fillColor` overlay
@@ -349,6 +353,7 @@ Workflow to link a lever to a door:
 - `uniform bool isCanvasEnabled` — flips Y when rendering to a canvas
 
 ### Love2D GLSL conventions
+
 - Use `Texel(image, uv)` to sample textures (not `texture2D`)
 - Uniforms declared with `extern`, not `uniform`
 - No `#version` or `#pragma language` needed for constant-bound loops (GLSL 1.20 compat)
@@ -361,9 +366,11 @@ Workflow to link a lever to a door:
   sampling with a full-screen quad's `uv` already matches screen orientation
 
 ## Canvas post-process pipeline
+
 Every 3-D pass must start with deterministic shader, blend, depth, and cull state. `love.draw` explicitly clears the scene canvas depth buffer each frame, and `LoadingScreen:present()` restores the font, shader, blend, depth, and cull state it temporarily changes. `ViewModel.draw()` restores the world camera matrices after the weapon pass, so a render-only Tick frame cannot draw the world with weapon camera state. SSAO restores its captured graphics state, and `Hud.drawScreen()` starts the 2-D post-process chain with depth testing disabled.
 
 The scene is rendered through a **full-screen post-process** chain each frame:
+
 1. `lg.setCanvas({Screen.canvas, depth = true})` — render the world and scene content
 2. `lg.setCanvas()` — restore the default render target
 3. `Hud.drawScreen()` optionally extracts bloom at 25% resolution and runs horizontal/vertical 5-tap blurs
@@ -373,14 +380,15 @@ The scene is rendered through a **full-screen post-process** chain each frame:
 7. HUD and message elements are drawn afterward in HUD coordinates
 
 ## Screen-space ambient occlusion (SSAO)
+
 N8AO-derived SSAO, ported to LÖVE and adapted to a view-space (no inverse-matrix) implementation.
 It runs entirely inside `love.update` (priority 50, after `Player` has positioned the camera), so the
 HUD composite in `Hud.drawScreen` only has to sample the finished occlusion buffer.
 
-**Files**
+### Files
 
 | File | Responsibility |
-|------|---------------|
+| --- | --- |
 | `src/SSAO.lua` | Buffers, passes, temporal history, artist controls |
 | `assets/shaders/ssao_depth.glsl` | Renders `World.model` into an `rgba16f` view-space position buffer |
 | `assets/shaders/ssao.glsl` | Hemisphere sampling (N8AO `EffectShader`): writes `r = occlusion`, `gba = packed view-space normal` |
@@ -392,7 +400,8 @@ HUD composite in `Hud.drawScreen` only has to sample the finished occlusion buff
 | `assets/shaders/postprocessing.glsl` | Composites preblurred bloom over the full-resolution scene |
 | `assets/textures/blueNoise.png` | 64×64 RGBA blue noise (one decorrelated channel per denoise iteration); rebake with `python misc/make_blue_noise.py` |
 
-**Pipeline (per frame)**
+### Pipeline (per frame)
+
 1. `renderPosition` – `World.model:draw(SSAO.depthShader)` into the position buffer (skipped while the
    view/projection matrices and `World.levelName` are unchanged; the matrices are cached for that check).
 2. `renderAO` – `aoSamples` hemisphere samples rotated by blue noise + golden-ratio frame jitter.
@@ -402,14 +411,15 @@ HUD composite in `Hud.drawScreen` only has to sample the finished occlusion buff
 5. `Hud.drawScreen` calls `SSAO:drawComposite(source)` into `fxaa_source_canvas`; the method returns
    `false` when AO is inactive, allowing HUD to copy the scene or bloom output unchanged.
 
-**Quality presets**
+### Quality presets
+
 `DEFAULT_CONFIG` holds the artist defaults; `PRESETS` mirrors N8AO's `setQualityMode()` table.
 Switch with `]` (higher) / `[` (lower) — handled by `Input:isScancodePressed` in `src/Input.lua`, so the
 binding works on a non-latin layout and ignores auto-repeat. `SSAO:setPreset(name)` / `SSAO:cyclePreset(n)`
 are the API entry points; `SSAO.presetName` / `SSAO.presetIndex` report the active mode.
 
 | Preset | AO samples | Denoise samples | Denoise radius | Denoise iterations | Resolution scale |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | `AO Off` | — (`enabled = false`) | — | — | — | — |
 | `Very Low` | 8 | 4 | 16 | 2 | 0.25 |
 | `Low` | 8 | 4 | 8 | 2 | 0.5 |
@@ -419,7 +429,8 @@ are the API entry points; `SSAO.presetName` / `SSAO.presetIndex` report the acti
 
 Presets only touch the sampling fields — `aoRadius`, `distanceFalloff`, `intensity` and `color` stay under artist control.
 
-**Things to remember**
+### Things to remember
+
 - AO buffers are `readable = true` `rgba16f` canvases at `Screen.width * resolutionScale` (default 0.5).
   Depth-format canvases (`depth24stencil8`) are **not** shader-readable in LÖVE, hence the colour prepass.
 - The prepass must use `lg.setCanvas({canvas, depth = true})`; canvases have no depth buffer otherwise.
@@ -435,12 +446,16 @@ Presets only touch the sampling fields — `aoRadius`, `distanceFalloff`, `inten
   rapid key-repeat would stutter — hence the auto-repeat filter in `Input:isScancodePressed`.
 - FXAA 3.11 runs in `Hud.drawScreen()` after bloom and SSAO compositing.
 
-**Documentation maintenance**: Whenever project functionality, structure, conventions, formats, or validation steps change, update this file so the instructions remain accurate.
+### Documentation maintenance
+
+Whenever project functionality, structure, conventions, formats, or validation steps change, update this file so the instructions remain accurate.
 
 ## FXAA shader (`assets/shaders/FXAA_311.glsl`)
+
 Love2D GLSL fragment shader. Entry: `vec4 effect(vec4 color, Image texture, vec2 uv, vec2 screen_coords)`.
 
 ### Uniforms
+
 | name                       | type   | description                         |
 |----------------------------|--------|-------------------------------------|
 | `resolution`               | vec2   | source canvas pixel dimensions      |
@@ -449,19 +464,24 @@ Love2D GLSL fragment shader. Entry: `vec4 effect(vec4 color, Image texture, vec2
 | `qualityEdgeThresholdMin`  | float  | minimum edge threshold              |
 
 ## Love2D version
+
 11.5 on Windows 10 x64. Shader language: GLSL 1.20 compatible (Love2D default).
 
 ## Lua validation and running the game
 
 ### Check Lua syntax (luac)
+
 ```powershell
 & 'D:\gamedev\Love2D\Lua5.1\luac.exe' -p 'path\to\file.lua'
 if ($LASTEXITCODE -ne 0) { throw 'Lua syntax check failed.' }
 ```
+
 Exit code `0` means success; a non-zero exit code means syntax error.
 
 ### Quick syntax check for all Lua files
+
 Run the command from the project root:
+
 ```powershell
 $luac = 'D:\gamedev\Love2D\Lua5.1\luac.exe'
 $failed = @()
@@ -479,7 +499,9 @@ Write-Host 'Lua syntax check passed.'
 ```
 
 ### Run the game (Love2D)
+
 Run this from the project root:
+
 ```powershell
 & 'D:\gamedev\Love2D\love-11.5-win64\love.exe' '.'
 ```

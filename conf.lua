@@ -26,4 +26,5 @@ function love.conf(t)
     FOG_FAR = 32.0
     FOG_DENSITY = 0.85
     NORMAL_MAP_STRENGTH = 1.0
+    use_printscreen_to_clipboard = true
 end

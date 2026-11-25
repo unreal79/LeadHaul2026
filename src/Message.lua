@@ -28,11 +28,11 @@ end
 function Message.draw(self)
     if not Message.list or #Message.list == 0 then return end
 
-    local spacing = 42
+    local spacing = Message.font:getHeight()
 
     lg.setFont(Message.font)
     for i, msg in pairs(Message.list) do
-        local y = (i - 1) * spacing + 30
+        local y = (i - 1) * spacing + 40
         local alpha = min(1, msg.timer)
         lg.setColor(0,0,1, alpha)
         lg.printf(msg.str, 0, y, Hud.w, "center")
