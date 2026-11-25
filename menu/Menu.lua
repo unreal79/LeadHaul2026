@@ -81,13 +81,13 @@ end
 --- Draws the custom cursor sprite with hover and active states.
 function Menu.drawCursor(self)
     local mx,my = Controller:getCursorPos()
-    local img = i_cursor
+    local img = img_cursor
 
     for i, e in pairs(self.elements) do
         if e.hover then
-            img = i_cursorHover
+            img = img_cursorHover
             if Controller:isMenuHolding() then
-                img = i_cursorActive
+                img = img_cursorActive
             end
         end
     end
@@ -112,9 +112,9 @@ end
 
 --- Loads cursor images and instantiates all menu objects.
 function file:init()
-    i_cursor = lg.newImage("assets/hud/cursor.png")
-    i_cursorHover = lg.newImage("assets/hud/cursorHover.png")
-    i_cursorActive = lg.newImage("assets/hud/cursorHoverActive.png")
+    img_cursor = lg.newImage("assets/hud/cursor.png")
+    img_cursorHover = lg.newImage("assets/hud/cursorHover.png")
+    img_cursorActive = lg.newImage("assets/hud/cursorHoverActive.png")
 
     Menu:new(menu_gameover)
     Menu:new(menu_main)

@@ -3,8 +3,8 @@ local file = {priority = 15}
 
 MenuButton = {list = {}}
 
-i_menuButton = lg.newImage("assets/hud/button.png")
-i_menuButtonHover = lg.newImage("assets/hud/buttonHover.png")
+img_menuButton = lg.newImage("assets/hud/button.png")
+img_menuButtonHover = lg.newImage("assets/hud/buttonHover.png")
 
 
 --- Creates a button with label, bounds, and a callback function to fire on click.
@@ -24,8 +24,8 @@ function MenuButton:new(func, label, x,y,w,h)
         inst.x = 960 - inst.w * .5
     end
 
-    inst.texture = i_menuButton
-    inst.textureHover = i_menuButtonHover
+    inst.texture = img_menuButton
+    inst.textureHover = img_menuButtonHover
     inst.textureScale = 3
     inst.quadSize = inst.texture:getWidth() / 3
     inst.drawQuadSize = inst.quadSize * inst.textureScale

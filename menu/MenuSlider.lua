@@ -87,9 +87,9 @@ end
 function MenuSlider.drawSlide(self)
     local slideWidth = 24
     local lineHeight = 6
-    local img = i_menuSlider
+    local img = img_menuSlider
 
-    if self.hover then img = i_menuSliderHover end
+    if self.hover then img = img_menuSliderHover end
 
     lg.setColor(1,1,1)
     lg.rectangle("fill", self.x,self.y + self.h * .5 - lineHeight * .5,self.w,lineHeight)

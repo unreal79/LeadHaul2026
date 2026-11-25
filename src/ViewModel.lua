@@ -12,7 +12,7 @@ local verts = {
     {0, -.5, .5, 1,0}
 }
 
-local i_error = lg.newImage("assets/error.png")
+local img_error = lg.newImage("assets/error.png")
 
 
 --- Saves the world camera state changed by the first-person view-model pass.
@@ -53,7 +53,7 @@ function ViewModel:new()
     local inst = Class:init(ViewModel)
 
     inst.flashScale = .003
-    inst.flashModel = g3d.newModel(verts, i_error, nil, nil,
+    inst.flashModel = g3d.newModel(verts, img_error, nil, nil,
         {inst.flashScale, inst.flashScale, inst.flashScale})
 
     inst.meleeModel = mod_melee

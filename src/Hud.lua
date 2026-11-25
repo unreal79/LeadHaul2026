@@ -33,10 +33,10 @@ local FXAA_SUBPIX = 1.0 -- Higher values smooth more subpixel aliasing but can b
 local FXAA_EDGE_THRESHOLD = 0.0833 -- Lower values detect more edges, smoothing more aliasing but potentially blurring fine details.
 local FXAA_EDGE_THRESHOLD_MIN = 0.04167 -- Lower values detect more edges, smoothing more aliasing but potentially blurring fine details.
 
-local i_hudGreenKey = lg.newImage("assets/pickups/greenKey.png")
-local i_hudBlueKey = lg.newImage("assets/pickups/blueKey.png")
-local i_hudRedKey = lg.newImage("assets/pickups/redKey.png")
-local i_hudEndText = lg.newImage("assets/hud/end.png")
+local img_hudGreenKey = lg.newImage("assets/pickups/greenKey.png")
+local img_hudBlueKey = lg.newImage("assets/pickups/blueKey.png")
+local img_hudRedKey = lg.newImage("assets/pickups/redKey.png")
+local img_hudEndText = lg.newImage("assets/hud/end.png")
 
 
 --- Creates the HUD singleton with the image font and default scale state.
@@ -287,7 +287,7 @@ end
 
 --- Draws collected key icons in the bottom-right corner.
 function Hud.drawKeys(self)
-    local imgs = {i_hudRedKey,i_hudGreenKey,i_hudBlueKey}
+    local imgs = {img_hudRedKey,img_hudGreenKey,img_hudBlueKey}
     local keys = {"red","green","blue"}
     local spacing = 54
     local x,y = self.w - 54, self.h - 90
@@ -337,7 +337,7 @@ end
 --- Draws the end-game graphic after the final boss is killed on the last level.
 function Hud.drawEndGraphic(self)
     if World.levelName == "e1m6" and Enemy.killed == 1 then
-        local img = i_hudEndText
+        local img = img_hudEndText
 
         lg.setColor(1,1,1)
         lg.draw(img, self.w * .5,0, 0, 3,3, img:getWidth() * .5,0)

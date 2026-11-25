@@ -3,7 +3,7 @@ local file = {priority = .1}
 
 Particle = {list = {}}
 
-local i_invis = lg.newImage("assets/invis.png")
+local img_invis = lg.newImage("assets/invis.png")
 
 
 --- Creates a particle from an object definition with velocity and optional animation.
@@ -22,7 +22,7 @@ function Particle:new(object, x,y,z, xv,yv,zv, anim)
 
     inst.scale = inst.scale or 1
 
-    inst.sprite = Sprite:new(inst.img or i_invis, x,y,z, inst.scale, true)
+    inst.sprite = Sprite:new(inst.img or img_invis, x,y,z, inst.scale, true)
     inst.sprite:setParent(inst)
 
     inst.object.init(inst)

@@ -12,14 +12,14 @@ local verts = {
     {.5, -.5, 0, 1,0}
 }
 
-local i_error = lg.newImage("assets/error.png")
+local img_error = lg.newImage("assets/error.png")
 
 
 --- Creates a billboard sprite at the given position.
 function Sprite:new(img, x,y,z, scale, center)
     local inst = Class:init(Sprite, Entity, {x,y,z})
 
-    inst.img = img or i_error
+    inst.img = img or img_error
     inst.hitTimer = 0
 
     inst.hidden = false

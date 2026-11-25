@@ -5,8 +5,8 @@ Fan = {list = {}}
 
 local fanSwingSound = la.newSource("assets/audio/fanswing.wav", "static")
 
-local i_fanFrame1 = lg.newImage("assets/textures/fan1.png")
-local i_fanFrame2 = lg.newImage("assets/textures/fan2.png")
+local img_fanFrame1 = lg.newImage("assets/textures/fan1.png")
+local img_fanFrame2 = lg.newImage("assets/textures/fan2.png")
 
 
 --- Casts wind tiles in the four cardinal directions until blocked by a wall or door.
