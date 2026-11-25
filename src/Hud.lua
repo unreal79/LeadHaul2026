@@ -18,11 +18,6 @@ local BLOOM_STRENGTH = 1.8
 local BLOOM_RADIUS = 6
 local BLOOM_RESOLUTION_SCALE = .25
 
-shader_bloom_extract:send("bloomThreshold", BLOOM_THRESHOLD)
-shader_postprocessing:send("bloomThreshold", BLOOM_THRESHOLD)
-shader_postprocessing:send("bloomSoftness", BLOOM_SOFTNESS)
-shader_postprocessing:send("bloomStrength", BLOOM_STRENGTH)
-
 -- default FXAA settings
 -- local FXAA_SUBPIX = 0.75 -- Higher values smooth more subpixel aliasing but can blur fine details.
 -- local FXAA_EDGE_THRESHOLD = 0.166 -- Lower values detect more edges, smoothing more aliasing but potentially blurring fine details.
@@ -37,6 +32,15 @@ local img_hudGreenKey = lg.newImage("assets/pickups/greenKey.png")
 local img_hudBlueKey = lg.newImage("assets/pickups/blueKey.png")
 local img_hudRedKey = lg.newImage("assets/pickups/redKey.png")
 local img_hudEndText = lg.newImage("assets/hud/end.png")
+
+
+shader_bloom_extract:send("bloomThreshold", BLOOM_THRESHOLD)
+shader_postprocessing:send("bloomThreshold", BLOOM_THRESHOLD)
+shader_postprocessing:send("bloomSoftness", BLOOM_SOFTNESS)
+shader_postprocessing:send("bloomStrength", BLOOM_STRENGTH)
+shader_fxaa:send("qualitySubpix", FXAA_SUBPIX)
+shader_fxaa:send("qualityEdgeThreshold", FXAA_EDGE_THRESHOLD)
+shader_fxaa:send("qualityEdgeThresholdMin", FXAA_EDGE_THRESHOLD_MIN)
 
 
 --- Creates the HUD singleton with the image font and default scale state.
@@ -110,9 +114,6 @@ function Hud.drawScreen(self)
 
     if FXAA_enabled then
         shader_fxaa:send("resolution", {sourceWidth, sourceHeight})
-        shader_fxaa:send("qualitySubpix", FXAA_SUBPIX)
-        shader_fxaa:send("qualityEdgeThreshold", FXAA_EDGE_THRESHOLD)
-        shader_fxaa:send("qualityEdgeThresholdMin", FXAA_EDGE_THRESHOLD_MIN)
     end
 
     local source = Screen.canvas

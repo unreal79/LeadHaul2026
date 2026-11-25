@@ -44,7 +44,7 @@ function Fan:new(force, x,z)
     inst.model = mod_cube:clone()
     inst.model:setTranslation(inst.x + .5,-.5,inst.z + .5)
 
-    inst.frames = {i_fanFrame1,i_fanFrame2}
+    inst.frames = {img_fanFrame1,img_fanFrame2}
     inst.frameIndex = 1
     inst.frameTime = 1 / (force * 20) + .04 -- Time per animation frame for the fan blades.
 

@@ -1,8 +1,8 @@
 -- Horizontal slider widget for adjusting numeric settings in menus.
 local file = {priority = 15}
 
-i_menuSlider = lg.newImage("assets/hud/slider.png")
-i_menuSliderHover = lg.newImage("assets/hud/sliderHover.png")
+img_menuSlider = lg.newImage("assets/hud/slider.png")
+img_menuSliderHover = lg.newImage("assets/hud/sliderHover.png")
 
 MenuSlider = {list = {}}
 
