@@ -90,12 +90,11 @@ function Settings.load(self)
     self.data.musicVolume = max(0, min(1, tonumber(self.data.musicVolume) or .5))
     self.data.aimSensitivity = max(.05, min(.5, tonumber(self.data.aimSensitivity) or .25))
     self.data.language = max(1, min(#t.language_name, tonumber(self.data.language) or 1))
-
     if not SSAO_PRESETS[self.data.ssaoPreset] then
         self.data.ssaoPreset = "Medium"
     end
-
     self.data.version = SETTINGS_VERSION
+    print_log("Settings loaded: " .. self.location)
 
     self:save()
 
@@ -193,9 +192,7 @@ function Settings.apply(self)
     bloom_enabled = self.data.bloom
     normal_mapping_enabled = self.data.normalMapping
 
-    if Lighting.shader and Lighting.shader:hasUniform("fogDensity") then
-        Lighting.shader:send("fogDensity", fog_enabled and FOG_DENSITY or 0)
-    end
+    Lighting.shader:send("fogDensity", fog_enabled and FOG_DENSITY or 0)
 
     SSAO:setPreset(self.data.ssaoPreset, true)
     SSAO:checkBuffers()

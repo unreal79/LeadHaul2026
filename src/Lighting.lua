@@ -123,6 +123,10 @@ function file:init()
         Lighting.shader:send("lightColors", unpack(_color))
         Lighting.shader:send("lightRadii", unpack(_radii))
         Lighting.shader:send("ambientLight", Lighting.ambientColor)
+        Lighting.shader:send("fogColor", FOG_COLOR)
+        Lighting.shader:send("fogNear", FOG_NEAR)
+        Lighting.shader:send("fogFar", FOG_FAR)
+        Lighting.shader:send("fogDensity", FOG_DENSITY)
     else
         error("Light shader does not have required light uniforms")
     end

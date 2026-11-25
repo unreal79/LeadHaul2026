@@ -52,7 +52,7 @@ SSAO_enabled = true
 normal_mapping_enabled = true -- for walls, floors, and ceilings
 
 TICK_RATE = 1 / 60 -- default tick rate: 60 ticks per second (independent of actual frame rate)
-HDT_RATE = 1 / 30 -- maximum half delta time rate (1/300 is slowmo)
+HDT_RATE = 1 / 30 -- maximum half delta time rate (1/300 is slowmo), affects animation speed and mouse
 
 -- Global variables
 hdt = 0 -- half delta time
@@ -106,11 +106,6 @@ function love.load()
         love.event.quit()
         return
     end
-
-    g3d.shader:send("fogColor", FOG_COLOR)
-    g3d.shader:send("fogNear", FOG_NEAR)
-    g3d.shader:send("fogFar", FOG_FAR)
-    g3d.shader:send("fogDensity", FOG_DENSITY)
 
     -- DEBUG: uncomment if you want to take screenshot 2 seconds after loading the game
     -- KnifeTimer.after(2.0, function()

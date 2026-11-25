@@ -91,11 +91,7 @@ function Controller.toggleFog(self)
     if Input:isScancodePressed(self.binds.toggleFog[1]) then
         fog_enabled = not fog_enabled
         if Lighting.shader:hasUniform("fogDensity") then
-            if fog_enabled then
-                Lighting.shader:send("fogDensity", FOG_DENSITY)
-            else
-                Lighting.shader:send("fogDensity", 0)
-            end
+            Lighting.shader:send("fogDensity", fog_enabled and FOG_DENSITY or 0)
             print("Fog: "..tostring(fog_enabled))
         end
         Settings:setVisualSetting("fog", fog_enabled)
