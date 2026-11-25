@@ -33,6 +33,7 @@ function handler:requireFiles(list, ignoreList, onProgress)
             else
                 collectFiles(itemPath)
             end
+            love.event.pump()
         end
     end
 
@@ -65,6 +66,7 @@ function handler:requireFiles(list, ignoreList, onProgress)
                 return false
             end
         end
+        love.event.pump()
     end
 
     return true
@@ -115,6 +117,7 @@ function handler:initScripts(onProgress)
                 return false
             end
         end
+        love.event.pump()
     end
 
     return true

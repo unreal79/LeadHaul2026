@@ -4,7 +4,7 @@ local file = {priority = -1}
 Input = {}
 
 
--- Creates a new input system instance.
+--- Creates a new input system instance.
 function Input:new()
     local inst = Class:init(Input)
     inst.presses = {} -- List of keys pressed this frame.
@@ -16,14 +16,14 @@ function Input:new()
 end
 
 
--- Updates the input system each frame.
+--- Updates the input system each frame.
 function Input:update()
     self:clearInput()
     self:updateMouse()
 end
 
 
--- Clears input states that are no longer relevant.
+--- Clears input states that are no longer relevant.
 function Input:clearInput()
     for i = #self.presses, 1, -1 do
         local press = self.presses[i]
@@ -54,7 +54,7 @@ function Input:clearInput()
 end
 
 
--- Updates the mouse position based on the current cursor location.
+--- Updates the mouse position based on the current cursor location.
 function Input:updateMouse()
     local x, y = lm.getPosition()
 
@@ -66,7 +66,7 @@ function Input:updateMouse()
 end
 
 
--- Converts a key or list of keys into a table of keys.
+--- Converts a key or list of keys into a table of keys.
 function Input:asKeyList(key)
     if type(key) == "table" then
         return key
@@ -76,7 +76,7 @@ function Input:asKeyList(key)
 end
 
 
--- Checks if a key matches any key in a list.
+--- Checks if a key matches any key in a list.
 function Input:matchesAnyKey(keyList, key)
     for _, candidate in ipairs(keyList) do
         if candidate == key then
@@ -88,7 +88,7 @@ function Input:matchesAnyKey(keyList, key)
 end
 
 
--- Checks if a key is currently held down.
+--- Checks if a key is currently held down.
 function Input:isDown(key)
     local keys = Input:asKeyList(key)
 
@@ -108,7 +108,7 @@ function Input:isDown(key)
 end
 
 
--- Checks if a key was pressed this frame.
+--- Checks if a key was pressed this frame.
 function Input:isPressed(key)
     local keys = Input:asKeyList(key)
 
@@ -122,13 +122,13 @@ function Input:isPressed(key)
 end
 
 
--- Returns a list of all key presses this frame.
+--- Returns a list of all key presses this frame.
 function Input:getPresses()
     return self.presses
 end
 
 
--- Checks if a key was released this frame.
+--- Checks if a key was released this frame.
 function Input:isReleased(key)
     local keys = Input:asKeyList(key)
 
@@ -144,7 +144,7 @@ function Input:isReleased(key)
 end
 
 
--- Returns the amount the mouse wheel has moved this frame.
+--- Returns the amount the mouse wheel has moved this frame.
 function Input:getWheelDelta()
     local val = self.wheel.y
     self.wheel.y = 0
@@ -152,14 +152,14 @@ function Input:getWheelDelta()
 end
 
 
--- Returns all text input received this frame.
+--- Returns all text input received this frame.
 function Input:getTextInput()
     return self.textInput
 end
 
 
--- Checks if a physical key (by scancode) was pressed this frame; ignores auto-repeat.
--- Scancodes are layout independent, so the binding also works on a non-latin keyboard.
+--- Checks if a physical key (by scancode) was pressed this frame; ignores auto-repeat.
+--- Scancodes are layout independent, so the binding also works on a non-latin keyboard.
 function Input:isScancodePressed(scancode)
     for i = 1, #self.presses do
         local press = self.presses[i]
@@ -173,20 +173,10 @@ function Input:isScancodePressed(scancode)
 end
 
 
--- Runs the input system for the current frame, updating mouse and clearing old input states.
+--- Runs the input system for the current frame, updating mouse and clearing old input states.
 function love.keypressed(key, scancode, isrepeat)
     if key == "printscreen" and use_printscreen_to_clipboard then
-        local function imagedata_to_clipboard(image_data)
-            local ok, err = set_clipboard_image(image_data)
-            if ok then
-                print("Screenshot copied to clipboard: " ..
-                    image_data:getWidth() .. "x" .. image_data:getHeight())
-            else
-                print("Screenshot captured, clipboard copy failed: " .. tostring(err))
-            end
-        end
-
-        love.graphics.captureScreenshot(imagedata_to_clipboard)
+        take_screenshot()
         return
     end
 
@@ -200,25 +190,25 @@ function love.mousepressed(x, y, button, istouch)
 end
 
 
--- Handles key release events from LÖVE.
+--- Handles key release events from LÖVE.
 function love.keyreleased(key)
    table.insert(Input.releases, {key = key})
 end
 
 
--- Handles mouse release events from LÖVE.
+--- Handles mouse release events from LÖVE.
 function love.mousereleased(x, y, button)
    table.insert(Input.releases, {key = "Mouse"..button})
 end
 
 
--- Handles text input events from LÖVE.
+--- Handles text input events from LÖVE.
 function love.textinput(t)
     table.insert(Input.textInput, {key = t})
 end
 
 
--- Handles mouse wheel movement events from LÖVE.
+--- Handles mouse wheel movement events from LÖVE.
 function love.wheelmoved(x, y)
     if y > 0 then
         table.insert(Input.presses, {key = "wheelUp", id = "wheel"})

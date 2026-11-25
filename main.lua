@@ -34,10 +34,6 @@ language = 1 -- default to English
 require("src/Localization")
 io.popen("chcp 65001") -- set console code page to UTF-8
 set_UI_language() -- switch to English (United States) for error messages
-local system_info = get_system_info()
-for k, v in pairs(system_info) do
-    print_log(tostring(k) .. ": " .. tostring(v))
-end
 
 Tick = require("libs.tick")
 g3d = require("g3d")
@@ -45,6 +41,8 @@ Webp = require("libs.love-webp") -- DLLs
 JsonLib = require("libs.json")
 FileHandler = require("FileHandler")
 LoadingScreen = require("LoadingScreen")
+KnifeTimer = require("libs.knife.timer")
+GlobalTimers = {}
 
 lighting_enabled = true
 fog_enabled = true
@@ -64,17 +62,22 @@ audioSources = {}
 
 
 function love.load()
+    local system_info = get_system_info()
+    for k, v in pairs(system_info) do
+        print_log(tostring(k) .. ": " .. tostring(v))
+    end
+
     Tick.rate = 1 / 60 -- default tick rate: 60 FPS
     lg.setDefaultFilter("nearest", "nearest", 8)
     love.window.setFullscreen(true)
 
-    if not LoadingScreen:begin() then
+    if not LoadingScreen:begin() then -- start the loading screen
         love.event.quit()
         return
     end
 
     local requireComplete = FileHandler:requireFiles({"src", "libs", "menu", "objects"},
-        {"tick.lua"},
+        {"tick.lua", "timer.lua", "json.lua", "love-webp.lua"},
         function(current, total, path) -- callback for file loading progress
             return LoadingScreen:fileLoaded(current, total, path)
         end
@@ -103,6 +106,12 @@ function love.load()
     g3d.shader:send("fogNear", FOG_NEAR)
     g3d.shader:send("fogFar", FOG_FAR)
     g3d.shader:send("fogDensity", FOG_DENSITY)
+
+    -- DEBUG: uncomment if you want to take screenshot 2 seconds after loading the game
+    -- KnifeTimer.after(2.0, function()
+    --     take_screenshot("test1.png")
+    --     print_log("Scheduled screenshot in 2 seconds.")
+    -- end):group(GlobalTimers)
 end
 
 
@@ -110,6 +119,7 @@ function love.update(dt)
     hdt = math.min(dt, 1 / 30) -- affects animation speed. 300 = slowmo
     time = time + hdt
     FileHandler:updateScripts()
+    KnifeTimer.update(dt, GlobalTimers)
 end
 
 

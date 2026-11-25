@@ -446,10 +446,6 @@ Presets only touch the sampling fields — `aoRadius`, `distanceFalloff`, `inten
   rapid key-repeat would stutter — hence the auto-repeat filter in `Input:isScancodePressed`.
 - FXAA 3.11 runs in `Hud.drawScreen()` after bloom and SSAO compositing.
 
-### Documentation maintenance
-
-Whenever project functionality, structure, conventions, formats, or validation steps change, update this file so the instructions remain accurate.
-
 ## FXAA shader (`assets/shaders/FXAA_311.glsl`)
 
 Love2D GLSL fragment shader. Entry: `vec4 effect(vec4 color, Image texture, vec2 uv, vec2 screen_coords)`.
@@ -467,7 +463,15 @@ Love2D GLSL fragment shader. Entry: `vec4 effect(vec4 color, Image texture, vec2
 
 11.5 on Windows 10 x64. Shader language: GLSL 1.20 compatible (Love2D default).
 
-## Lua validation and running the game
+## Extending and running the game
+
+### Documentation maintenance
+
+Whenever project functionality, structure, conventions, formats, or validation steps change, update this file so the instructions remain accurate.
+
+### Screenshot functionality
+
+Use `take_screenshot(file_name)` function to capture the current screen and copy it to the clipboard or save it to a PNG file if `file_name` is provided.
 
 ### Check Lua syntax (luac)
 

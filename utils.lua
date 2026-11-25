@@ -235,6 +235,28 @@ function set_clipboard_image(image_data)
 end
 
 
+--- Takes a screenshot and saves it to the clipboard or to a file.
+--- @param file_name string|nil # name of the PNG file
+function take_screenshot(file_name)
+    local function imagedata_to_clipboard(image_data)
+        local ok, err = set_clipboard_image(image_data)
+        if ok then
+            print_log("Screenshot copied to clipboard: " ..
+                image_data:getWidth() .. "x" .. image_data:getHeight())
+        else
+            print_log("Screenshot captured, clipboard copy failed: " .. tostring(err))
+        end
+    end
+
+    if file_name then
+        love.graphics.captureScreenshot(file_name)
+        print_log("Screenshot saved to file: " .. file_name)
+    else
+        love.graphics.captureScreenshot(imagedata_to_clipboard)
+    end
+end
+
+
 -- clamps value v between min and max
 --- @param v number # value to clamp
 --- @param min number # minimum value
@@ -458,13 +480,14 @@ end
 
 --- Returns a table containing system information
 function get_system_info()
+    print_log("Gathering system information...")
     local info = {
         os = love.system.getOS(),
         cpu_count = love.system.getProcessorCount(),
         gpus = {}
     }
 
-    local function read_command(command)
+    local function run_command(command)
         local pipe = io.popen(command, "r")
         if not pipe then return "" end
         local output = pipe:read("*a")
@@ -473,14 +496,14 @@ function get_system_info()
     end
 
     if info.os == "Windows" then
-        local cpu_output = read_command([[powershell.exe -NoProfile -NonInteractive -Command "(Get-CimInstance Win32_Processor -ErrorAction SilentlyContinue | Select-Object -First 1).Name"]])
+        local cpu_output = run_command([[powershell.exe -NoProfile -NonInteractive -Command "(Get-CimInstance Win32_Processor -ErrorAction SilentlyContinue | Select-Object -First 1).Name"]])
         info.cpu_name = cpu_output:gsub("^[\r\n]+", "")
         if info.cpu_name then
             info.cpu_name = info.cpu_name:gsub("^%s+", "")
             info.cpu_name = info.cpu_name:gsub("%s+$", "")
         end
 
-        local gpu_output = read_command([[powershell.exe -NoProfile -NonInteractive -Command "Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue | ForEach-Object { $_.Name + '|' + [string][int64]$_.AdapterRAM }"]])
+        local gpu_output = run_command([[powershell.exe -NoProfile -NonInteractive -Command "Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue | ForEach-Object { $_.Name + '|' + [string][int64]$_.AdapterRAM }"]])
         for gpu_name, vram in gpu_output:gmatch("([^\r\n|]+)|([0-9]+)") do
             local gpu = {
                 name = gpu_name:gsub("^%s+", ""):gsub("%s+$", ""),
@@ -494,14 +517,13 @@ function get_system_info()
             end
         end
 
-        local ram_output = read_command([[powershell.exe -NoProfile -NonInteractive -Command "$r=Get-CimInstance Win32_ComputerSystem -ErrorAction SilentlyContinue; $m=Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue; $a=Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory -ErrorAction SilentlyContinue | Select-Object -First 1; $available=0; if($a){$available=[int64]$a.AvailableMBytes*1048576}; if($available-le-0){$available=[int64]$m.FreePhysicalMemory*1024}; $r.TotalPhysicalMemory.ToString()+'|'+$available.ToString()"]])
+        local ram_output = run_command([[powershell.exe -NoProfile -NonInteractive -Command "$r=Get-CimInstance Win32_ComputerSystem -ErrorAction SilentlyContinue; $m=Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue; $a=Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory -ErrorAction SilentlyContinue | Select-Object -First 1; $available=0; if($a){$available=[int64]$a.AvailableMBytes*1048576}; if($available-le-0){$available=[int64]$m.FreePhysicalMemory*1024}; $r.TotalPhysicalMemory.ToString()+'|'+$available.ToString()"]])
         local ram_total, ram_available = ram_output:match("([0-9]+)|([0-9]+)")
         if ram_total then
             info.ram_total_mb = math.floor(tonumber(ram_total) / 1048576)
             info.ram_available_mb = math.floor(tonumber(ram_available) / 1048576)
         end
     end
-
     return info
 end
 
