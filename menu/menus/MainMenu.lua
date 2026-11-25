@@ -34,8 +34,8 @@ local function updateMenu(self)
     local mx,my = Controller:getCursorPos()
     local factor = .15
 
-    mx = (mx / Hud.defaultW - .5) * factor
-    my = (-my / Hud.defaultH + .25) * factor
+    mx = (mx / Hud.w - .5) * factor
+    my = (-my / Hud.h + .5) * factor
 
     g3d.camera.lookInDirection(22.3,-.5,20.7, rad(160) + mx,my)
 end
@@ -51,12 +51,12 @@ local menu = {
     state = "mainmenu",
 
     elements = {
-        MenuImage:new(lg.newImage("assets/hud/logo.png"), 10,10),
+        MenuImage:new(lg.newImage("assets/hud/logo.png"), 30,30),
 
-        MenuButton:new(loadRecentSave, t.continue, 15,150),
-        MenuButton:new(levelSelect, t.level_select, 15,185),
-        MenuButton:new(goToSettings, t.settings, 15,220),
-        MenuButton:new(quit, t.exit, 15,255),
+        MenuButton:new(loadRecentSave, t.continue, 45,450),
+        MenuButton:new(levelSelect, t.level_select, 45,555),
+        MenuButton:new(goToSettings, t.settings, 45,660),
+        MenuButton:new(quit, t.exit, 45,765),
     },
 
     updateMenu = updateMenu,

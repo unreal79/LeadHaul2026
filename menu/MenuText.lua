@@ -18,7 +18,7 @@ function MenuText:new(label, color, x,y, align, r,sx,sy)
     inst.sy = sy or inst.sx
 
     if inst.x == "center" then
-        inst.x = 320
+        inst.x = 960
     end
 
     table.insert(MenuText.list, inst)
@@ -36,7 +36,7 @@ function MenuText.drawLabel(self)
         label = get_localized(label)
     end
 
-    local shadowOffset = 2
+    local shadowOffset = 6
     lg.setColor(0,0,0, .5)
     lg.printf(label, x + shadowOffset,self.y + shadowOffset, w, self.align, self.r, self.sx,self.sy)
 

@@ -15,18 +15,20 @@ function MenuButton:new(func, label, x,y,w,h)
     inst.label = label
     inst.x = x
     inst.y = y
-    inst.w = w or 200
-    inst.h = h or 25
+    inst.w = w or 600
+    inst.h = h or 75
 
     inst.hover = false
 
     if inst.x == "center" then
-        inst.x = 320 - inst.w * .5
+        inst.x = 960 - inst.w * .5
     end
 
     inst.texture = i_menuButton
     inst.textureHover = i_menuButtonHover
+    inst.textureScale = 3
     inst.quadSize = inst.texture:getWidth() / 3
+    inst.drawQuadSize = inst.quadSize * inst.textureScale
 
     inst.topLeftQuad = lg.newQuad(0,0, inst.quadSize,inst.quadSize, inst.texture)
     inst.topMidQuad = lg.newQuad(inst.quadSize,0, inst.quadSize,inst.quadSize, inst.texture)
@@ -80,23 +82,32 @@ function MenuButton.drawBox(self)
     if self.hover then texture = self.textureHover end
     lg.rectangle("fill", self.x,self.y,self.w,self.h)
 
-    lg.draw(texture, self.topLeftQuad, self.x,self.y)
-    lg.draw(texture, self.topMidQuad, self.x + self.quadSize,self.y, 0, (self.w - self.quadSize * 2) / self.quadSize, 1)
-    lg.draw(texture, self.topRightQuad, self.x + self.w - self.quadSize,self.y)
+    lg.draw(texture, self.topLeftQuad, self.x,self.y, 0, self.textureScale,self.textureScale)
+    lg.draw(texture, self.topMidQuad, self.x + self.drawQuadSize,self.y, 0,
+        (self.w - self.drawQuadSize * 2) / self.quadSize, self.textureScale)
+    lg.draw(texture, self.topRightQuad, self.x + self.w - self.drawQuadSize,self.y, 0,
+        self.textureScale,self.textureScale)
 
-    lg.draw(texture, self.midLeftQuad, self.x,self.y + self.quadSize, 0, 1,(self.h - self.quadSize * 2) / self.quadSize)
-    lg.draw(texture, self.midMidQuad, self.x + self.quadSize,self.y + self.quadSize, 0, (self.w - self.quadSize * 2) / self.quadSize, (self.h) / self.quadSize - 2)
-    lg.draw(texture, self.midRightQuad, self.x + self.w - self.quadSize,self.y + self.quadSize, 0, 1,(self.h - self.quadSize * 2) / self.quadSize)
+    lg.draw(texture, self.midLeftQuad, self.x,self.y + self.drawQuadSize, 0, self.textureScale,
+        (self.h - self.drawQuadSize * 2) / self.quadSize)
+    lg.draw(texture, self.midMidQuad, self.x + self.drawQuadSize,self.y + self.drawQuadSize, 0,
+        (self.w - self.drawQuadSize * 2) / self.quadSize,
+        (self.h - self.drawQuadSize * 2) / self.quadSize)
+    lg.draw(texture, self.midRightQuad, self.x + self.w - self.drawQuadSize,self.y + self.drawQuadSize, 0,
+        self.textureScale,(self.h - self.drawQuadSize * 2) / self.quadSize)
 
-    lg.draw(texture, self.botLeftQuad, self.x,self.y + self.h - self.quadSize)
-    lg.draw(texture, self.botMidQuad, self.x + self.quadSize,self.y + self.h - self.quadSize, 0, (self.w - self.quadSize * 2) / self.quadSize, 1)
-    lg.draw(texture, self.botRightQuad, self.x + self.w - self.quadSize,self.y + self.h - self.quadSize)
+    lg.draw(texture, self.botLeftQuad, self.x,self.y + self.h - self.drawQuadSize, 0,
+        self.textureScale,self.textureScale)
+    lg.draw(texture, self.botMidQuad, self.x + self.drawQuadSize,self.y + self.h - self.drawQuadSize, 0,
+        (self.w - self.drawQuadSize * 2) / self.quadSize, self.textureScale)
+    lg.draw(texture, self.botRightQuad, self.x + self.w - self.drawQuadSize,self.y + self.h - self.drawQuadSize,
+        0, self.textureScale,self.textureScale)
 end
 
 
 --- Draws the button label text centred within the button bounds.
 function MenuButton.drawLabel(self)
-    local stringHeight = 24
+    local stringHeight = 72
     local label = self.label
     if type(label) == "table" then
         label = get_localized(label)

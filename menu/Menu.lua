@@ -16,7 +16,7 @@ function Menu:new(object)
     inst.updateMenu = inst.updateMenu or function() end
     table.insert(Menu.list, inst)
 
-    inst.font = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 16)
+    inst.font = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 48)
     lg.setFont(inst.font)
 
     return inst
@@ -92,12 +92,13 @@ function Menu.drawCursor(self)
         end
     end
 
-    local cursorHalfW,cursorHalfH = img:getWidth() * .5,img:getHeight() * .5
+    local cursorScale = 3
+    local cursorHalfW,cursorHalfH = img:getWidth() * cursorScale * .5,img:getHeight() * cursorScale * .5
     mx = max(cursorHalfW, min(Hud.w - cursorHalfW, mx))
     my = max(cursorHalfH, min(Hud.h - cursorHalfH, my))
 
     lg.setColor(1,1,1)
-    lg.draw(img, mx,my, 0, 1,1, cursorHalfW,cursorHalfH)
+    lg.draw(img, mx,my, 0, cursorScale,cursorScale, img:getWidth() * .5,img:getHeight() * .5)
 end
 
 

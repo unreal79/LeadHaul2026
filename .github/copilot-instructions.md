@@ -27,10 +27,11 @@ The project is organized into several directories, each containing Lua modules t
 Central part of the project is the `g3d` library, which contains the main game logic and modules that are loaded by `main.lua`. This includes the core 3D math utilities, collision detection functions, and rendering helpers essential for the game's 3D environment. The `g3d` library is designed to be highly efficient, minimizing memory allocations and leveraging low-level vector operations to ensure smooth performance in a real-time 3D game context.
 
 ### `src/` module reference
+
 Each file is a self-contained module loaded by the file-priority system in `main.lua`.
 
 | File | Responsibility |
-|------|---------------|
+| ------ | --------------- |
 | `Animation.lua` | Sprite-sheet animations mapped to g3d quad models (one model per frame) |
 | `Bars.lua` | Metal bar obstacles with two-sided rendering and world collision |
 | `Canvas.lua` | Utility helpers for creating canvases and reading/writing pixel data |
@@ -84,10 +85,11 @@ Each file is a self-contained module loaded by the file-priority system in `main
 | `WorldSpawner.lua` | Maps pixel colours on level images to constructor calls for objects and enemies |
 
 ### `menu/` module reference
+
 Each file is a self-contained module loaded by the file-priority system in `main.lua`.
 
 | File | Responsibility |
-|------|---------------|
+| ------ | --------------- |
 | `Menu.lua` | Menu system: manages menus keyed by game state, updates and draws the active one |
 | `MenuButton.lua` | 9-slice button widget with hover state and click callback |
 | `MenuImage.lua` | Static image element for menus |
@@ -102,10 +104,11 @@ Each file is a self-contained module loaded by the file-priority system in `main
 | `menus/SettingsMenu.lua` | Two-column settings screen with audio/input controls and rendering/SSAO controls |
 
 ### `objects/` sub-directories
+
 Each subdirectory contains data-table definitions loaded at startup.  The local variable names follow the directory convention:
 
 | Directory | Local var | Export global | Description |
-|-----------|-----------|---------------|-------------|
+| ----------- | ----------- | --------------- | ------------- |
 | `enemies/` | `enemy` | `enemy_<name>` | AI state, speed, health, `update(self)` |
 | `particles/` | `particle` | `particle_<name>` | Visual effect; `init(self)` + `update(self)` |
 | `pickups/` | `pickup` | `pickup_<name>` | Item data; `init(self)` + `pickup(self)` |
@@ -124,6 +127,7 @@ Each subdirectory contains data-table definitions loaded at startup.  The local 
 - `Explosion:new(..., restoring)` suppresses sound and immediate damage when an in-progress explosion is reconstructed. Preserve this kind of side-effect control for other constructors that replay gameplay events during restoration.
 
 **Important: adding or changing an entity type may require updating the save/load implementation.** Before considering the entity complete, determine whether it is persistent, derived, or intentionally ephemeral, then update every relevant part of `src/Persistence.lua`:
+
 - Add the runtime class to `getEntityDescriptors()` when its instances must be saved.
 - Add constructor inputs to `getEntitySpawn()` and the matching reconstruction branch to `createEntity()`.
 - Add derived-resource synchronisation to `finalizeEntity()` when positions, models, collision boxes, sounds, animations, or parent relationships cannot be restored by generic state assignment alone.
@@ -132,25 +136,29 @@ Each subdirectory contains data-table definitions loaded at startup.  The local 
 - Test both a same-level save/load and a load from a different level. Verify that every new entity survives the round trip with its constructor side effects, visual resources, collision state, timers, and references intact.
 
 ### Localization
+
 `src/Localization.lua` stores EN/RU text in `t` and exposes `get_localized(key, ...)`; use translation keys for player-facing text and retain existing keys.
 
 ### Scaling & resolution
 
-- Window: `base_res_x/y` = 1920×1080 (`conf.lua`), high-DPI on, then `love.window.setFullscreen(true)` in `love.load`; `camera.aspectRatio` is read once at startup and never updated on resize.
-- 3D scene: rendered to an off-screen canvas `Screen.canvas`, fixed 1920×1080. `Settings.apply()` calls `Screen:setResolutionScale()` to keep the scene at full resolution.
-- Canvas → window: `Hud.drawScreen()` blits the canvas with scale `lg.getWidth() / Screen.width` and `lg.getHeight() / Screen.height`, applying the post-processing shader.
-- UI virtual resolution: 640×360 (`Hud.defaultW=1280`, `Hud.scale=2`, `Hud.w/h = defaultW/scale`). `Hud.applyHudDrawingSettings()` scales by `Screen.width/1280*scale`; combined with the blit scale this resolves to `windowW/640 × windowH/360`. HUD, messages and menus share this space (menus centre at x=320).
-- Scale is cumulative: `Hud.scaleCoords()` multiplies `Hud.scaleX/Y` and calls `lg.scale`; reset only at the start of `Hud.draw()` via `Hud.resetScale()`. No `lg.push/pop` between after-render scripts, so the UI transform stays active for `Message` and `Menu`.
-- `Controller:getCursorPos()` returns `mouse / Hud.scale` (÷2).
-- Camera zoom/shake uses `g3d.camera.fov` (`Player`, `Juice`) and is unrelated to screen scaling.
-- Note: changing the window size or resolution scale at runtime may require recalculating certain transforms or camera settings to maintain visual consistency.
+- Native interface and render resolution: `base_res_x/y` = 1920×1080 (`conf.lua`). `UI_SCALE` stays at `1.0`; at native resolution neither the scene nor the interface receives an additional global scale.
+- Window: high-DPI is enabled, and `love.load` switches to fullscreen. `camera.aspectRatio` is read once at startup from the initial 16:9 window and remains tied to the fixed 1920×1080 render canvas.
+- 3D scene: rendered to the fixed 1920×1080 off-screen canvas `Screen.canvas`. `Settings.apply()` calls `Screen:setCanvas()` to recreate it at native resolution.
+- Canvas → window: `Hud.drawScreen()` blits the post-processed scene with `windowW / Screen.width` and `windowH / Screen.height`.
+- UI coordinates, fonts, and layout are authored at 1920×1080. After the scene blit, `Hud.drawScreen()` resets the transform and applies exactly `windowW / Hud.w` and `windowH / Hud.h`; with `UI_SCALE=1.0` this is `1,1` on a native window and `window / 1920×1080` otherwise.
+- `Hud`, `Message`, and `Menu` share that UI transform. Message widths use `Hud.w`, all menu centers use `x=960`, and menu hitboxes use the same native coordinates as drawing.
+- Low-resolution pixel-art UI assets may still be drawn with a local integer scale inside their widget. That is asset presentation, not a global transform and must not affect text coordinates, cursor coordinates, or hit testing.
+- `Controller:getCursorPos()` maps the raw OS cursor with `mouse.x * Hud.w / windowW` and `mouse.y * Hud.h / windowH`.
+- LoadingScreen uses a separate pre-init transform from 1920×1080 to the current window, following the same scale contract.
+- `Hud.scaleX/Y` records the active final UI transform for code that must temporarily render at 1:1 pixel scale, such as `Canvas.fromImage()`; it is reset at the start of every `Hud.draw()`.
+- Camera zoom/shake uses `g3d.camera.fov` (`Player`, `Juice`) and is unrelated to UI or window scaling.
 
 ## Level file reference
 
 Each level lives in `levels/<name>/` and contains six PNG maps (one pixel = one world tile), plus plain-text config files and an optional startup script.
 
 | File | Purpose |
-|------|---------|
+| --- | --- |
 | `occ.png` | Occlusion / geometry map |
 | `texture.png` | Texture atlas coordinates per tile |
 | `elements.png` | Interactive objects (doors, switches, fans, …) |
@@ -164,7 +172,7 @@ Each level lives in `levels/<name>/` and contains six PNG maps (one pixel = one 
 ### `occ.png` — occlusion map
 
 | Pixel colour | Meaning |
-|---|---|
+| --- | --- |
 | Black `(0, 0, 0)` | Solid wall — blocks movement and line-of-sight |
 | White `(255, 255, 255)` | Walkable room — floor and ceiling are rendered |
 
@@ -173,7 +181,7 @@ Each level lives in `levels/<name>/` and contains six PNG maps (one pixel = one 
 Selects which tile from the 8 × 8 world texture atlas (`assets/worldAtlas.webp`) is applied at each position.
 
 | Channel | Meaning |
-|---|---|
+| --- | --- |
 | R | Atlas **column** (0 – 7) |
 | G | Atlas **row** (0 – 7) |
 | B | Unused, always 0 |
@@ -181,7 +189,7 @@ Selects which tile from the 8 × 8 world texture atlas (`assets/worldAtlas.webp`
 Pixel value per atlas coordinate:
 
 | Column or row index | R / G value in image |
-|---|---|
+| --- | --- |
 | 0 | 0 |
 | 1 | 32 |
 | 2 | 64 |
@@ -194,7 +202,7 @@ Pixel value per atlas coordinate:
 ### `elements.png` — interactive objects
 
 | RGB | Object |
-|---|---|
+| --- | --- |
 | `(64, 64, 64)` | Door — lock ID read from `ids.png` (flag-locked; opened by a lever with the same ID) |
 | `(128, 128, 128)` | Door — always unlocked (no lock) |
 | `(76, 255, 0)` | Door — locked with green key |
@@ -218,18 +226,18 @@ Pixel value per atlas coordinate:
 
 ### `entities.png` — enemies and pickups
 
-**Keys**
+#### **Keys**
 
 | RGB | Item |
-|---|---|
+| --- | --- |
 | `(76, 255, 0)` | Green key |
 | `(255, 0, 0)` | Red key |
 | `(0, 38, 255)` | Blue key |
 
-**Ammo and special items**
+#### **Ammo and special items**
 
 | RGB | Item |
-|---|---|
+| --- | --- |
 | `(255, 178, 127)` | Bullets |
 | `(255, 127, 127)` | Shells |
 | `(127, 201, 255)` | Energy cells |
@@ -238,28 +246,28 @@ Pixel value per atlas coordinate:
 | `(214, 127, 255)` | Loot chest |
 | `(255, 127, 237)` | Vitality chest |
 
-**Health items**
+#### **Health items**
 
 | RGB | Item |
-|---|---|
+| --- | --- |
 | `(127, 255, 197)` | Medkit |
 | `(165, 255, 127)` | Med pouch |
 | `(63, 127, 98)` | Rum |
 | `(82, 127, 63)` | Barrel of rum |
 
-**Weapons**
+#### **Weapons**
 
 | RGB | Item |
-|---|---|
+| --- | --- |
 | `(127, 63, 63)` | Shotgun |
 | `(127, 89, 63)` | Machine gun |
 | `(63, 100, 127)` | Charge rifle |
 | `(127, 63, 118)` | Rocket launcher |
 
-**Enemies**
+#### **Enemies**
 
 | RGB | Enemy |
-|---|---|
+| --- | --- |
 | `(255, 0, 110)` | Deckhand |
 | `(255, 0, 220)` | Boatswain |
 | `(178, 0, 255)` | Powder Monkey |
@@ -272,7 +280,7 @@ Pixel value per atlas coordinate:
 Only pixels with **alpha > 0** spawn a prop. Set alpha = 255 for all prop pixels.
 
 | Channel | Meaning |
-|---|---|
+| --- | --- |
 | R | Prop sprite column in `assets/props/props.png` (0 – 7); value ≈ column × 16 |
 | G | Row: `0` = ground row (solid, has collision box); any value > 0 = upper row (no collision) |
 | A | Must be > 0; transparent pixels are skipped |
@@ -284,16 +292,19 @@ Encodes a numeric ID at each tile: `id = R/255 + (G/255) × 10 + (B/255) × 100`
 **Practical usage:** paint the flag-locked door tile and its lever tile in `ids.png` with the **same unique pixel colour**. The exact colour does not matter as long as it is unique per door–lever pair.
 
 Workflow to link a lever to a door:
+
 1. In `elements.png` paint the door tile `(64, 64, 64)` and the lever tile `(127, 51, 0)`.
 2. In `ids.png` paint **both** tiles with the same colour (e.g. `(255, 0, 0)` for pair 1, `(0, 255, 0)` for pair 2, `(0, 0, 255)` for pair 3, …).
 3. When the player activates the lever the matching flag-locked door unlocks.
 
 ## Lua conventions used here
+
 - `lg = love.graphics` alias used throughout
 - `math.clamp` is added by `utils.lua`
 - `print_log(msg)` for debug output (defined in `utils.lua`)
 
 ### Code style
+
 - **No spaces** inside any bracket pair — applies to `()`, `{}`, and `[]`:
   - `func(a, b)` not `func( a, b )`
   - `{1, 2, 3}` not `{ 1, 2, 3 }`
@@ -305,6 +316,7 @@ Workflow to link a lever to a door:
 - Function doc comment: `---` (LDoc) **single line** immediately above `function`, describing what the function does — no `@param`/`@return` tags needed
 
 ### g3d library (version 1.6.0, in `g3d/`, patched)
+
 - Entry point: `g3d = require "g3d"`
 - `g3d.newModel(verts, texture, translation, rotation, scale)` — create a 3D model
 - `model:draw([shader])` — draws model; sends `modelMatrix`, `viewMatrix`, `projectionMatrix`, `isCanvasEnabled`, `fillColor` and optional per-model normal-map uniforms

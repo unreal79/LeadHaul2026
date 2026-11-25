@@ -268,7 +268,8 @@ function LoadingScreen:present()
     end
 
     local previousFont = lg.getFont()
-    local width, height = lg.getDimensions()
+    local windowWidth, windowHeight = lg.getDimensions()
+    local width, height = base_res_x,base_res_y
 
     lg.push()
         lg.origin()
@@ -277,6 +278,7 @@ function LoadingScreen:present()
         lg.setScissor()
         lg.setDepthMode()
         lg.setBlendMode("alpha", "alphamultiply")
+        lg.scale(windowWidth / width, windowHeight / height)
 
         drawBackdrop(width, height)
         drawStatus(width, height, self.status, self.detail, self.progress)

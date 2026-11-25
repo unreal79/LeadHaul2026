@@ -43,13 +43,13 @@ local i_hudEndText = lg.newImage("assets/hud/end.png")
 function Hud:new()
     local inst = Class:init(Hud)
 
-    inst.defaultW,inst.defaultH = 1280,720
-    inst.scale = 2
+    inst.defaultW,inst.defaultH = base_res_x,base_res_y
+    inst.scale = UI_SCALE
     inst.scaleX = 1
     inst.scaleY = 1
     inst.w, inst.h = inst.defaultW / inst.scale, inst.defaultH / inst.scale
 
-    inst.font = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 14)
+    inst.font = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 42)
     lg.setFont(inst.font)
 
     return inst
@@ -179,17 +179,13 @@ function Hud.drawScreen(self)
     lg.pop()
 
     lg.origin()
-    lg.scale(w / sourceWidth, h / sourceHeight)
-    self.scaleX = w / sourceWidth
-    self.scaleY = h / sourceHeight
+    self:scaleCoords(w / self.w, h / self.h)
 end
 
 
---- Sets the font and scales the transform to HUD-space coordinates.
+--- Sets the font for native-resolution HUD drawing.
 function Hud.applyHudDrawingSettings(self)
     lg.setFont(self.font)
-    self:scaleCoords(Screen.width / self.defaultW * self.scale,
-            Screen.height / self.defaultH * self.scale)
 end
 
 
@@ -204,7 +200,7 @@ function Hud.drawCrosshair(self)
     local posOffset = crosshair.posOffset -- Radial position offset for each crosshair element.
     local midX,midY = self.w * .5, self.h * .5 -- Center coordinates of the HUD.
 
-    local kickFactor = 1.5 -- Multiplier for the weapon kick effect.
+    local kickFactor = 4.5 -- Multiplier for the weapon kick effect.
     local kickPower = 2.5 -- Exponent for the weapon kick effect calculation.
     local attackTimerMax = Player.weapon.kickTime or Player.weapon.attackTimerMax
     local attack = min(1, Player.attackTimer / attackTimerMax)
@@ -215,7 +211,7 @@ function Hud.drawCrosshair(self)
         charge = Player.chargeTimer / Player.weapon.chargeTime * rad(90)
     end
 
-    local dist = sin(Player.weapon.aimOffset) * 200 + posOffset + kick
+    local dist = sin(Player.weapon.aimOffset) * 600 + posOffset * 3 + kick
 
     lg.setColor(1,1,1)
     for a = 0, math.pi * 2, math.pi * 2 / count do
@@ -224,16 +220,16 @@ function Hud.drawCrosshair(self)
         local x = midX + cos(ang + angPosOffset) * dist
         local y = midY + sin(ang + angPosOffset) * dist
 
-        lg.draw(img, x,y, ang + angRotOffset, 1,1, img:getWidth() * .5, img:getHeight() * .5)
+        lg.draw(img, x,y, ang + angRotOffset, 3,3, img:getWidth() * .5, img:getHeight() * .5)
     end
 end
 
 
 --- Draws the player health bar and numeric value.
 function Hud.drawHealth(self)
-    local fontSpacing = 2
-    local w,h = 100, 14
-    local x,y = 10, self.h - 10 - h
+    local fontSpacing = 6
+    local w,h = 300, 42
+    local x,y = 30, self.h - 30 - h
     local str = "♥" .. floor(Player.health)
 
     -- background for the health bar.
@@ -245,15 +241,15 @@ function Hud.drawHealth(self)
     lg.rectangle("fill", x,y, w * Player.health / Player.maxHealth, h)
 
     lg.setColor(1,1,1)
-    lg.print(str, x + fontSpacing,y - 3)
+    lg.print(str, x + fontSpacing,y - 9)
 end
 
 
 --- Draws the player armor bar and numeric value.
 function Hud.drawArmor(self)
-    local fontSpacing = 2
-    local w,h = 100, 14
-    local x,y = 10, self.h - 28 - h
+    local fontSpacing = 6
+    local w,h = 300, 42
+    local x,y = 30, self.h - 84 - h
     local str = "⦸" .. floor(Player.armor)
 
     -- background for the armor bar.
@@ -265,16 +261,15 @@ function Hud.drawArmor(self)
     lg.rectangle("fill", x,y, w * Player.armor / Player.maxArmor, h)
 
     lg.setColor(1,1,1)
-    lg.print(str, x + fontSpacing,y - 3)
+    lg.print(str, x + fontSpacing,y - 9)
 end
 
 
 --- Draws the current weapon ammo bar and numeric value.
 function Hud.drawAmmo(self)
     local ammo = Player.ammo[Player.weapon.ammoIndex]
-    local fontSpacing = 2
-    local w,h = 100, 14
-    local x,y = self.w - w - 10, self.h - 10 - h
+    local w,h = 300, 42
+    local x,y = self.w - w - 30, self.h - 30 - h
     local str = floor(ammo.count) .. "⋰"
 
     -- background for the ammo bar.
@@ -286,7 +281,7 @@ function Hud.drawAmmo(self)
     lg.rectangle("fill", x + w - w * ammo.count / ammo.maxCount,y, w * ammo.count / ammo.maxCount, h)
 
     lg.setColor(1,1,1)
-    lg.printf(str, x,y - 3, w, "right")
+    lg.printf(str, x,y - 9, w, "right")
 end
 
 
@@ -294,8 +289,8 @@ end
 function Hud.drawKeys(self)
     local imgs = {i_hudRedKey,i_hudGreenKey,i_hudBlueKey}
     local keys = {"red","green","blue"}
-    local spacing = 18
-    local x,y = self.w - 18, self.h - 30
+    local spacing = 54
+    local x,y = self.w - 54, self.h - 90
 
     lg.setColor(1,1,1)
     for i, pk in pairs(Player.keys) do
@@ -303,7 +298,7 @@ function Hud.drawKeys(self)
             if k == pk then
                 local img = imgs[j]
                 -- draw the key icon.
-                lg.draw(img, x - spacing * (i - 1),y, 0, 2,2, img:getWidth() * .5,img:getHeight())
+                lg.draw(img, x - spacing * (i - 1),y, 0, 6,6, img:getWidth() * .5,img:getHeight())
             end
         end
     end
@@ -314,10 +309,10 @@ end
 function Hud.drawBossHealth(self)
     for i, e in pairs(Enemy.list) do
         if e.isBoss and e.state ~= "idle" then
-            local spacing = 100
+            local spacing = 300
             local width = self.w - spacing * 2
-            local height = 10
-            local y = 10
+            local height = 30
+            local y = 30
             local x = self.w * .5 - width * .5
 
             -- background for the boss health bar.
@@ -345,7 +340,7 @@ function Hud.drawEndGraphic(self)
         local img = i_hudEndText
 
         lg.setColor(1,1,1)
-        lg.draw(img, self.w * .5,0, 0, 1,1, img:getWidth() * .5,0)
+        lg.draw(img, self.w * .5,0, 0, 3,3, img:getWidth() * .5,0)
     end
 end
 

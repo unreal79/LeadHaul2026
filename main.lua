@@ -24,7 +24,6 @@ pi = math.pi
 
 font_iosevkaCharon12 = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 12)
 font_iosevkaCharon16 = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 16)
-font_iosevkaCharon18 = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 18)
 font_iosevkaCharon32 = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 32)
 
 require("libs.errorhandler")
@@ -50,7 +49,7 @@ bloom_enabled = true -- in postprocessing
 SSAO_enabled = true
 normal_mapping_enabled = true -- for walls, floors, and ceilings
 
-UI_SCALE = 3.0 -- global UI scale factor
+UI_SCALE = 1.0 -- global UI scale factor
 
 -- Global variables
 hdt = 0 -- half delta time, clamped to avoid large jumps
@@ -136,6 +135,6 @@ function love.draw(dt)
         lg.setColor(0.5, 0.5, 0.8)
         lg.setFont(font_iosevkaCharon12)
         lg.print("FPS: "..love.timer.getFPS()..", X: "..floor(Player.x)..", Z: "..floor(Player.z),
-                (base_res_x - 300) / UI_SCALE,10, 0, 1 / UI_SCALE,1 / UI_SCALE)
+                base_res_x - 300,10)
     end
 end

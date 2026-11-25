@@ -175,32 +175,32 @@ local function updateMenu(self)
 end
 
 
-local x = 15
-local rightX = 440
-local rightW = 185
+local x = 45
+local rightX = 1320
+local rightW = 555
 local menu = {
     state = "settings",
 
     elements = {
-        MenuText:new(t.settings, {219/255, 244/255, 252/255}, x,10, "left", 0, 1.3,1.3),
+        MenuText:new(t.settings, {219/255, 244/255, 252/255}, x,30, "left", 0, 1.3,1.3),
 
-        languageButton = MenuButton:new(switchLanguage, get_localized(t.language), x,65),
-        MenuButton:new(toggleFullscreen, t.full_screen, x,105),
-        maxFpsSlider = MenuSlider:new(setMaxFPS, get_localized(t.max_fps), x,140, nil,nil, 10,60, 30, 240),
-        vsyncButton = MenuButton:new(toggleVSync, get_localized(t.vsync), x,175, 200,25),
-        masterVolumeSlider = MenuSlider:new(setAudioVolume, t.master_volume, x,210, nil,nil, .05, .5),
-        musicVolumeSlider = MenuSlider:new(setMusicVolume, t.music_volume, x,245, nil,nil, .05, .5),
-        aimSensitivitySlider = MenuSlider:new(setAimSensitivity, t.aim_sensitivity, x,280, nil,nil, .025, .25, .05, .5),
+        languageButton = MenuButton:new(switchLanguage, get_localized(t.language), x,195),
+        MenuButton:new(toggleFullscreen, t.full_screen, x,315),
+        maxFpsSlider = MenuSlider:new(setMaxFPS, get_localized(t.max_fps), x,420, nil,nil, 10,60, 30, 240),
+        vsyncButton = MenuButton:new(toggleVSync, get_localized(t.vsync), x,525, 600,75),
+        masterVolumeSlider = MenuSlider:new(setAudioVolume, t.master_volume, x,630, nil,nil, .05, .5),
+        musicVolumeSlider = MenuSlider:new(setMusicVolume, t.music_volume, x,735, nil,nil, .05, .5),
+        aimSensitivitySlider = MenuSlider:new(setAimSensitivity, t.aim_sensitivity, x,840, nil,nil, .025, .25, .05, .5),
 
-        lightingButton = MenuButton:new(toggleLighting, "Lighting: On", rightX,80, rightW,25),
-        fogButton = MenuButton:new(toggleFog, "Fog: On", rightX,115, rightW,25),
-        fxaaButton = MenuButton:new(toggleFXAA, "FXAA: On", rightX,150, rightW,25),
-        ssaoButton = MenuButton:new(toggleSSAO, "SSAO: On", rightX,185, rightW,25),
-        ssaoPresetSlider = MenuSlider:new(setSSAOPreset, get_localized(t.ao_medium), rightX,220,75,25,1,3,0,5,10,105),
-        bloomButton = MenuButton:new(toggleBloom, "Bloom: On", rightX,255, rightW,25),
-        normalMappingButton = MenuButton:new(toggleNormalMapping, "Normal mapping: On", rightX,290, rightW,25),
+        lightingButton = MenuButton:new(toggleLighting, "Lighting: On", rightX,240, rightW,75),
+        fogButton = MenuButton:new(toggleFog, "Fog: On", rightX,345, rightW,75),
+        fxaaButton = MenuButton:new(toggleFXAA, "FXAA: On", rightX,450, rightW,75),
+        ssaoButton = MenuButton:new(toggleSSAO, "SSAO: On", rightX,555, rightW,75),
+        ssaoPresetSlider = MenuSlider:new(setSSAOPreset, get_localized(t.ao_medium), rightX,660,225,75,1,3,0,5,30,315),
+        bloomButton = MenuButton:new(toggleBloom, "Bloom: On", rightX,765, rightW,75),
+        normalMappingButton = MenuButton:new(toggleNormalMapping, "Normal mapping: On", rightX,870, rightW,75),
 
-        MenuButton:new(returnToPreviousMenu, t.back, x,320),
+        MenuButton:new(returnToPreviousMenu, t.back, x,960),
     },
 
     updateMenu = updateMenu,

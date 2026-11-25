@@ -15,8 +15,8 @@ function MenuSlider:new(func, label, x,y,w,h, steps, defaultValue, minValue, max
     inst.label = label
     inst.x = x
     inst.y = y
-    inst.w = w or 200
-    inst.h = h or 25
+    inst.w = w or 600
+    inst.h = h or 75
     inst.steps = steps or 0.0001
     inst.minValue = minValue
     inst.maxValue = maxValue
@@ -32,7 +32,7 @@ function MenuSlider:new(func, label, x,y,w,h, steps, defaultValue, minValue, max
     inst.hover = false
 
     if inst.x == "center" then
-        inst.x = 320 - inst.w * .5
+        inst.x = 960 - inst.w * .5
     end
 
     table.insert(MenuSlider.list, inst)
@@ -85,8 +85,8 @@ end
 
 --- Draws the slider track line and the draggable handle.
 function MenuSlider.drawSlide(self)
-    local slideWidth = 8
-    local lineHeight = 2
+    local slideWidth = 24
+    local lineHeight = 6
     local img = i_menuSlider
 
     if self.hover then img = i_menuSliderHover end
@@ -96,14 +96,14 @@ function MenuSlider.drawSlide(self)
 
     lg.setColor(1,1,1)
     local slideX = self.x + self.w * self.value - slideWidth * .5
-    lg.draw(img, slideX,self.y, 0, slideWidth / img:getWidth(),1, 0,0)
+    lg.draw(img, slideX,self.y, 0, slideWidth / img:getWidth(),3, 0,0)
 end
 
 
 --- Draws the slider label text to the right of the track.
 function MenuSlider.drawLabel(self)
-    local stringHeight = 22
-    local labelOffset = 10
+    local stringHeight = 66
+    local labelOffset = 30
     local label = self.label
     if type(label) == "table" then
         label = get_localized(label)

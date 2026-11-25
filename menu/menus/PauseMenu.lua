@@ -40,10 +40,10 @@ local menu = {
     state = "paused",
 
     elements = {
-        MenuButton:new(resume, t.continue, "center",160),
-        MenuButton:new(openSettings, t.settings, "center",195),
-        MenuButton:new(returnToMainMenu, t.exit_level, "center",230),
-        MenuText:new(t.paused, {219 / 255,244 / 255,252 / 255}, "center",80, "center", 0, 2,2),
+        MenuButton:new(resume, t.continue, "center",480),
+        MenuButton:new(openSettings, t.settings, "center",585),
+        MenuButton:new(returnToMainMenu, t.exit_level, "center",690),
+        MenuText:new(t.paused, {219 / 255,244 / 255,252 / 255}, "center",240, "center", 0, 2,2),
     },
 
     updateMenu = updateMenu,

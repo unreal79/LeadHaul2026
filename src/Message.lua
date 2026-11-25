@@ -28,17 +28,14 @@ end
 function Message.draw(self)
     if not Message.list or #Message.list == 0 then return end
 
-    local w, h = Screen.width, Screen.height
-    local scaleX = UI_SCALE * Screen.width / Screen.baseWidth
-    local scaleY = UI_SCALE * Screen.height / Screen.baseHeight
-    local spacing = 14 * scaleY
+    local spacing = 42
 
     lg.setFont(Message.font)
     for i, msg in pairs(Message.list) do
-        local y = (i - 1) * spacing + 10
+        local y = (i - 1) * spacing + 30
         local alpha = min(1, msg.timer)
         lg.setColor(0,0,1, alpha)
-        lg.printf(msg.str, 0, y, w / scaleX, "center", 0, 1,1)
+        lg.printf(msg.str, 0, y, Hud.w, "center")
     end
 end
 
@@ -51,7 +48,7 @@ end
 
 --- Loads the message font.
 function file:init()
-    Message.font = font_iosevkaCharon18
+    Message.font = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 54)
 end
 
 
