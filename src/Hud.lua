@@ -49,7 +49,7 @@ function Hud:new()
     inst.scaleY = 1
     inst.w, inst.h = inst.defaultW / inst.scale, inst.defaultH / inst.scale
 
-    inst.font = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 42)
+    inst.font = font_iosevkaCharon42
     lg.setFont(inst.font)
 
     return inst

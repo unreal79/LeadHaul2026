@@ -48,7 +48,7 @@ end
 
 --- Loads the message font.
 function file:init()
-    Message.font = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 54)
+    Message.font = font_iosevkaCharon54
 end
 
 

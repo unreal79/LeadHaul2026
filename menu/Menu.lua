@@ -16,7 +16,7 @@ function Menu:new(object)
     inst.updateMenu = inst.updateMenu or function() end
     table.insert(Menu.list, inst)
 
-    inst.font = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 48)
+    inst.font = font_iosevkaCharon48
     lg.setFont(inst.font)
 
     return inst

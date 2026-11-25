@@ -25,6 +25,9 @@ pi = math.pi
 font_iosevkaCharon12 = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 12)
 font_iosevkaCharon16 = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 16)
 font_iosevkaCharon32 = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 32)
+font_iosevkaCharon42 = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 42)
+font_iosevkaCharon48 = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 48)
+font_iosevkaCharon54 = lg.newFont("assets/fonts/IosevkaCharon-Medium.ttf", 54)
 
 require("libs.errorhandler")
 utf8 = require("utf8")
@@ -159,7 +162,7 @@ function love.draw(dt)
     if DEBUG then
         -- FPS counter
         lg.setColor(0.5, 0.5, 0.8)
-        lg.setFont(font_iosevkaCharon12)
+        lg.setFont(font_iosevkaCharon16)
         lg.print("FPS: "..love.timer.getFPS()..", X: "..floor(Player.x)..", Z: "..floor(Player.z),
                 base_res_x - 300,10)
     end
