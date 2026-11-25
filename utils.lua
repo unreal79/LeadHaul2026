@@ -536,37 +536,60 @@ end
 
 
 local log_file_handle = nil
+local log_file_mode = nil
 
 --- Prints text to the console and, unless console_only is true, appends it to a timestamped log file.
 --- The log file starts with its creation date and time, and each logged line is prefixed with time only.
 --- @param text any # Text to log and print.
 --- @param console_only boolean|nil # When true, skips writing to the log file.
-function print_log(text, console_only)
+--- @param debug boolean|nil # When true, writes to _output; when false, writes to the Love2D save-directory logs folder.
+function print_log(text, console_only, debug)
     text = tostring(text)
     print(text)
 
     if text == "" or console_only then return end
 
+    if debug == nil then
+        debug = DEBUG
+    end
+
+    local log_mode = debug == true and "debug" or "release"
+
+    if log_file_handle ~= nil and log_file_mode ~= log_mode then
+        log_file_handle:close()
+        log_file_handle = nil
+        log_file_mode = nil
+    end
+
     local system_time = ffi.new("SYSTEMTIME[1]")
     ffi.C.GetLocalTime(system_time)
     local timestamp_parts = system_time[0]
     if log_file_handle == nil then
-        local source_dir = love.filesystem.getSource()
         local separator = package.config:sub(1, 1)
+        local log_dir
+        local log_directory
+
+        if log_mode == "debug" then
+            log_dir = love.filesystem.getSource() .. separator .. "_output"
+            log_directory = "_output"
+        else
+            log_dir = love.filesystem.getSaveDirectory() .. separator .. "logs"
+            log_directory = "logs"
+            love.filesystem.createDirectory("logs")
+        end
+
         local filename_timestamp = string.format("%04d%02d%02d-%02d%02d%02d",
             timestamp_parts.wYear, timestamp_parts.wMonth, timestamp_parts.wDay, timestamp_parts.wHour,
             timestamp_parts.wMinute, timestamp_parts.wSecond)
-        local log_path = source_dir .. separator .. "_output" .. separator ..
-            filename_timestamp .. ".log"
+        local log_path = log_dir .. separator .. filename_timestamp .. ".log"
         local handle, err = io.open(log_path, "a")
         if not handle then
             print("[LOG] Failed to create log file: " .. tostring(err))
             return
         end
         -- delete oldest log files if more than 10 exist
-        local log_dir = source_dir .. separator .. "_output"
         local log_files = {}
-        for _, name in ipairs(love.filesystem.getDirectoryItems("_output")) do
+        for _, name in ipairs(love.filesystem.getDirectoryItems(log_directory)) do
             if name:match("%.log$") then log_files[#log_files + 1] = name end
         end
         table.sort(log_files)
@@ -575,6 +598,7 @@ function print_log(text, console_only)
         end
 
         log_file_handle = handle
+        log_file_mode = log_mode
         local creation_timestamp = string.format("%04d.%02d.%02d at %02d:%02d:%02d.%03d",
             timestamp_parts.wYear, timestamp_parts.wMonth, timestamp_parts.wDay, timestamp_parts.wHour,
             timestamp_parts.wMinute, timestamp_parts.wSecond, timestamp_parts.wMilliseconds)
