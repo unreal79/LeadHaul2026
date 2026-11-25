@@ -19,12 +19,13 @@ function love.conf(t)
     t.window.highdpi = true -- enable high DPI mode for better scaling
     t.window.usedpiscale = true -- use high DPI scaling
 
-    MAX_LIGHTS = 32
+    UI_SCALE = 1.0 -- global UI scale factor
+    MAX_LIGHTS = 32 -- maximum number of dynamic lights in the scene
     AMBIENT_COLOR = {0.14, 0.13, 0.15} -- Ambient colour for the whole level (acts as scene-wide minimum brightness).
     FOG_COLOR = {170/255, 200/255, 230/255} -- light blue atmospheric fog
-    FOG_NEAR = 2.0
-    FOG_FAR = 32.0
-    FOG_DENSITY = 0.85
-    NORMAL_MAP_STRENGTH = 1.0
-    use_printscreen_to_clipboard = true
+    FOG_NEAR = 2.0 -- distance at which fog starts
+    FOG_FAR = 32.0 -- distance at which fog is fully opaque
+    FOG_DENSITY = 0.85 -- density of the fog
+    NORMAL_MAP_STRENGTH = 1.0 -- strength of normal mapping effect
+    use_printscreen_to_clipboard = true -- enable custom capturing screenshots to the clipboard
 end

@@ -49,8 +49,6 @@ bloom_enabled = true -- in postprocessing
 SSAO_enabled = true
 normal_mapping_enabled = true -- for walls, floors, and ceilings
 
-UI_SCALE = 1.0 -- global UI scale factor
-
 -- Global variables
 hdt = 0 -- half delta time, clamped to avoid large jumps
 time = 0 -- accumulated time since the start of the game
