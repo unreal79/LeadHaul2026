@@ -10,6 +10,23 @@ local camera = require(g3d.path .. ".camera")
 local vectorCrossProduct = vectors.crossProduct
 local vectorNormalize = vectors.normalize
 
+local function copyArray(target, values)
+    target = target or {}
+    for i = 1, #values do
+        target[i] = values[i]
+    end
+    for i = #values + 1, #target do
+        target[i] = nil
+    end
+    return target
+end
+
+
+local function lerpAngle(from, to, alpha)
+    local difference = (to - from + math.pi) % (math.pi * 2) - math.pi
+    return from + difference * alpha
+end
+
 ----------------------------------------------------------------------------------------------------
 -- define a model class
 ----------------------------------------------------------------------------------------------------
@@ -86,8 +103,99 @@ function model:makeNormals(isFlipped)
 end
 
 
+-- captures the transform before the first mutation in the current simulation tick
+function model:captureInterpolationState()
+    local tick = g3d.interpolationTick or 0
+    if self.interpolationTick == tick or not self.translation then
+        return
+    end
+
+    self.interpolationTick = tick
+    self.previousTranslation = copyArray(self.previousTranslation, self.translation)
+    self.previousRotation = copyArray(self.previousRotation, self.rotation)
+    self.previousScale = copyArray(self.previousScale, self.scale)
+end
+
+
+-- copies another model's previous transform after replacing an animated model
+function model:copyInterpolationState(other)
+    if not other then
+        return
+    end
+
+    other:captureInterpolationState()
+    if not other.previousTranslation then
+        return
+    end
+
+    self.interpolationTick = g3d.interpolationTick or 0
+    self.previousTranslation = copyArray(self.previousTranslation, other.previousTranslation)
+    self.previousRotation = copyArray(self.previousRotation, other.previousRotation)
+    self.previousScale = copyArray(self.previousScale, other.previousScale)
+end
+
+
+-- returns the render-space translation for the active interpolation factor
+function model:getRenderTranslation()
+    local alpha = g3d.renderAlpha or 1
+    if alpha >= 1 or self.interpolationTick ~= (g3d.interpolationTick or 0) or
+            not self.previousTranslation then
+        return self.translation[1], self.translation[2], self.translation[3]
+    end
+
+    return
+        self.previousTranslation[1] + (self.translation[1] - self.previousTranslation[1]) * alpha,
+        self.previousTranslation[2] + (self.translation[2] - self.previousTranslation[2]) * alpha,
+        self.previousTranslation[3] + (self.translation[3] - self.previousTranslation[3]) * alpha
+end
+
+
+-- builds and returns the interpolated model matrix when a fixed update changed this model
+function model:getRenderMatrix(interpolate)
+    local alpha = g3d.renderAlpha or 1
+    if interpolate == false or alpha >= 1 or
+            self.interpolationTick ~= (g3d.interpolationTick or 0) or
+            not self.previousTranslation then
+        return self.matrix
+    end
+
+    self.renderMatrix = self.renderMatrix or newMatrix()
+    self.renderTranslation = self.renderTranslation or {0,0,0}
+    self.renderRotation = self.renderRotation or {0,0,0}
+    self.renderScale = self.renderScale or {1,1,1}
+
+    for i = 1, 3 do
+        self.renderTranslation[i] = self.previousTranslation[i] +
+            (self.translation[i] - self.previousTranslation[i]) * alpha
+        self.renderScale[i] = self.previousScale[i] +
+            (self.scale[i] - self.previousScale[i]) * alpha
+    end
+
+    if #self.rotation == 3 and #self.previousRotation == 3 then
+        for i = 1, 3 do
+            self.renderRotation[i] = lerpAngle(self.previousRotation[i], self.rotation[i], alpha)
+        end
+        self.renderRotation[4] = nil
+    else
+        for i = 1, #self.rotation do
+            self.renderRotation[i] = self.previousRotation[i] +
+                (self.rotation[i] - self.previousRotation[i]) * alpha
+        end
+    end
+
+    self.renderMatrix:setTransformationMatrix(
+        self.renderTranslation,
+        self.renderRotation,
+        self.renderScale
+    )
+
+    return self.renderMatrix
+end
+
+
 -- move and rotate given two 3d vectors
 function model:setTransform(translation, rotation, scale)
+    self:captureInterpolationState()
     self.translation = translation or self.translation
     self.rotation = rotation or self.rotation
     self.scale = scale or self.scale
@@ -97,6 +205,7 @@ end
 
 -- move given one 3d vector
 function model:setTranslation(tx,ty,tz)
+    self:captureInterpolationState()
     self.translation[1] = tx
     self.translation[2] = ty
     self.translation[3] = tz
@@ -107,6 +216,7 @@ end
 -- rotate given one 3d vector
 -- using euler angles
 function model:setRotation(rx,ry,rz)
+    self:captureInterpolationState()
     self.rotation[1] = rx
     self.rotation[2] = ry
     self.rotation[3] = rz
@@ -117,6 +227,7 @@ end
 
 -- create a quaternion from an axis and an angle
 function model:setAxisAngleRotation(x,y,z,angle)
+    self:captureInterpolationState()
     x,y,z = vectorNormalize(x,y,z)
     angle = angle / 2
 
@@ -131,6 +242,7 @@ end
 
 -- rotate given one quaternion
 function model:setQuaternionRotation(x,y,z,w)
+    self:captureInterpolationState()
     self.rotation[1] = x
     self.rotation[2] = y
     self.rotation[3] = z
@@ -141,6 +253,7 @@ end
 
 -- resize model's matrix based on a given 3d vector
 function model:setScale(sx,sy,sz)
+    self:captureInterpolationState()
     self.scale[1] = sx
     self.scale[2] = sy or sx
     self.scale[3] = sz or sx
@@ -168,13 +281,13 @@ end
 
 
 -- draw the model
-function model:draw(shader)
+function model:draw(shader, interpolate)
     local shader = shader or self.shader
     local previousShader = love.graphics.getShader()
     love.graphics.setShader(shader)
-    shader:send("modelMatrix", self.matrix)
-    shader:send("viewMatrix", camera.viewMatrix)
-    shader:send("projectionMatrix", camera.projectionMatrix)
+    shader:send("modelMatrix", self:getRenderMatrix(interpolate))
+    shader:send("viewMatrix", camera.getRenderViewMatrix())
+    shader:send("projectionMatrix", camera.getRenderProjectionMatrix())
     shader:send("isCanvasEnabled", love.graphics.getCanvas() ~= nil)
     if shader:hasUniform "fillColor" then
         shader:send("fillColor", self.fillColor or {1,1,1,0})

@@ -70,13 +70,18 @@ function FlatShadow.drawAll(self)
         local sprite = owner and owner.sprite
 
         if owner and not owner.destroyed and not (sprite and sprite.hidden) then
+            local ownerX,ownerZ = owner.x,owner.z
+            if sprite and sprite.model then
+                ownerX,_,ownerZ = sprite.model:getRenderTranslation()
+            end
+
             shadowModel:setTransform(
-                {owner.x, SHADOW_Y, owner.z},
+                {ownerX, SHADOW_Y, ownerZ},
                 {0, direction, 0},
                 {shadow.width, 1, shadow.depth}
             )
             shadowShader:send("shadowOpacity", shadow.opacity * aoOpacity)
-            shadowModel:draw(shadowShader)
+            shadowModel:draw(shadowShader, false)
         end
     end
 

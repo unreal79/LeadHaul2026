@@ -52,6 +52,37 @@ g3d.camera = require("g3d.camera")
 g3d.collisions = require("g3d.collisions")
 g3d.loadObj = require("g3d.objloader")
 g3d.vectors = require("g3d.vectors")
+g3d.interpolationTick = 0
+g3d.renderAlpha = 1
+
+
+-- advances the interpolation generation and captures the camera's fixed-step state
+function g3d.beginUpdate()
+    g3d.interpolationTick = g3d.interpolationTick + 1
+    g3d.camera.captureInterpolationState()
+end
+
+
+-- skips interpolation across teleports or complete world-state replacement
+function g3d.resetInterpolation()
+    g3d.interpolationTick = g3d.interpolationTick + 1
+    g3d.camera.captureInterpolationState()
+end
+
+
+-- enables render-only interpolation for the supplied fixed-step alpha
+function g3d.beginRender(alpha)
+    g3d.renderAlpha = math.max(0, math.min(1, alpha or 1))
+    g3d.camera.setRenderInterpolation(g3d.renderAlpha)
+end
+
+
+-- disables interpolation after presentation so update-time rendering uses current state
+function g3d.endRender()
+    g3d.renderAlpha = 1
+    g3d.camera.clearRenderInterpolation()
+end
+
 g3d.camera.updateProjectionMatrix()
 g3d.camera.updateViewMatrix()
 

@@ -824,6 +824,7 @@ local function restoreSnapshot(snapshot)
     if SSAO then
         SSAO:invalidate()
     end
+    g3d.resetInterpolation()
 end
 
 

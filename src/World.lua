@@ -158,6 +158,7 @@ function World.loadLevel(self, level)
     end
 
     Player.keys = {}
+    g3d.resetInterpolation()
 end
 
 

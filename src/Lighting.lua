@@ -31,9 +31,7 @@ local function gatherLights()
         return lights
     end
 
-    local player_x = Player.x
-    local player_y = Player.y - (Player.cam and Player.cam.height or 0.5)
-    local player_z = Player.z
+    local player_x,player_y,player_z = g3d.camera.getRenderPosition()
 
     -- Props emit static warm decorative light
     for _, prop in pairs(Prop.list) do
@@ -51,10 +49,14 @@ local function gatherLights()
 
     -- Projectiles: moving glowing light (color set per-projectile in Projectile:new)
     for _, proj in pairs(Projectile.list) do
-        local dx = proj.x - player_x
-        local dz = proj.z - player_z
+        local x,y,z = proj.x,proj.y,proj.z
+        if proj.sprite and proj.sprite.model then
+            x,y,z = proj.sprite.model:getRenderTranslation()
+        end
+        local dx = x - player_x
+        local dz = z - player_z
         lights[#lights + 1] = {
-            x = proj.x, y = proj.y, z = proj.z,
+            x = x, y = y, z = z,
             color  = proj.lightColor,
             radius = proj.lightRadius,
             dist2  = dx*dx + dz*dz,
@@ -126,11 +128,6 @@ function file:init()
     end
 end
 
-
---- Uploads current lights to the shader every frame.
-function file:update()
-    Lighting:update()
-end
 
 
 return file

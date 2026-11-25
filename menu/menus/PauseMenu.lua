@@ -5,6 +5,8 @@ local file = {priority = 15}
 --- Resumes the game from the paused state.
 local function resume()
     Game.state = "playing"
+    Player:parentCamera()
+    g3d.resetInterpolation()
 end
 
 

@@ -65,9 +65,11 @@ audioSources = {}
 
 
 function love.load()
-    local system_info = get_system_info()
-    for k, v in pairs(system_info) do
-        print_log(tostring(k) .. ": " .. tostring(v))
+    if not DEBUG then
+        local system_info = get_system_info()
+        for k, v in pairs(system_info) do
+            print_log(tostring(k) .. ": " .. tostring(v))
+        end
     end
 
     Tick.rate = TICK_RATE
@@ -119,6 +121,7 @@ end
 
 
 function love.update(dt)
+    g3d.beginUpdate()
     hdt = math.min(dt, HDT_RATE) -- affects animation speed. 300 = slowmo
     time = time + hdt
     FileHandler:updateScripts()
@@ -131,19 +134,27 @@ function love.draw(dt)
         return
     end
 
-    -- lg.setShader()
-    -- lg.setBlendMode("alpha", "alphamultiply")
-    lg.setDepthMode("lequal", true)
-    -- lg.setMeshCullMode("back")
-    lg.setCanvas({Screen.canvas, depth = true})
-    lg.clear(0, 0, 0, 1, true, true)
-    lg.setColor(1, 1, 1, 1)
+    local renderAlpha = 1
+    if Game.state == "playing" then
+        renderAlpha = Tick.accum / Tick.rate
+    end
+    g3d.beginRender(renderAlpha)
+        Lighting:update()
 
-    FileHandler:drawScripts()
-    lg.setCanvas()
+        -- lg.setShader()
+        -- lg.setBlendMode("alpha", "alphamultiply")
+        lg.setDepthMode("lequal", true)
+        -- lg.setMeshCullMode("back")
+        lg.setCanvas({Screen.canvas, depth = true})
+        lg.clear(0, 0, 0, 1, true, true)
+        lg.setColor(1, 1, 1, 1)
 
-    -- The FXAA pass runs inside Hud.drawScreen() after bloom and SSAO.
-    FileHandler:drawScriptsAfter()
+        FileHandler:drawScripts()
+        lg.setCanvas()
+
+        -- The FXAA pass runs inside Hud.drawScreen() after bloom and SSAO.
+        FileHandler:drawScriptsAfter()
+    g3d.endRender()
 
     if DEBUG then
         -- FPS counter

@@ -299,6 +299,8 @@ end
 function ViewModel.draw(self)
     if Game.state == "playing" then
         local cameraState = saveCameraState()
+        local cameraInterpolation = g3d.camera.renderInterpolationEnabled
+        g3d.camera.renderInterpolationEnabled = false
 
         self:setTranslation()
 
@@ -307,6 +309,7 @@ function ViewModel.draw(self)
         self.meleeModel:draw()
 
         restoreCameraState(cameraState)
+        g3d.camera.renderInterpolationEnabled = cameraInterpolation
     end
 end
 

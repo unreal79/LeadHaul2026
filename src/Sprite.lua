@@ -50,11 +50,15 @@ end
 
 --- Swaps the underlying g3d model to the given sprite-sheet model.
 function Sprite.applySpriteSheet(self, sheet)
-    local fillColor = self.model.fillColor
-    local outlineColor = self.model.outlineColor
+    local previousModel = self.model
+    local fillColor = previousModel.fillColor
+    local outlineColor = previousModel.outlineColor
 
     self.img = sheet.img
     self.model = sheet.model
+    if self.model ~= previousModel then
+        self.model:copyInterpolationState(previousModel)
+    end
     self.model:setTranslation(self.x,self.y,self.z)
     self.model:setScale(self.scaleX,self.scaleY,self.scaleZ)
     self:setDirection()

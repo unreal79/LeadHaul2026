@@ -19,6 +19,9 @@ local camera = {
 
     viewMatrix = newMatrix(),
     projectionMatrix = newMatrix(),
+    renderViewMatrix = newMatrix(),
+    renderProjectionMatrix = newMatrix(),
+    renderInterpolationEnabled = false,
 }
 
 -- private variables used only for the first person camera functions
@@ -31,6 +34,89 @@ local fpsController = {
 -- read-only variables, can't be set by the end user
 function camera.getDirectionPitch()
     return fpsController.direction, fpsController.pitch
+end
+
+
+-- captures the camera state before a fixed simulation step
+function camera.captureInterpolationState()
+    camera.previousPosition = camera.previousPosition or {0,0,0}
+    camera.previousTarget = camera.previousTarget or {0,0,0}
+    camera.previousUp = camera.previousUp or {0,-1,0}
+
+    for i = 1, 3 do
+        camera.previousPosition[i] = camera.position[i]
+        camera.previousTarget[i] = camera.target[i]
+        camera.previousUp[i] = camera.up[i]
+    end
+    camera.previousFov = camera.fov
+end
+
+
+-- prepares interpolated matrices for one rendered presentation frame
+function camera.setRenderInterpolation(alpha)
+    if not camera.previousPosition or alpha >= 1 or (Game and Game.state ~= "playing") then
+        camera.renderInterpolationEnabled = false
+        return
+    end
+
+    camera.renderPosition = camera.renderPosition or {0,0,0}
+    camera.renderTarget = camera.renderTarget or {0,0,0}
+    camera.renderUp = camera.renderUp or {0,-1,0}
+
+    for i = 1, 3 do
+        camera.renderPosition[i] = camera.previousPosition[i] +
+            (camera.position[i] - camera.previousPosition[i]) * alpha
+        camera.renderTarget[i] = camera.previousTarget[i] +
+            (camera.target[i] - camera.previousTarget[i]) * alpha
+        camera.renderUp[i] = camera.previousUp[i] +
+            (camera.up[i] - camera.previousUp[i]) * alpha
+    end
+
+    camera.renderViewMatrix:setViewMatrix(
+        camera.renderPosition,
+        camera.renderTarget,
+        camera.renderUp
+    )
+    camera.renderProjectionMatrix:setProjectionMatrix(
+        camera.previousFov + (camera.fov - camera.previousFov) * alpha,
+        camera.nearClip,
+        camera.farClip,
+        camera.aspectRatio
+    )
+    camera.renderInterpolationEnabled = true
+end
+
+
+-- clears the render-only camera transform
+function camera.clearRenderInterpolation()
+    camera.renderInterpolationEnabled = false
+end
+
+
+-- returns the matrix used for this presentation frame
+function camera.getRenderViewMatrix()
+    if camera.renderInterpolationEnabled then
+        return camera.renderViewMatrix
+    end
+    return camera.viewMatrix
+end
+
+
+-- returns the projection matrix used for this presentation frame
+function camera.getRenderProjectionMatrix()
+    if camera.renderInterpolationEnabled then
+        return camera.renderProjectionMatrix
+    end
+    return camera.projectionMatrix
+end
+
+
+-- returns the eye position used for this presentation frame
+function camera.getRenderPosition()
+    if camera.renderInterpolationEnabled then
+        return camera.renderPosition[1], camera.renderPosition[2], camera.renderPosition[3]
+    end
+    return camera.position[1], camera.position[2], camera.position[3]
 end
 
 

@@ -576,6 +576,8 @@ function Player.pause(self)
     if Controller:toggledPause() then
         pauseMenuOpenedThisFrame = true
         Game.state = "paused"
+        self:parentCamera()
+        g3d.resetInterpolation()
     end
 end
 

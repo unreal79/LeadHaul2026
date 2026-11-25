@@ -15,6 +15,10 @@ end
 --- Returns to the menu from which settings were opened.
 local function returnToPreviousMenu()
     Game.state = settingsReturnState or "mainmenu"
+    if Game.state == "paused" then
+        Player:parentCamera()
+        g3d.resetInterpolation()
+    end
 end
 
 
@@ -171,7 +175,11 @@ local function updateMenu(self)
     self.elements.ssaoPresetSlider.label = get_localized(
         ssaoPresetLabels[presetName] or t.ao_medium)
 
-    menu_main.updateMenu(self)
+    if settingsReturnState == "paused" then
+        Player:parentCamera()
+    else
+        menu_main.updateMenu(self)
+    end
 end
 
 
