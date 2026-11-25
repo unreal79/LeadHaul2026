@@ -456,6 +456,56 @@ function get_memory_usage()
 end
 
 
+--- Returns a table containing system information
+function get_system_info()
+    local info = {
+        os = love.system.getOS(),
+        cpu_count = love.system.getProcessorCount(),
+        gpus = {}
+    }
+
+    local function read_command(command)
+        local pipe = io.popen(command, "r")
+        if not pipe then return "" end
+        local output = pipe:read("*a")
+        pipe:close()
+        return output
+    end
+
+    if info.os == "Windows" then
+        local cpu_output = read_command([[powershell.exe -NoProfile -NonInteractive -Command "(Get-CimInstance Win32_Processor -ErrorAction SilentlyContinue | Select-Object -First 1).Name"]])
+        info.cpu_name = cpu_output:gsub("^[\r\n]+", "")
+        if info.cpu_name then
+            info.cpu_name = info.cpu_name:gsub("^%s+", "")
+            info.cpu_name = info.cpu_name:gsub("%s+$", "")
+        end
+
+        local gpu_output = read_command([[powershell.exe -NoProfile -NonInteractive -Command "Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue | ForEach-Object { $_.Name + '|' + [string][int64]$_.AdapterRAM }"]])
+        for gpu_name, vram in gpu_output:gmatch("([^\r\n|]+)|([0-9]+)") do
+            local gpu = {
+                name = gpu_name:gsub("^%s+", ""):gsub("%s+$", ""),
+                vram_bytes = tonumber(vram) or 0
+            }
+            gpu.vram_mb = math.floor(gpu.vram_bytes / 1048576)
+            info.gpus[#info.gpus + 1] = gpu
+            if #info.gpus > 0 then
+                info.gpu_name = info.gpus[1].name
+                info.gpu_vram_mb = info.gpus[1].vram_mb
+            end
+        end
+
+        local ram_output = read_command([[powershell.exe -NoProfile -NonInteractive -Command "$r=Get-CimInstance Win32_ComputerSystem -ErrorAction SilentlyContinue; $m=Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue; $a=Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory -ErrorAction SilentlyContinue | Select-Object -First 1; $available=0; if($a){$available=[int64]$a.AvailableMBytes*1048576}; if($available-le-0){$available=[int64]$m.FreePhysicalMemory*1024}; $r.TotalPhysicalMemory.ToString()+'|'+$available.ToString()"]])
+        local ram_total, ram_available = ram_output:match("([0-9]+)|([0-9]+)")
+        if ram_total then
+            info.ram_total_mb = math.floor(tonumber(ram_total) / 1048576)
+            info.ram_available_mb = math.floor(tonumber(ram_available) / 1048576)
+        end
+    end
+
+    return info
+end
+
+
 local print_table_was_run_times = 0
 -- prints contents of a table (for debugging)
 --- @param t table table to print

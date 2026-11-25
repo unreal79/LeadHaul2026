@@ -34,6 +34,10 @@ language = 1 -- default to English
 require("src/Localization")
 io.popen("chcp 65001") -- set console code page to UTF-8
 set_UI_language() -- switch to English (United States) for error messages
+local system_info = get_system_info()
+for k, v in pairs(system_info) do
+    print_log(tostring(k) .. ": " .. tostring(v))
+end
 
 Tick = require("libs.tick")
 g3d = require("g3d")
