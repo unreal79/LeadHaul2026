@@ -299,10 +299,10 @@ function Controller.getSwappedWeapon(self, index)
 
     if index then
         if Input:isPressed(self.binds.nextWeapon) then
-            newWeapon = weapons[(index + 1) % #weapons]
+            newWeapon = weapons[index % #weapons + 1]
         end
         if Input:isPressed(self.binds.previousWeapon) then
-            newWeapon = weapons[(index - 1) % #weapons]
+            newWeapon = weapons[(index - 2) % #weapons + 1]
         end
     end
 

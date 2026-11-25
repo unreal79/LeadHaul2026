@@ -34,7 +34,6 @@ local weapon = {
     },
 }
 
-
 weapon_pistol = weapon
 
 

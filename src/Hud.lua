@@ -28,6 +28,14 @@ local FXAA_SUBPIX = 1.0 -- Higher values smooth more subpixel aliasing but can b
 local FXAA_EDGE_THRESHOLD = 0.0833 -- Lower values detect more edges, smoothing more aliasing but potentially blurring fine details.
 local FXAA_EDGE_THRESHOLD_MIN = 0.04167 -- Lower values detect more edges, smoothing more aliasing but potentially blurring fine details.
 
+local WEAPON_SLOTS = {
+    {name = "Pistol", icon = "⌐", ammoIndex = 1}, -- TODO: replace with actual icon
+    {name = "Shotgun", icon = "━", ammoIndex = 2},
+    {name = "Machinegun", icon = "≡", ammoIndex = 1},
+    {name = "Chargerifle", icon = "⚡", ammoIndex = 3},
+    {name = "Rocketlauncher", icon = "➤", ammoIndex = 4}
+}
+
 local img_hudGreenKey = lg.newImage("assets/pickups/greenKey.png")
 local img_hudBlueKey = lg.newImage("assets/pickups/blueKey.png")
 local img_hudRedKey = lg.newImage("assets/pickups/redKey.png")
@@ -286,20 +294,48 @@ function Hud.drawAmmo(self)
 end
 
 
---- Draws collected key icons in the bottom-right corner.
+--- Draws owned weapon icons and ammo counts in fixed slots above the ammo bar.
+function Hud.drawWeapons(self)
+    local slotWidth = 60
+    local countWidth = 90
+    local countSpacing = 18
+    local slotSpacing = 50
+    local x = self.w - slotWidth - 30
+    local y = self.h - 72 - slotSpacing - 6
+
+    for i, slot in ipairs(WEAPON_SLOTS) do
+        if contains(Player.weapons, slot.name) then
+            if Player.weapon.name == slot.name then
+                lg.setColor(255 / 255, 170 / 255, 50 / 255)
+            else
+                lg.setColor(1,1,1)
+            end
+
+            local slotY = y - slotSpacing * (i - 1)
+            local ammo = Player.ammo[slot.ammoIndex]
+
+            lg.printf(tostring(floor(ammo.count)), x - countWidth - countSpacing,slotY,
+                countWidth, "right")
+            lg.printf(slot.icon, x,slotY, slotWidth, "right")
+        end
+    end
+end
+
+
+--- Draws collected key icons above the armor bar.
 function Hud.drawKeys(self)
     local imgs = {img_hudRedKey,img_hudGreenKey,img_hudBlueKey}
     local keys = {"red","green","blue"}
     local spacing = 54
-    local x,y = self.w - 54, self.h - 90
+    local x,y = 54, self.h - 138
 
     lg.setColor(1,1,1)
-    for i, pk in pairs(Player.keys) do
-        for j, k in pairs(keys) do
+    for i, pk in ipairs(Player.keys) do
+        for j, k in ipairs(keys) do
             if k == pk then
                 local img = imgs[j]
                 -- draw the key icon.
-                lg.draw(img, x - spacing * (i - 1),y, 0, 6,6, img:getWidth() * .5,img:getHeight())
+                lg.draw(img, x + spacing * (i - 1),y, 0, 6,6, img:getWidth() * .5,img:getHeight())
             end
         end
     end
@@ -357,6 +393,7 @@ function Hud.draw(self)
         self:drawHealth()
         self:drawArmor()
         self:drawAmmo()
+        self:drawWeapons()
         self:drawKeys()
         self:drawBossHealth()
     end

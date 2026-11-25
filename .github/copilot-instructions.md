@@ -48,7 +48,7 @@ Each file is a self-contained module loaded by the file-priority system in `main
 | `Functions.lua` | Global math helpers, table utilities, and legacy audio utilities |
 | `Game.lua` | Global game state manager (current screen, state transitions) |
 | `Glass.lua` | Transparent glass pane obstacle with two-sided rendering |
-| `Hud.lua` | Player HUD: crosshair, health/armor/ammo bars, key icons, boss health |
+| `Hud.lua` | Player HUD: crosshair, health/armor/ammo bars, fixed weapon-inventory slots, armor-area key icons, boss health |
 | `Input.lua` | Frame-buffered keyboard/mouse events and `PrintScreen` capture copied to the Windows clipboard through `set_clipboard_image()` |
 | `Interactable.lua` | Levers and end-switches that set flags or trigger level completion |
 | `Juice.lua` | Camera juice effects: screen shake, tilt rotation, zoom scale |
