@@ -128,6 +128,9 @@ function Hud.drawScreen(self)
 
     lg.push()
         lg.origin()
+        lg.setShader()
+        lg.setBlendMode("alpha", "alphamultiply")
+        lg.setDepthMode()
 
         if bloom_enabled then
             assert(bloom_canvas_a and bloom_canvas_b and postprocessing_canvas)
@@ -168,12 +171,19 @@ function Hud.drawScreen(self)
             source = postprocessing_canvas
         end
 
-        lg.setCanvas(fxaa_source_canvas)
-            lg.clear(0, 0, 0, 1)
+        lg.setCanvas({fxaa_source_canvas, depth = true})
+            lg.clear(0, 0, 0, 1, true, true)
+            lg.setBlendMode("alpha", "alphamultiply")
+            lg.setDepthMode()
             lg.setColor(1, 1, 1, 1)
-            if not (SSAO and SSAO:drawComposite(source)) then
+
+            if not SSAO:drawComposite(source) then
                 lg.draw(source, 0,0)
             end
+
+            lg.setDepthMode("lequal", true)
+            ViewModel:draw()
+            lg.setDepthMode()
         lg.setCanvas()
 
         if FXAA_enabled then

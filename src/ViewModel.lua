@@ -331,12 +331,4 @@ function file:update()
 end
 
 
---- Calls ViewModel:draw when the game is in the playing state.
-function file:draw()
-    if Game.state == "playing" then
-        ViewModel:draw()
-    end
-end
-
-
 return file

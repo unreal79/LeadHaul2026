@@ -80,7 +80,7 @@ Each file is a self-contained module loaded by the file-priority system in `main
 | `Sprite.lua` | Billboard sprites that always face the camera, with hit-flash support |
 | `SSAO.lua` | Screen-space ambient occlusion: view-space depth prepass, hemisphere sampling, poisson denoise, temporal accumulation, artist controls |
 | `Trail.lua` | Creates a chain of particles along a line segment (bullet trail) |
-| `ViewModel.lua` | First-person weapon view model with sway, kick, charge, and bob animations |
+| `ViewModel.lua` | First-person weapon view model with sway, kick, charge, and bob animations; rendered after world bloom/SSAO and before FXAA |
 | `Wind.lua` | Pixel-based wind map that pushes players and enemies |
 | `World.lua` | Level loading, static world mesh construction, atlas loading, and optional world-only normal mapping |
 | `WorldSpawner.lua` | Maps pixel colours on level images to constructor calls for objects and enemies |
@@ -369,17 +369,18 @@ Workflow to link a lever to a door:
 
 ## Canvas post-process pipeline
 
-Every 3-D pass must start with deterministic shader, blend, depth, and cull state. `love.draw` explicitly clears the scene canvas depth buffer each frame, and `LoadingScreen:present()` restores the font, shader, blend, depth, and cull state it temporarily changes. `ViewModel.draw()` restores the world camera matrices after the weapon pass, so a render-only Tick frame cannot draw the world with weapon camera state. SSAO restores its captured graphics state, and `Hud.drawScreen()` starts the 2-D post-process chain with depth testing disabled.
+Every 3-D pass must start with deterministic shader, blend, depth, and cull state. `love.draw` explicitly clears the scene canvas depth buffer each frame, and `LoadingScreen:present()` restores the font, shader, blend, depth, and cull state it temporarily changes. `ViewModel.draw()` restores the world camera matrices after the weapon pass, so a render-only Tick frame cannot draw the world with weapon camera state. SSAO restores its captured graphics state, and `Hud.drawScreen()` starts the 2-D post-process chain with depth testing disabled. The first-person view model is deliberately not present in `Screen.canvas`; it is rendered after world bloom and SSAO with a separate cleared depth buffer, so level AO cannot affect or show through the weapon.
 
 The scene is rendered through a **full-screen post-process** chain each frame:
 
-1. `lg.setCanvas({Screen.canvas, depth = true})` — render the world and scene content
+1. `lg.setCanvas({Screen.canvas, depth = true})` — render the world and scene content without the first-person view model
 2. `lg.setCanvas()` — restore the default render target
 3. `Hud.drawScreen()` optionally extracts bloom at 25% resolution and runs horizontal/vertical 5-tap blurs
 4. The bloom composite writes the full-resolution result into `postprocessing_canvas`
 5. `SSAO:drawComposite()` optionally applies SSAO into `fxaa_source_canvas`, independently of bloom
-6. The FXAA 3.11 shader anti-aliases that source canvas and draws it to the window
-7. HUD and message elements are drawn afterward in HUD coordinates
+6. `ViewModel.draw()` overlays the weapon, muzzle flash, and melee model with a freshly cleared depth buffer
+7. The FXAA 3.11 shader anti-aliases that source canvas and draws it to the window
+8. HUD and message elements are drawn afterward in HUD coordinates
 
 ## Screen-space ambient occlusion (SSAO)
 
@@ -411,7 +412,8 @@ HUD composite in `Hud.drawScreen` only has to sample the finished occlusion buff
 4. `renderAccumulation` – `alpha = 1/(frame+1)` blend into `historyCanvas`; `frame` resets whenever the
    camera moves, so the accumulation only stabilises static views and never ghosts.
 5. `Hud.drawScreen` calls `SSAO:drawComposite(source)` into `fxaa_source_canvas`; the method returns
-   `false` when AO is inactive, allowing HUD to copy the scene or bloom output unchanged.
+   `false` when AO is inactive, allowing HUD to copy the scene or bloom output unchanged. The first-person
+   view model is drawn afterward, so the world-only AO buffer never composites onto weapon pixels.
 
 ### Quality presets
 
