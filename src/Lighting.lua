@@ -108,7 +108,8 @@ function LightingClass.update(self)
         self.shader:send("lightPositions", unpack(_position))
         self.shader:send("lightColors", unpack(_color))
         self.shader:send("lightRadii", unpack(_radii))
-        self.shader:send("ambientLight", self.ambientColor)
+        self.shader:send("ambientLight", lighting_enabled and self.ambientColor or
+                {self.ambientColor[1] * 4, self.ambientColor[2] * 4, self.ambientColor[3] * 4})
     end
 end
 
