@@ -17,12 +17,14 @@ end
 
 --- Per-frame game state update hook (currently empty).
 function Game.update(self)
+    KnifeTimer.update(love.timer.getDelta(), self.GameTimers)
 end
 
 
 --- Initializes the Game singleton.
 function file:init()
     Game = Game:new()
+    Game.GameTimers = {}
 end
 
 

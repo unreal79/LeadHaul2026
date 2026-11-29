@@ -14,13 +14,14 @@ local playerDamageSounds = {
 }
 local meleeSound = la.newSource("assets/audio/melee.wav", "static")
 local deathSound = la.newSource("assets/audio/playerdeath.wav", "static")
+local visibilityPointOffsets = {{0,0}, {1,0}, {-1,0}, {0,1}, {0,-1}}
 
 
 --- Creates the PlayerClass pawn with stats, weapons, ammo, camera, and audio settings.
 function Player:new()
     local inst = Class:init(Player, Pawn, {3,0,3})
 
-    -- Dodecagonal footprint: chamfered corners slide along walls instead of snagging on them
+    -- 16-sided footprint: chamfered corners slide along walls instead of snagging on them
     inst.collisionBox:setPolygon(16)
 
     inst.cam = {
@@ -111,6 +112,21 @@ function Player:new()
     inst.keys = {}
 
     return inst
+end
+
+
+--- Returns the number of player points used for visibility checks.
+function Player.getVisibilityPointCount(self)
+    return #visibilityPointOffsets
+end
+
+
+--- Returns one center or collider-perimeter point used for visibility checks.
+function Player.getVisibilityPoint(self, index)
+    local offset = visibilityPointOffsets[index]
+    local box = self.collisionBox
+
+    return self.x + offset[1] * box.w, self.y, self.z + offset[2] * box.l
 end
 
 

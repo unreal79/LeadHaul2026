@@ -246,6 +246,8 @@ function Enemy:new(object, x,y,z)
 
     inst.spottedSound = sound_enemySpot:clone()
     inst.spottedSound:setParent(inst)
+    inst.hasAlerted = false -- Whether this enemy has already used its alert for this lifetime.
+    inst.destroyed = false
 
     inst.lastKnownX = nil -- Last known player X position
     inst.lastKnownZ = nil -- Last known player Z position
@@ -349,48 +351,64 @@ function Enemy.die(self)
 end
 
 
---- Transitions the enemy from idle to react when the player is in line-of-sight.
+--- Plays this enemy's single lifetime alert sound and exclamation effect after a short delay.
+function Enemy.alert(self)
+    if self.hasAlerted or self.destroyed or self.health <= 0 then return false end
+
+    self.hasAlerted = true
+
+    KnifeTimer.after(0.1 + random() * 0.1, function()
+        if self.destroyed or self.health <= 0 then return end
+
+        self.spottedSound:play()
+        Particle:new(
+            particle_playerSpotted,
+            self.x,
+            self.y - self.collisionBox.h - .1,
+            self.z
+        )
+    end)
+    :group(Game.GameTimers)
+
+    return true
+end
+
+
+--- Transitions the enemy from idle to react when any part of the player is in line-of-sight.
 function Enemy.wakeUp(self)
-    if self.state == "idle" and random() < .1 and self:dist(Player) < self.wakeDist then
-        local startX,startY,startZ = Player.x,Player.y,Player.z
-        local endX,endY,endZ = self.x,self.y,self.z
-        local step = .15
-
-        local wx,wy,wz = Collision.worldRay(startX,startY,startZ, endX,endY,endZ, step)
-        local door, dx,dy,dz = Collision.entityRay(startX,startY,startZ, endX,endY,endZ, step, Door.list)
-
-        local selfDist = self:dist(Player)
-        local worldDist = math.dist(wx,wz, Player.x,Player.z)
-        local doorDist = door and math.dist(dx,dz, Player.x,Player.z) or 10^9
-        local minDist = min(selfDist,doorDist,worldDist)
-
-        if minDist == selfDist then
-            self.state = "react"
-
-            self.spottedSound:play()
-
-            Particle:new(
-                particle_playerSpotted,
-                self.x,
-                self.y - self.collisionBox.h - .1,
-                self.z
-            )
-        end
+    if self.state == "idle" and random() < .1 and self:dist(Player) < self.wakeDist and
+            self:canSeePlayer() then
+        self.state = "react"
+        self:alert()
     end
 end
 
 
---- Returns true when this enemy can visually detect the player, even through glass and bars.
-function Enemy.canSeePlayer(self)
+--- Returns true when one player visibility point is unobstructed, even through glass and bars.
+function Enemy.canSeePlayerPoint(self, x,y,z)
+    local pointDist = math.dist3D(self.x,self.y,self.z, x,y,z)
+    if pointDist <= .0001 then return true end
+
     local step = .15
-    local wx,wy,wz = Collision.worldRay(self.x,self.y,self.z, Player.x,Player.y,Player.z, step)
-    local door, dx,dy,dz = Collision.entityRay(self.x,self.y,self.z, Player.x,Player.y,Player.z, step, Door.list)
+    local wx,wy,wz = Collision.worldRay(self.x,self.y,self.z, x,y,z, step)
+    local door, dx,dy,dz = Collision.entityRay(self.x,self.y,self.z, x,y,z, step, Door.list)
+    local worldDist = math.dist3D(self.x,self.y,self.z, wx,wy,wz)
+    local doorDist = door and math.dist3D(self.x,self.y,self.z, dx,dy,dz) or 10^9
 
-    local playerDist = self:dist(Player)
-    local worldDist = math.dist(wx,wz, self.x,self.z)
-    local doorDist = door and math.dist(dx,dz, self.x,self.z) or 10^9
+    return pointDist <= worldDist and pointDist <= doorDist
+end
 
-    return playerDist <= worldDist and playerDist <= doorDist
+
+--- Returns true when the center or any perimeter point of the player is visible.
+function Enemy.canSeePlayer(self)
+    for i = 1, Player:getVisibilityPointCount() do
+        local x,y,z = Player:getVisibilityPoint(i)
+        if self:canSeePlayerPoint(x,y,z) then
+            return true
+        end
+    end
+
+    return false
 end
 
 
@@ -427,10 +445,8 @@ function Enemy.canSeeActivity(self, x,y,z)
 end
 
 
---- Directs the enemy to inspect activity at the supplied world position.
-function Enemy.beginSearch(self, x,y,z, reason, source)
-    if source == self or self:canSeePlayer() or not self:canSeeActivity(x,y,z) then return false end
-
+--- Sets a search target and resets cached movement state.
+function Enemy.setSearchTarget(self, x,z, reason)
     self.searchX,self.searchZ = x,z
     self.searchReason = reason
     self.state = "search"
@@ -441,6 +457,15 @@ function Enemy.beginSearch(self, x,y,z, reason, source)
     self.pathTimer = 0
     self.pathGoalX,self.pathGoalZ = nil,nil
 
+    self:alert()
+end
+
+
+--- Directs the enemy to inspect activity at the supplied world position.
+function Enemy.beginSearch(self, x,y,z, reason, source)
+    if source == self or self:canSeePlayer() or not self:canSeeActivity(x,y,z) then return false end
+
+    self:setSearchTarget(x,z, reason)
     return true
 end
 
@@ -524,7 +549,7 @@ function Enemy.update(self)
 end
 
 
---- Applies damage, triggers hit effects, and spawns blood particles.
+--- Applies damage, triggers hit effects, and starts a player search when the enemy survives.
 function Enemy.damage(self, damage)
     self.health = self.health - damage
 
@@ -546,6 +571,11 @@ function Enemy.damage(self, damage)
     Juice:zoom(1.01)
 
     self.hit = self.hitMax
+
+    if self.health > 0 then
+        self.lastKnownX,self.lastKnownZ = Player.x,Player.z
+        self:setSearchTarget(Player.x,Player.z, "damage")
+    end
 end
 
 
@@ -568,6 +598,7 @@ end
 
 --- Removes the enemy, its sprite, shadow, and collision box from the world.
 function Enemy.destroy(self)
+    self.destroyed = true
     Pawn.destroy(self)
     removeFromTable(Enemy.list, self)
     self.shadow:destroy()
@@ -586,6 +617,7 @@ function Enemy.updateLastKnown(self)
             self.searchReason = nil
             self.state = "react"
             self.reactTimer = nil
+            self:alert()
         end
     end
 end
