@@ -88,8 +88,8 @@ function love.load()
 
     local requireComplete = FileHandler:requireFiles({"src", "libs", "menu", "objects"},
         {"tick.lua", "timer.lua", "json.lua", "love-webp.lua"},
-        function(current, total, path) -- callback for file loading progress
-            return LoadingScreen:fileLoaded(current, total, path)
+        function(current, total, path, finalTotal) -- callback for file loading progress
+            return LoadingScreen:fileLoaded(current, total, path, finalTotal)
         end
     )
     if not requireComplete then

@@ -11,7 +11,6 @@ local LoadingScreen = {
     initTotal = 0,
 }
 
-local REQUIRE_WEIGHT = 0.5
 local BACKGROUND_COLOR = {0.025, 0.032, 0.035, 1}
 local PANEL_COLOR = {0.045, 0.058, 0.061, 1}
 local GRID_COLOR = {0.25, 0.34, 0.33, 0.08}
@@ -189,20 +188,23 @@ end
 
 
 --- Updates progress while FileHandler requires source files.
-function LoadingScreen:fileLoaded(current, total, path)
-    local fraction = total > 0 and current / total or 0
+function LoadingScreen:fileLoaded(current, total, path, finalTotal)
     self.requireCurrent = current
     self.requireTotal = total
     self.phase = t.loading
 
-    if self.initTotal > 0 then
-        local combinedCurrent = self.requireCurrent + self.initCurrent
-        local combinedTotal = self.requireTotal + self.initTotal
+    if finalTotal and finalTotal >= total then
+        self.initTotal = finalTotal - total
+    end
+
+    local combinedCurrent = self.requireCurrent + self.initCurrent
+    local combinedTotal = self.requireTotal + self.initTotal
+    if combinedTotal > 0 then
         self.status = formatStatus(combinedCurrent, combinedTotal)
         self.progress = clampUnit(combinedCurrent / combinedTotal)
     else
-        self.status = formatStatus(current, total)
-        self.progress = clampUnit(fraction * REQUIRE_WEIGHT)
+        self.status = formatStatus(0, 0)
+        self.progress = 0
     end
 
     self.detail = path or get_localized(t.preparing_module_list)

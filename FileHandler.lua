@@ -7,7 +7,7 @@ local flagAfterName = "renderAfter" -- The flag used to determine if a script sh
 --- Loads all Lua files in the listed directories and reports progress after each file.
 --- @param list table # Directories to search recursively for Lua files.
 --- @param ignoreList table # List of Lua files to ignore during requiring.
---- @param onProgress any # Optional callback receiving (current, total, sourcePath) after each file is required.
+--- @param onProgress any # Optional callback receiving (current, total, sourcePath, finalTotal) after each file is required.
 function handler:requireFiles(list, ignoreList, onProgress)
     local files = {} -- all Lua files collected from the directories
 
@@ -41,13 +41,6 @@ function handler:requireFiles(list, ignoreList, onProgress)
         collectFiles(list[i])
     end
 
-    if onProgress then
-        local keepLoading = onProgress(0, #files, nil)
-        if keepLoading == false then
-            return false
-        end
-    end
-
     for i = 1, #files do
         local scriptPath = files[i]
         if DEBUG then
@@ -60,13 +53,24 @@ function handler:requireFiles(list, ignoreList, onProgress)
             handler.sourcePaths[script] = scriptPath
         end
 
-        if onProgress then
-            local keepLoading = onProgress(i, #files, scriptPath)
+        love.event.pump()
+    end
+
+    local finalTotal = #files + #handler.scriptList
+
+    if onProgress then
+        local keepLoading = onProgress(0, #files, nil, finalTotal)
+        if keepLoading == false then
+            return false
+        end
+
+        for i = 1, #files do
+            keepLoading = onProgress(i, #files, files[i], finalTotal)
             if keepLoading == false then
                 return false
             end
+            love.event.pump()
         end
-        love.event.pump()
     end
 
     return true
