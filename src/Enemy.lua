@@ -246,7 +246,7 @@ function Enemy:new(object, x,y,z)
 
     inst.spottedSound = sound_enemySpot:clone()
     inst.spottedSound:setParent(inst)
-    inst.hasAlerted = false -- Whether this enemy has already used its alert for this lifetime.
+    inst.hasAlerted = false -- Whether this enemy was alerted
     inst.destroyed = false
 
     inst.lastKnownX = nil -- Last known player X position

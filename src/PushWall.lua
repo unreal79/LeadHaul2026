@@ -75,6 +75,8 @@ function PushWall.checkForInteract(self)
             self.moving = true
             self.dir = moveDir
             self.moveSound:start()
+            self.model.fillColor = {1,1,1,0}
+            self.flashMult = 0
             Juice:zoom(1.1)
         end
     end
@@ -124,6 +126,12 @@ end
 
 --- Animates a pulsing fill-colour overlay on the push-wall surface.
 function PushWall.updateFlash(self)
+    if self.moving or self.flashMult == 0 then
+        self.flashMult = 0
+        self.model.fillColor = {1,1,1,0}
+        return
+    end
+
     self.model.fillColor = {1,1,1, self.fillColor[4] + abs(sin(time * 3.5)) * self.flashMult}
 end
 

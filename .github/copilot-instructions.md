@@ -75,7 +75,7 @@ Each file is a self-contained module loaded by the file-priority system in `main
 | `PushWall.lua` | Secret push-walls that slide away when the player interacts with them |
 | `Screen.lua` | Manages the off-screen render canvas for the 3-D scene |
 | `ScreenShaders.lua` | Screen post-process shader setup (currently pass-through) |
-| `Settings.lua` | Independent JSON profile for fullscreen, V-sync, max FPS, master/music audio, sensitivity, language, visual toggles, and SSAO preset |
+| `Settings.lua` | Independent JSON profile for fullscreen, V-sync, max FPS, master/music audio, sensitivity, field of view, language, visual toggles, and SSAO preset |
 | `SecretArea.lua` | Secret area triggers that track player proximity and update the secrets counter |
 | `Sound.lua` | 3-D positional sound wrapper around Love2D audio sources |
 | `Sprite.lua` | Billboard sprites that always face the camera, with hit-flash support |
@@ -122,7 +122,7 @@ Each subdirectory contains data-table definitions loaded at startup.  The local 
 - `src/Persistence.lua` uses `JsonLib` (`libs/json.lua`) to write versioned JSON snapshots. Do not execute saved data as Lua and do not serialise raw LÖVE resources such as `Image`, `Source`, `Shader`, `Mesh`, or `Canvas`.
 - `F1` calls `Persistence:save()` and writes the default `savegames/quicksave.json`; `F2` calls `Persistence:load()` and recreates the saved level before restoring runtime state. Menu saves such as `level_start` use the same JSON format and automatically receive the `.json` suffix.
 - A gameplay save snapshot contains the current level, game state, player state, active level entities, timers and animation state, entity/global definition references, flags, kill/secret counters, `Juice`, and bullet-hole decals. Gameplay saves do not contain visual or interface settings.
-- Game settings are stored independently in `settings.json` by `src/Settings.lua`. This profile includes fullscreen, V-sync, maximum FPS, master volume, music volume, aim sensitivity, language, lighting/fog/FXAA/SSAO/bloom/normal-mapping toggles, and the SSAO preset. Loading a gameplay save must not overwrite this profile.
+- Game settings are stored independently in `settings.json` by `src/Settings.lua`. This profile includes fullscreen, V-sync, maximum FPS, master volume, music volume, aim sensitivity, field of view (60-120 degrees, default 90), language, lighting/fog/FXAA/SSAO/bloom/normal-mapping toggles, and the SSAO preset. Loading a gameplay save must not overwrite this profile.
 - Frame pacing is configured in `Settings.applyFramePacing()`: simulation stays on a fixed 60 Hz Tick update; V-sync owns presentation while enabled, otherwise Tick uses the configured maximum FPS only for presentation. Keep `libs/tick.lua` unchanged and avoid running the two presentation limiters together.
 - Global `hdt` is the clamped per-tick delta derived from `love.update(dt)`; with the current Tick loop it is normally the fixed `Tick.rate` of `1/60` and drives gameplay, timers, animation, and physics. Presentation FPS does not change that rate: during gameplay `love.draw` interpolates models, camera, shadows, and dynamic light positions from `Tick.accum / Tick.rate` without advancing simulation; pause and pause-opened settings render the player's current camera without interpolation, and camera transitions reset the interpolation snapshot.
 - Mouse movement is handled by `Controller.lua`; do not alter sensitivity semantics when changing frame pacing.

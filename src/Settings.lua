@@ -36,6 +36,7 @@ function Settings.getDefaults(self)
         masterVolume = .5,
         musicVolume = .5,
         aimSensitivity = 0.25,
+        fieldOfView = 90,
         lighting = true,
         fog = true,
         fxaa = true,
@@ -89,6 +90,7 @@ function Settings.load(self)
     self.data.masterVolume = max(0, min(1, tonumber(self.data.masterVolume) or .5))
     self.data.musicVolume = max(0, min(1, tonumber(self.data.musicVolume) or .5))
     self.data.aimSensitivity = max(.05, min(.5, tonumber(self.data.aimSensitivity) or .25))
+    self.data.fieldOfView = max(60, min(120, floor(tonumber(self.data.fieldOfView) or 90)))
     self.data.language = max(1, min(#t.language_name, tonumber(self.data.language) or 1))
     if not SSAO_PRESETS[self.data.ssaoPreset] then
         self.data.ssaoPreset = "Medium"
@@ -143,6 +145,10 @@ function Settings.syncMenu(self)
         elements.aimSensitivitySlider.value = max(0, min(1,
             (self.data.aimSensitivity - minSensitivity) / (maxSensitivity - minSensitivity)))
     end
+    if elements.fieldOfViewSlider then
+        elements.fieldOfViewSlider.value = max(0, min(1,
+            (self.data.fieldOfView - 60) / (120 - 60)))
+    end
     if elements.ssaoPresetSlider then
         local presetIndex = 3
         for i, presetName in ipairs(SSAO_PRESET_ORDER) do
@@ -168,6 +174,19 @@ function Settings.applyFramePacing(self)
 end
 
 
+--- Applies the configured camera field of view.
+function Settings.applyFieldOfView(self)
+    local fov = rad(max(60, min(120, tonumber(self.data.fieldOfView) or 90)))
+
+    if Player then
+        Player.cam.fov = fov
+    end
+
+    g3d.camera.fov = fov
+    g3d.camera.updateProjectionMatrix()
+end
+
+
 --- Applies the independent profile to all runtime subsystems.
 function Settings.apply(self)
     lw.setFullscreen(self.data.fullscreen)
@@ -182,6 +201,7 @@ function Settings.apply(self)
     MusicPlayer:setVolume(self.data.musicVolume)
 
     Controller:setAimSensitivity(self.data.aimSensitivity)
+    self:applyFieldOfView()
 
     language = self.data.language
 
@@ -266,6 +286,17 @@ end
 function Settings.setAimSensitivity(self, value)
     value = max(.05, min(.5, tonumber(value) or .25))
     return self:setValue("aimSensitivity", value)
+end
+
+
+--- Stores and applies the camera field of view in degrees.
+function Settings.setFieldOfView(self, value)
+    value = max(60, min(120, floor(tonumber(value) or 90)))
+    local saved = self:setValue("fieldOfView", value)
+    if saved then
+        self:applyFieldOfView()
+    end
+    return saved
 end
 
 

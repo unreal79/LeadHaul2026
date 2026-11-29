@@ -170,6 +170,10 @@ t = {
         [1] = "Aim sensitivity",
         [2] = "Чувствительность прицела",
     },
+    field_of_view = {
+        [1] = "Field of view",
+        [2] = "Угол обзора",
+    },
     save_failed = {
         [1] = "Failed to save game",
         [2] = "Не удалось сохранить игру",

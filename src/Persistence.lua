@@ -240,6 +240,17 @@ local function encodeObjectState(object, context)
     for fieldName, fieldValue in pairs(object) do
         if not STATE_SKIP_KEYS[fieldName] then
             local encodedValue = encodeValue(fieldValue, context)
+
+            if fieldName == "cam" and encodedValue and encodedValue.kind == "table" then
+                local filteredEntries = {}
+                for _, entry in ipairs(encodedValue.entries) do
+                    if entry.key ~= "fov" then
+                        table.insert(filteredEntries, entry)
+                    end
+                end
+                encodedValue = {kind = "table", entries = filteredEntries}
+            end
+
             if encodedValue ~= nil then
                 table.insert(entries, {
                     key = fieldName,
@@ -773,6 +784,9 @@ local function restoreSnapshot(snapshot)
 
     local context = {entities = entitiesById}
     applyObjectState(Player, snapshot.player, context)
+    if Settings and Settings.applyFieldOfView then
+        Settings:applyFieldOfView()
+    end
 
     for _, created in ipairs(createdEntities) do
         applyObjectState(created.entity, created.record.state, context)

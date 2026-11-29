@@ -43,6 +43,12 @@ local function setAimSensitivity(sensitivity)
 end
 
 
+--- Applies the camera field of view in degrees.
+local function setFieldOfView(fieldOfView)
+    Settings:setFieldOfView(fieldOfView)
+end
+
+
 --- Sets the maximum frame rate.
 local function setMaxFPS(fps)
     fps = max(30, min(240, floor(fps or 60)))
@@ -163,6 +169,7 @@ local function updateMenu(self)
     Settings:syncMenu()
     self.elements.languageButton.label = get_localized(t.language) .. ": " .. get_localized(t.language_name)
     self.elements.maxFpsSlider.label = get_localized(t.max_fps) .. ": " .. tostring(Settings.data.maxFPS)
+    self.elements.fieldOfViewSlider.label = get_localized(t.field_of_view) .. ": " .. tostring(Settings.data.fieldOfView) .. "°"
     self.elements.vsyncButton.label = getToggleLabel(t.vsync, Settings.data.vsync)
     self.elements.lightingButton.label = getToggleLabel(t.lighting, lighting_enabled)
     self.elements.fogButton.label = getToggleLabel(t.fog, fog_enabled)
@@ -193,12 +200,13 @@ local menu = {
         MenuText:new(t.settings, {219/255, 244/255, 252/255}, x,30, "left", 0, 1.3,1.3),
 
         languageButton = MenuButton:new(switchLanguage, get_localized(t.language), x,195),
-        MenuButton:new(toggleFullscreen, t.full_screen, x,315),
-        maxFpsSlider = MenuSlider:new(setMaxFPS, get_localized(t.max_fps), x,420, nil,nil, 10,60, 30, 240),
-        vsyncButton = MenuButton:new(toggleVSync, get_localized(t.vsync), x,525, 600,75),
-        masterVolumeSlider = MenuSlider:new(setAudioVolume, t.master_volume, x,630, nil,nil, .05, .5),
-        musicVolumeSlider = MenuSlider:new(setMusicVolume, t.music_volume, x,735, nil,nil, .05, .5),
-        aimSensitivitySlider = MenuSlider:new(setAimSensitivity, t.aim_sensitivity, x,840, nil,nil, .025, .25, .05, .5),
+        MenuButton:new(toggleFullscreen, t.full_screen, x,300),
+        maxFpsSlider = MenuSlider:new(setMaxFPS, get_localized(t.max_fps), x,390, nil,nil, 10,60, 30, 240),
+        vsyncButton = MenuButton:new(toggleVSync, get_localized(t.vsync), x,480, 600,75),
+        masterVolumeSlider = MenuSlider:new(setAudioVolume, t.master_volume, x,570, nil,nil, .05, .5),
+        musicVolumeSlider = MenuSlider:new(setMusicVolume, t.music_volume, x,660, nil,nil, .05, .5),
+        aimSensitivitySlider = MenuSlider:new(setAimSensitivity, t.aim_sensitivity, x,750, nil,nil, .025, .25, .05, .5),
+        fieldOfViewSlider = MenuSlider:new(setFieldOfView, t.field_of_view, x,840, nil,nil, 1,90,60,120),
 
         lightingButton = MenuButton:new(toggleLighting, "Lighting: On", rightX,240, rightW,75),
         fogButton = MenuButton:new(toggleFog, "Fog: On", rightX,345, rightW,75),
@@ -208,7 +216,7 @@ local menu = {
         bloomButton = MenuButton:new(toggleBloom, "Bloom: On", rightX,765, rightW,75),
         normalMappingButton = MenuButton:new(toggleNormalMapping, "Normal mapping: On", rightX,870, rightW,75),
 
-        MenuButton:new(returnToPreviousMenu, t.back, x,960),
+        MenuButton:new(returnToPreviousMenu, t.back, "center",960),
     },
 
     updateMenu = updateMenu,
