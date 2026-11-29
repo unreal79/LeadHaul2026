@@ -304,9 +304,9 @@ function ViewModel.draw(self)
 
         self:setTranslation()
 
-        Player.weapon.model:draw()
-        self.flashModel:draw()
-        self.meleeModel:draw()
+        Player.weapon.model:draw(nil, false)
+        self.flashModel:draw(nil, false)
+        self.meleeModel:draw(nil, false)
 
         restoreCameraState(cameraState)
         g3d.camera.renderInterpolationEnabled = cameraInterpolation

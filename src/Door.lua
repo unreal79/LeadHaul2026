@@ -35,6 +35,7 @@ function Door:new(lock, x,z, endDoor)
     if lock == "none" then
         inst.model = mod_doorNoLock:clone()
     end
+    inst.model:setTranslation(inst.x, inst.y, inst.z)
 
     inst:lock(lock)
 
@@ -42,7 +43,7 @@ function Door:new(lock, x,z, endDoor)
     inst.hasKeyTexture = inst.model.texture
     inst.lockedTexture = inst.model.texture
 
-    inst.collisionBox = CollisionBox:new(self.x,0,self.z, 1,2,.25)
+    inst.collisionBox = CollisionBox:new(inst.x, 0, inst.z, 1,2,.25)
     inst.collisionBox:setCollisionFilter("world")
 
     inst.openOffset = 0 -- Current open offset of the door.

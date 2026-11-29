@@ -17,7 +17,7 @@ local img_error = lg.newImage("assets/error.png")
 
 --- Creates a billboard sprite at the given position.
 function Sprite:new(img, x,y,z, scale, center)
-    local inst = Class:init(Sprite, Entity, {x,y,z})
+    local inst = Class:init(Sprite, Entity, {x, y, z})
 
     inst.img = img or img_error
     inst.hitTimer = 0
@@ -34,7 +34,13 @@ function Sprite:new(img, x,y,z, scale, center)
         inst.parentOffset.y = inst.parentOffset.y - .5 * inst.scaleY
     end
 
-    inst.model = g3d.newModel(verts, inst.img, {inst.x,inst.y,inst.z}, nil, {inst.scaleX,inst.scaleY,inst.scaleZ})
+    local vx,vy,vz = g3d.camera.getLookVector()
+    Sprite.dir = math.pi/2 - math.atan2(vz, vx)
+    Sprite.pitch = tan(-vy)
+    local pitch = inst.center and Sprite.pitch or 0
+
+    inst.model = g3d.newModel(verts, inst.img, {inst.x, inst.y, inst.z},
+            {0, Sprite.dir, pitch}, {inst.scaleX, inst.scaleY, inst.scaleZ})
 
     table.insert(Sprite.list, inst)
 
@@ -59,8 +65,8 @@ function Sprite.applySpriteSheet(self, sheet)
     if self.model ~= previousModel then
         self.model:copyInterpolationState(previousModel)
     end
-    self.model:setTranslation(self.x,self.y,self.z)
-    self.model:setScale(self.scaleX,self.scaleY,self.scaleZ)
+    self.model:setTranslation(self.x, self.y, self.z)
+    self.model:setScale(self.scaleX, self.scaleY, self.scaleZ)
     self:setDirection()
 
     self:setHit(self.hitTimer)
@@ -71,20 +77,20 @@ end
 
 
 --- Sets the sprite scale on each axis independently.
-function Sprite.setScale(self, sx,sy,sz)
+function Sprite.setScale(self, sx, sy, sz)
     self.scaleX = sx
     self.scaleY = sy or sx
     self.scaleZ = sz or sx
 
-    self.model:setScale(self.scaleX,self.scaleY,self.scaleZ)
+    self.model:setScale(self.scaleX, self.scaleY, self.scaleZ)
 end
 
 
 --- Moves the sprite entity and updates the g3d model translation.
-function Sprite.setPos(self, x,y,z)
-    Entity.setPos(self, x,y,z)
+function Sprite.setPos(self, x, y, z)
+    Entity.setPos(self, x, y, z)
 
-    self.model:setTranslation(self.x,self.y,self.z)
+    self.model:setTranslation(self.x, self.y, self.z)
 end
 
 

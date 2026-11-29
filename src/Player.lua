@@ -174,7 +174,12 @@ function Player.setToStartState(self)
     self.ammo[3].count = 0
     self.ammo[4].count = 0
 
-    self:switchWeapon(1)
+    self.weapon = weapon_pistol
+    self.nextWeapon = self.weapon
+    self.weaponIndex = self.weapon.index
+    self.switchWeaponTimer = 0
+    self.attackTimer = self.weapon.attackTimerMax
+    self.chargeTimer = 0
 end
 
 
