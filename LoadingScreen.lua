@@ -21,7 +21,7 @@ local TRACK_COLOR = {0.11, 0.14, 0.14, 1}
 local ACCENT_COLOR = {0.88, 0.43, 0.18, 1}
 local SECONDARY_COLOR = {0.28, 0.70, 0.61, 1}
 
-local getAsyncKeyState = nil
+local getAsyncKeyState = nil -- Function to check the state of a pressed key asynchronously on Windows
 if love.system and love.system.getOS() == "Windows" then
     local ffi = require("ffi")
     ffi.cdef[[

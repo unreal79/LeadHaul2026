@@ -172,6 +172,10 @@ Each level lives in `levels/<name>/` and contains six PNG maps (one pixel = one 
 | `song.txt` | Music filename inside `assets/audio/music/` |
 | `onstart.lua` | *(optional)* Lua script executed once on level load |
 
+`World:loadLevel(level, playerDir, playerPitch)` accepts optional yaw and pitch angles in radians. Both values are applied after the elements map has spawned the player, overriding the map look-target for that load; omitting them preserves the existing behavior. Example: `World:loadLevel("e1m1", rad(90), rad(0))`.
+
+An `onstart.lua` script can override the map spawn and look-target for that level: `WorldSpawner:setPlayerLookTargetOverride(x,z)` and `WorldSpawner:setPlayerSpawnOverride(x,z)`. These overrides take priority over matching player pixels in `elements.png` and are cleared before the next level loads.
+
 ### `occ.png` — occlusion map
 
 | Pixel colour | Meaning |

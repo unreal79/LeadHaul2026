@@ -4,16 +4,31 @@ local file = {priority = .11}
 WorldSpawner = {}
 
 
+--- Clears player spawn and look-target overrides before loading a level.
+function WorldSpawner.clearPlayerOverrides(self)
+    self.playerSpawnOverride = nil
+    self.playerLookTargetOverride = nil
+end
+
+
 --- Points the player camera toward the stored look-target position.
 function WorldSpawner.setPlayerViewDir()
-    Player.cam.dir = math.angle(Player.x, Player.z,
-            WorldSpawner.playerLookTarget.x, WorldSpawner.playerLookTarget.z) + rad(90)
+    Player.cam.dir = math.atan2(
+        WorldSpawner.playerLookTarget.x - Player.x,
+        WorldSpawner.playerLookTarget.z - Player.z
+    )
+    Player.deathStartDir = Player.cam.dir
     Player:parentCamera()
 end
 
 
 --- Sets the player spawn position and updates the camera direction.
 function WorldSpawner.setPlayerPos(x,z)
+    if WorldSpawner.playerSpawnOverride then
+        x = WorldSpawner.playerSpawnOverride.x
+        z = WorldSpawner.playerSpawnOverride.z
+    end
+
     Player:resetDeath()
     WorldSpawner.playerSpawn = {x = x, z = z}
     Player:setPos(x + .5, Player.y, z + .5)
@@ -23,8 +38,27 @@ end
 
 --- Sets the position the player camera faces on level start.
 function WorldSpawner.setPlayerLookTarget(x,z)
+    if WorldSpawner.playerLookTargetOverride then
+        x = WorldSpawner.playerLookTargetOverride.x
+        z = WorldSpawner.playerLookTargetOverride.z
+    end
+
     WorldSpawner.playerLookTarget = {x = x + .5, z = z + .5}
     WorldSpawner.setPlayerViewDir()
+end
+
+
+--- Applies and records a player spawn override for the current level.
+function WorldSpawner.setPlayerSpawnOverride(self,x,z)
+    self.playerSpawnOverride = {x = x, z = z}
+    WorldSpawner.setPlayerPos(x,z)
+end
+
+
+--- Applies and records a player look-target override for the current level.
+function WorldSpawner.setPlayerLookTargetOverride(self,x,z)
+    self.playerLookTargetOverride = {x = x, z = z}
+    WorldSpawner.setPlayerLookTarget(x,z)
 end
 
 
@@ -35,6 +69,8 @@ function WorldSpawner:new()
     inst.cursor = {x = 0, z = 0}
     inst.playerSpawn = {x = 0, z = 0}
     inst.playerLookTarget = {x = 0, z = 0}
+    inst.playerSpawnOverride = nil
+    inst.playerLookTargetOverride = nil
 
     inst.elementColors = {
         {64,64,64},

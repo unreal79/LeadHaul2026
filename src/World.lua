@@ -117,12 +117,15 @@ end
 
 
 --- Loads all level data files, builds the world mesh, and starts the level music.
-function World.loadLevel(self, level)
+--- Optional playerDir and playerPitch are yaw and pitch angles in radians.
+function World.loadLevel(self, level, playerDir, playerPitch)
     local path = "levels/" .. level
 
     MusicPlayer:stop()
 
     self:clear()
+
+    WorldSpawner:clearPlayerOverrides()
 
     self.occlusionMap = Canvas.fromImage(occlusionMapsImage[level]):newImageData()
     self.textureMap = Canvas.fromImage(textureMapsImage[level]):newImageData()
@@ -151,6 +154,17 @@ function World.loadLevel(self, level)
     self:addElements(self.elementMap)
     self:addEntities(self.entityMap)
     self:addProps(self.propMap)
+
+    if playerDir then
+        Player.cam.dir = playerDir
+    end
+    if playerPitch then
+        Player.cam.pitch = max(min(playerPitch, pi * .499), pi * -.499)
+    end
+    if playerDir or playerPitch then
+        Player:updateCameraUp()
+        Player:parentCamera()
+    end
 
     if songMapsAudio[level] then
         MusicPlayer:setSong(songMapsAudio[level])
