@@ -29,12 +29,12 @@ local menu = {
     state = "gameover",
 
     elements = {
-        MenuRect:new({0,0,0,.3}, 0,240,1920,110),
+        MenuRect:new({0,0,0,.3}, 0,240,lg.getWidth(),130),
         MenuButton:new(loadRecentSave, t.restart, "center",480),
         MenuButton:new(pistolStart, t.pistol_start, "center",585),
         MenuButton:new(returnToMainMenu, t.return_to_main_menu, "center",690),
 
-        MenuText:new(t.game_over, {215 / 255,45 / 255,45 / 255}, "center",240, "center", 0, 2,2),
+        MenuText:new(t.game_over, {215 / 255, 45 / 255, 45 / 255}, "center",240, "center", 0, 2,2),
     },
 }
 

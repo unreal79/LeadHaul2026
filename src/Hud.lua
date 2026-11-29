@@ -1,4 +1,4 @@
--- Player HUD: crosshair, health/armor/ammo bars, key icons, boss health.
+-- Player HUD: crosshair, low-health blood overlay, status bars, key icons, boss health.
 local file = {priority = 11, renderAfter = true}
 
 Hud = {}
@@ -17,6 +17,7 @@ local BLOOM_SOFTNESS = 0.75
 local BLOOM_STRENGTH = 1.8
 local BLOOM_RADIUS = 6
 local BLOOM_RESOLUTION_SCALE = .25
+local BLOOD_OVERLAY_HEALTH_THRESHOLD = .6
 
 -- default FXAA settings
 -- local FXAA_SUBPIX = 0.75 -- Higher values smooth more subpixel aliasing but can blur fine details.
@@ -40,6 +41,7 @@ local img_hudGreenKey = lg.newImage("assets/pickups/greenKey.png")
 local img_hudBlueKey = lg.newImage("assets/pickups/blueKey.png")
 local img_hudRedKey = lg.newImage("assets/pickups/redKey.png")
 local img_hudEndText = lg.newImage("assets/hud/end.png")
+local img_hudBloodOverlay = pic_webp("assets/hud/blood-screen-effects.webp")
 
 
 shader_bloom_extract:send("bloomThreshold", BLOOM_THRESHOLD)
@@ -205,6 +207,22 @@ end
 --- Sets the font for native-resolution HUD drawing.
 function Hud.applyHudDrawingSettings(self)
     lg.setFont(self.font)
+end
+
+
+--- Draws the blood overlay with opacity increasing linearly below 60% health.
+function Hud.drawBloodOverlay(self)
+    local healthRatio = Player.health / Player.maxHealth
+    local alpha = math.clamp(
+        (BLOOD_OVERLAY_HEALTH_THRESHOLD - healthRatio) / BLOOD_OVERLAY_HEALTH_THRESHOLD, 0, 1)
+
+    if alpha == 0 then
+        return
+    end
+
+    lg.setColor(1,1,1, alpha)
+    lg.draw(img_hudBloodOverlay, 0,0, 0,
+        self.w / img_hudBloodOverlay:getWidth(), self.h / img_hudBloodOverlay:getHeight())
 end
 
 
@@ -397,6 +415,10 @@ function Hud.draw(self)
     self:resetScale()
     self:drawScreen()
     self:applyHudDrawingSettings()
+
+    if Game.state == "playing" or Game.state == "gameover" then
+        self:drawBloodOverlay()
+    end
 
     if Game.state == "playing" then
         self:drawCrosshair()
