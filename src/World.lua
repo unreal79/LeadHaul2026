@@ -227,15 +227,17 @@ function World.clear(self)
     if BulletHoleDecals and BulletHoleDecals.clear then
         BulletHoleDecals:clear()
     end
+    if weapon_chargerifle and weapon_chargerifle.clearBeams then
+        weapon_chargerifle:clearBeams()
+    end
 
-    -- for j = 1, 10 do -- ?
-        for i, e in pairs(Entity.list) do
-            if not e.isPlayer and not e.parent then
-                e:destroy()
-            end
+    for i, e in pairs(Entity.list) do
+        if not e.isPlayer and not e.parent then
+            e:destroy()
         end
-        Wind.map = lg.newCanvas(300,300):newImageData()
-    -- end
+    end
+    Wind.map = lg.newCanvas(300,300):newImageData()
+
     Flag.list = {}
 
     for i, s in pairs(Sound.list) do

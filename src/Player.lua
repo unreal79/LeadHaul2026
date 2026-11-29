@@ -409,8 +409,8 @@ function Player.fire(self)
         self.weapon.sound:play()
 
         local shotCount = self.weapon.shotCount
-        local i = 1
-        while i <= shotCount do
+        local i = 0
+        while i < shotCount do
             i = i + 1
 
             self.attackTimer = 0
@@ -436,6 +436,10 @@ function Player.fire(self)
             local endX = vx * dist + startX
             local endY = vy * dist + startY
             local endZ = vz * dist + startZ
+
+            if i == 1 and self.weapon.onShot then
+                self.weapon:onShot(startX,startY,startZ, vx,vy,vz, step)
+            end
 
             if self.weapon.projectile then    -- projectile
                 local projectileOffset = .3

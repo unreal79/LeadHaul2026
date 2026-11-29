@@ -115,13 +115,13 @@ Each subdirectory contains data-table definitions loaded at startup.  The local 
 | `particles/` | `particle` | `particle_<name>` | Visual effect; `init(self)` + `update(self)` |
 | `pickups/` | `pickup` | `pickup_<name>` | Item data; `init(self)` + `pickup(self)` |
 | `projectiles/` | `projectile` | `projectile_<name>` | Projectile stats; `init(self)` |
-| `weapons/` | `weapon` | `weapon_<name>` | Weapon stats, model, crosshair (no functions) |
+| `weapons/` | `weapon` | `weapon_<name>` | Weapon stats, model, crosshair; Charge rifle also owns its ephemeral beam lifecycle |
 
 ### Save and load
 
 - `src/Persistence.lua` uses `JsonLib` (`libs/json.lua`) to write versioned JSON snapshots. Do not execute saved data as Lua and do not serialise raw LÖVE resources such as `Image`, `Source`, `Shader`, `Mesh`, or `Canvas`.
 - `F1` calls `Persistence:save()` and writes the default `savegames/quicksave.json`; `F2` calls `Persistence:load()` and recreates the saved level before restoring runtime state. Menu saves such as `level_start` use the same JSON format and automatically receive the `.json` suffix.
-- A gameplay save snapshot contains the current level, game state, player state, active level entities, timers and animation state, entity/global definition references, flags, kill/secret counters, `Juice`, and bullet-hole decals. Gameplay saves do not contain visual or interface settings.
+- A gameplay save snapshot contains the current level, game state, player state, active level entities, timers and animation state, entity/global definition references, flags, kill/secret counters, `Juice`, and bullet-hole decals. Gameplay saves do not contain visual or interface settings. Active charge-rifle beams are intentionally ephemeral, collision-free effects and are not saved.
 - Game settings are stored independently in `settings.json` by `src/Settings.lua`. This profile includes fullscreen, V-sync, maximum FPS, master volume, music volume, aim sensitivity, field of view (60-120 degrees, default 90), language, lighting/fog/FXAA/SSAO/bloom/normal-mapping toggles, and the SSAO preset. Loading a gameplay save must not overwrite this profile.
 - Frame pacing is configured in `Settings.applyFramePacing()`: simulation stays on a fixed 60 Hz Tick update; V-sync owns presentation while enabled, otherwise Tick uses the configured maximum FPS only for presentation. Keep `libs/tick.lua` unchanged and avoid running the two presentation limiters together.
 - Global `hdt` is the clamped per-tick delta derived from `love.update(dt)`; with the current Tick loop it is normally the fixed `Tick.rate` of `1/60` and drives gameplay, timers, animation, and physics. Presentation FPS does not change that rate: during gameplay `love.draw` interpolates models, camera, shadows, and dynamic light positions from `Tick.accum / Tick.rate` without advancing simulation; pause and pause-opened settings render the player's current camera without interpolation, and camera transitions reset the interpolation snapshot.
