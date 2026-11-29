@@ -85,7 +85,13 @@ function Projectile.addWorldDecal(self, verticalNormalY)
 
         local hitX = self.previousX + (self.x - self.previousX) * time
         local hitZ = self.previousZ + (self.z - self.previousZ) * time
-        BulletHoleDecals:add(hitX,surfaceY,hitZ, 0,verticalNormalY,0, self.size * PARTICLE_SCALE)
+        local source = self.owner or (self.friendly and Player or nil)
+        BulletHoleDecals:add(
+            hitX,surfaceY,hitZ,
+            0,verticalNormalY,0,
+            self.size * PARTICLE_SCALE,
+            source
+        )
         return
     end
 
@@ -95,7 +101,13 @@ function Projectile.addWorldDecal(self, verticalNormalY)
     )
 
     if hitX then
-        BulletHoleDecals:add(hitX,hitY,hitZ, nx,ny,nz, self.size * PARTICLE_SCALE)
+        local source = self.owner or (self.friendly and Player or nil)
+        BulletHoleDecals:add(
+            hitX,hitY,hitZ,
+            nx,ny,nz,
+            self.size * PARTICLE_SCALE,
+            source
+        )
     end
 end
 

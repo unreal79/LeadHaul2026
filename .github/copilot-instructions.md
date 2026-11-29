@@ -34,13 +34,14 @@ Each file is a self-contained module loaded by the file-priority system in `main
 | ------ | --------------- |
 | `Animation.lua` | Sprite-sheet animations mapped to g3d quad models (one model per frame) |
 | `Bars.lua` | Metal bar obstacles with two-sided rendering and world collision |
+| `BulletHoleDecal.lua` | Batched wall/floor/ceiling bullet-hole decals and visual-activity notifications |
 | `Canvas.lua` | Utility helpers for creating canvases and reading/writing pixel data |
 | `Collision.lua` | Ray-casting helpers against world geometry and entity lists |
 | `CollisionBox.lua` | AABBs for physics and hit detection, plus optional regular-polygon footprint resolved with SAT |
 | `Controller.lua` | Keyboard/mouse input abstraction for player and menu control |
-| `Corpse.lua` | Static enemy corpse sprites with squash-and-stretch spawn animation |
+| `Corpse.lua` | Static enemy corpse sprites with squash-and-stretch spawn animation and visual-activity notifications |
 | `Door.lua` | Sliding doors with key-lock support and exit-door variant |
-| `Enemy.lua` | Base class for all enemies: AI states, hit reactions, death effects, crowd separation and doorway yielding |
+| `Enemy.lua` | Base class for all enemies: AI states, visual-event investigation, hit reactions, death effects, crowd separation and doorway yielding |
 | `Entity.lua` | Base class for all world objects; global entity list and parent hierarchy |
 | `Explosion.lua` | Area-of-effect explosions: damage, particles, shockwave, camera shake |
 | `Fan.lua` | Animated fan that populates the wind map in cardinal directions |
@@ -127,7 +128,8 @@ Each subdirectory contains data-table definitions loaded at startup.  The local 
 - Mouse movement is handled by `Controller.lua`; do not alter sensitivity semantics when changing frame pacing.
 - Objects with GPU/audio resources are reconstructed through their normal constructors. Their plain mutable state is restored afterward, while derived child objects (`Sprite`, `CollisionBox`, `FlatShadow`, sounds, models, and parent links) are rebuilt or finalised by the existing runtime classes.
 - Saved references and arrays use tagged JSON values (`table`, `entity`, `global`, `animation`) because runtime instances contain cycles and resource userdata that the JSON library cannot encode directly.
-- `Explosion:new(..., restoring)` suppresses sound and immediate damage when an in-progress explosion is reconstructed. Preserve this kind of side-effect control for other constructors that replay gameplay events during restoration.
+- `Enemy.noticeActivity(...)` only reacts to newly created visible corpses and bullet-hole decals; enemies have 360-degree vision and must be within `activityViewDistance` with line-of-sight. A visible player takes priority over investigating incidental activity.
+- `Explosion:new(..., restoring)` suppresses sound and immediate damage when an in-progress explosion is reconstructed. `Corpse:new(..., restoring)` suppresses visual-activity notifications, and bullet-hole restoration uses the private non-notifying decoder path. Preserve these side-effect controls for reconstructed gameplay events.
 
 **Important: adding or changing an entity type may require updating the save/load implementation.** Before considering the entity complete, determine whether it is persistent, derived, or intentionally ephemeral, then update every relevant part of `src/Persistence.lua`:
 

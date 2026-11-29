@@ -128,7 +128,7 @@ end
 
 
 --- Adds a centered decal to the supplied surface, replacing the oldest at capacity.
-function BulletHoleDecalClass.add(self, x,y,z, nx,ny,nz, size)
+function BulletHoleDecalClass.add(self, x,y,z, nx,ny,nz, size, source)
     local length = math.sqrt(nx * nx + ny * ny + nz * nz)
     if length == 0 then return end
 
@@ -137,6 +137,10 @@ function BulletHoleDecalClass.add(self, x,y,z, nx,ny,nz, size)
     local frame = random(SPRITE_COUNT) - 1
     local angle = random() * math.pi * 2
     addDecal(self, x,y,z, nx,ny,nz, frame,angle,size or DECAL_SIZE)
+
+    if Enemy and Enemy.noticeActivity then
+        Enemy.noticeActivity(x,y,z, "bulletHole", source)
+    end
 end
 
 

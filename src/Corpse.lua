@@ -5,7 +5,7 @@ Corpse = {list = {}}
 
 
 --- Creates a corpse sprite at the given position with initial squash morph.
-function Corpse:new(img, x,y,z)
+function Corpse:new(img, x,y,z, restoring)
     local inst = Class:init(Corpse, Entity, {x,y,z})
 
     inst.img = img
@@ -17,6 +17,10 @@ function Corpse:new(img, x,y,z)
     inst.morphChange = 1 -- Rate at which the morph value changes each frame.
 
     table.insert(Corpse.list, inst)
+
+    if not restoring and Enemy and Enemy.noticeActivity then
+        Enemy.noticeActivity(x,y - .5,z, "corpse")
+    end
 
     return inst
 end

@@ -562,7 +562,7 @@ local function createEntity(record)
         )
     end
     if record.kind == "corpse" then
-        return Corpse:new(resolveGlobalReference(spawn.image), spawn.x,spawn.y,spawn.z)
+        return Corpse:new(resolveGlobalReference(spawn.image), spawn.x,spawn.y,spawn.z, true)
     end
     if record.kind == "explosion" then
         return Explosion:new(spawn.x,spawn.y,spawn.z, spawn.radius,spawn.damage, true)

@@ -16,6 +16,8 @@ local enemyCrowdStopScale = 1.35 -- Scale factor for the stopping distance when 
 local enemyCrowdLateralScale = .55 -- Scale factor for lateral movement when avoiding other enemies
 local enemyCrowdYieldTime = .7 -- Time an enemy yields before retrying to move past another enemy
 local enemyCrowdRetryTime = 1.2 -- Time to wait before retrying movement after yielding
+local enemyActivityViewDistance = 12 -- Maximum distance at which enemies notice new activity
+local enemySearchArrivalDistance = .6 -- Distance at which an activity location has been reached
 
 
 --- Replaces a direct enemy move with lane steering and timed yielding near crowded enemies.
@@ -252,6 +254,10 @@ function Enemy:new(object, x,y,z)
     inst.pathTimer = 0 -- Seconds until the cached path is rebuilt
     inst.pathGoalX = nil -- Destination X the cached path was built for
     inst.pathGoalZ = nil -- Destination Z the cached path was built for
+    inst.searchX = nil -- X position of activity the enemy is investigating
+    inst.searchZ = nil -- Z position of activity the enemy is investigating
+    inst.searchReason = nil -- Type of activity the enemy is investigating
+    inst.activityViewDistance = inst.activityViewDistance or enemyActivityViewDistance
     inst.crowdYieldTimer = 0 -- Timer for how long the enemy has been yielding to avoid crowding
     inst.crowdRetryTimer = 0 -- Timer for how long the enemy waits before retrying movement after yielding
     inst.crowdSide = random() < .5 and -1 or 1 -- Side to which the enemy will move when avoiding crowding
@@ -404,9 +410,77 @@ function Enemy.canShootPlayer(self)
 end
 
 
---- Plays a footstep sound at the correct interval during wander/chase states.
+--- Returns true when a world-space activity point is in range and line-of-sight.
+function Enemy.canSeeActivity(self, x,y,z)
+    local distance = math.dist3D(self.x,self.y,self.z, x,y,z)
+
+    if distance > self.activityViewDistance then return false end
+    if distance <= .0001 then return true end
+
+    local step = .15
+    local wx,wy,wz = Collision.worldRay(self.x,self.y,self.z, x,y,z, step)
+    local door, dx,dy,dz = Collision.entityRay(self.x,self.y,self.z, x,y,z, step, Door.list)
+    local worldDistance = math.dist3D(self.x,self.y,self.z, wx,wy,wz)
+    local doorDistance = door and math.dist3D(self.x,self.y,self.z, dx,dy,dz) or 10^9
+
+    return distance <= worldDistance + .01 and distance <= doorDistance + .01
+end
+
+
+--- Directs the enemy to inspect activity at the supplied world position.
+function Enemy.beginSearch(self, x,y,z, reason, source)
+    if source == self or self:canSeePlayer() or not self:canSeeActivity(x,y,z) then return false end
+
+    self.searchX,self.searchZ = x,z
+    self.searchReason = reason
+    self.state = "search"
+    self.timer = 0
+    self.reactTimer = nil
+    self.path = nil
+    self.pathIndex = 1
+    self.pathTimer = 0
+    self.pathGoalX,self.pathGoalZ = nil,nil
+
+    return true
+end
+
+
+--- Notifies every enemy that can currently see newly created world activity.
+function Enemy.noticeActivity(x,y,z, reason, source)
+    for i, enemy in ipairs(Enemy.list) do
+        enemy:beginSearch(x,y,z, reason, source)
+    end
+end
+
+
+--- Advances the explicit search state until the activity location is reached.
+function Enemy.updateSearch(self)
+    if self.state ~= "search" then return false end
+
+    if not self.searchX or not self.searchZ then
+        self.state = self.wakeState
+        return false
+    end
+
+    if math.dist(self.x,self.z, self.searchX,self.searchZ) <= enemySearchArrivalDistance then
+        self.searchX,self.searchZ = nil,nil
+        self.searchReason = nil
+        self.state = self.wakeState
+        self.timer = 0
+        self.path = nil
+        self.pathIndex = 1
+        return false
+    end
+
+    self.sprite:applyAnimation(self.runAnim)
+    self:followPath(self.searchX,self.searchZ)
+    return true
+end
+
+
+--- Plays a footstep sound at the correct interval during wander, chase, and search states.
 function Enemy.playStepSound(self)
-    if self.state == "wander" or self.state == "chase" then
+    if self.state == "wander" or self.state == "chase" or self.state == "search" then
         self.stepTimer = self.stepTimer + hdt
         if self.stepTimer > self.stepTimerMax then
             self.stepTimer = self.stepTimer - self.stepTimerMax
@@ -432,7 +506,7 @@ end
 
 --- Runs all per-frame enemy AI and combat logic when close enough to the player.
 function Enemy.update(self)
-    if self:dist(Player) < self.updateDist then
+    if self:dist(Player) < self.updateDist or self.state == "search" then
         self:wakeUp()
         self:react()
         self:updateAnimations()
@@ -442,7 +516,9 @@ function Enemy.update(self)
         self:playStepSound()
         self:die()
 
-        self.object.update(self)
+        if not self:updateSearch() then
+            self.object.update(self)
+        end
         Pawn.update(self)
     end
 end
@@ -504,6 +580,13 @@ function Enemy.updateLastKnown(self)
     if self.state ~= "idle" and self:canSeePlayer() then
         self.lastKnownX = Player.x
         self.lastKnownZ = Player.z
+
+        if self.state == "search" then
+            self.searchX,self.searchZ = nil,nil
+            self.searchReason = nil
+            self.state = "react"
+            self.reactTimer = nil
+        end
     end
 end
 
