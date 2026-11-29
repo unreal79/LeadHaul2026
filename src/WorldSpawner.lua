@@ -16,7 +16,7 @@ function WorldSpawner.setPlayerViewDir()
     Player.cam.dir = math.atan2(
         WorldSpawner.playerLookTarget.x - Player.x,
         WorldSpawner.playerLookTarget.z - Player.z
-    )
+    ) -- + pi
     Player.deathStartDir = Player.cam.dir
     Player:parentCamera()
 end
