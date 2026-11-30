@@ -1,7 +1,7 @@
 -- Axis-aligned bounding boxes with an optional regular-polygon footprint for physics and hit detection.
 local file = {priority = 10}
 
-CollisionBox = {list = {}}
+CollisionBox = {list = {}, transformVersion = 0}
 
 local BROAD_PHASE_CELL_SIZE = 1
 local broadPhaseGrid = {}
@@ -66,6 +66,7 @@ local function insertBroadPhaseEntry(box)
     box.broadPhaseBuckets = buckets
     box.broadPhaseMinX,box.broadPhaseMaxX = minX,maxX
     box.broadPhaseMinZ,box.broadPhaseMaxZ = minZ,maxZ
+    box.broadPhaseW,box.broadPhaseL = box.w,box.l
 end
 
 
@@ -147,6 +148,7 @@ function CollisionBox:new(x,y,z, w,h,l)
 
     table.insert(CollisionBox.list, inst)
     broadPhaseDirty = true
+    CollisionBox.transformVersion = CollisionBox.transformVersion + 1
 
     return inst
 end
@@ -154,13 +156,23 @@ end
 
 --- Sets the box position and updates its spatial-hash cells.
 function CollisionBox.setPos(self, x,y,z)
+    local oldX,oldY,oldZ = self.x,self.y,self.z
+
     Entity.setPos(self, x,y,z)
+    if self.x ~= oldX or self.y ~= oldY or self.z ~= oldZ then
+        CollisionBox.transformVersion = CollisionBox.transformVersion + 1
+    end
+
     updateBroadPhaseEntry(self)
 end
 
 
 --- Moves the box and updates its spatial-hash cells.
 function CollisionBox.move(self, dx,dy,dz)
+    if (dx or 0) ~= 0 or (dy or 0) ~= 0 or (dz or 0) ~= 0 then
+        CollisionBox.transformVersion = CollisionBox.transformVersion + 1
+    end
+
     Entity.move(self, dx,dy,dz)
     updateBroadPhaseEntry(self)
 end
@@ -387,6 +399,12 @@ end
 --- Resets the shot-skip flag and catches direct footprint changes in spatial broad phase.
 function CollisionBox.update(self)
     self.skipOnShotThisFrame = false
+
+    if self.broadPhaseW and (self.broadPhaseW ~= self.w or self.broadPhaseL ~= self.l) then
+        CollisionBox.transformVersion = CollisionBox.transformVersion + 1
+        self.broadPhaseW,self.broadPhaseL = self.w,self.l
+    end
+
     updateBroadPhaseEntry(self)
 end
 
@@ -403,6 +421,7 @@ function CollisionBox.destroy(self)
     removeBroadPhaseEntry(self)
     removeFromTable(CollisionBox.list, self)
     broadPhaseDirty = true
+    CollisionBox.transformVersion = CollisionBox.transformVersion + 1
 end
 
 

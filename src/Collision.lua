@@ -3,6 +3,25 @@ local file = {priority = 0}
 
 Collision = {}
 
+local AI_RAY_STEP = .15
+
+
+--- Returns true when one entity in the list contains the sampled point.
+local function listContainsPoint(list, x,y,z)
+    if not list then return false end
+
+    for i = 1, #list do
+        local entity = list[i]
+        local box = entity and entity.collisionBox
+
+        if box and not box.skipOnShotThisFrame and box:inBounds(x,y,z) then
+            return true
+        end
+    end
+
+    return false
+end
+
 
 --- Creates a new Collision instance (used as a singleton).
 function Collision:new()
@@ -100,6 +119,81 @@ function Collision.worldRay(x1,y1,z1, x2,y2,z2, step)
 end
 
 
+--- Returns true when one sampled pass remains clear of world geometry and both lists.
+function Collision.isSegmentClear(x1,y1,z1, x2,y2,z2, list1,list2, hitTolerance)
+    local targetDistance = math.dist3D(x1,y1,z1, x2,y2,z2)
+    if targetDistance <= .0001 then return true end
+
+    local x,y,z = x1,y1,z1
+    local xStep = (x2 - x1) / targetDistance * AI_RAY_STEP
+    local yStep = (y2 - y1) / targetDistance * AI_RAY_STEP
+    local zStep = (z2 - z1) / targetDistance * AI_RAY_STEP
+    local worldDone = false
+    local list1Done = not list1 or #list1 == 0
+    local list2Done = not list2 or #list2 == 0
+    hitTolerance = hitTolerance or 0
+
+    for i = 0, targetDistance, AI_RAY_STEP do
+        local previousX,previousY,previousZ = x,y,z
+
+        x = x + xStep
+        y = y + yStep
+        z = z + zStep
+
+        local outsideRoom = y < -1 or y > 0
+
+        if not worldDone and (World:isOccluded(x,z) or outsideRoom) then
+            local hitX,hitY,hitZ = Collision.worldSurfaceHit(
+                previousX,previousY,previousZ,
+                x,y,z
+            )
+            local hitDistance
+
+            if hitX then
+                hitDistance = math.dist3D(x1,y1,z1, hitX,hitY,hitZ)
+            else
+                hitDistance = math.dist3D(x1,y1,z1, x,y,z)
+            end
+
+            if targetDistance > hitDistance + hitTolerance then
+                return false
+            end
+            worldDone = true
+        end
+
+        if not list1Done then
+            if outsideRoom then
+                list1Done = true
+            elseif listContainsPoint(list1, x,y,z) then
+                if targetDistance >
+                        math.dist3D(x1,y1,z1, x,y,z) + hitTolerance then
+                    return false
+                end
+                list1Done = true
+            end
+        end
+
+        if not list2Done then
+            if outsideRoom then
+                list2Done = true
+            elseif listContainsPoint(list2, x,y,z) then
+                if targetDistance >
+                        math.dist3D(x1,y1,z1, x,y,z) + hitTolerance then
+                    return false
+                end
+                list2Done = true
+            end
+        end
+
+        if worldDone and list1Done and list2Done then
+            return true
+        end
+    end
+
+    return true
+end
+
+
 --- Steps a ray through an entity list and returns the first hit entity and position.
 function Collision.entityRay(x1,y1,z1, x2,y2,z2, step, list)
     local x,y,z = x1,y1,z1
@@ -118,7 +212,8 @@ function Collision.entityRay(x1,y1,z1, x2,y2,z2, step, list)
         end
 
         for j, entity in pairs(list) do
-            if entity.collisionBox:inBounds(x,y,z) and not entity.collisionBox.skipOnShotThisFrame then
+            if entity.collisionBox:inBounds(x,y,z) and
+                    not entity.collisionBox.skipOnShotThisFrame then
                 return entity, x,y,z
             end
         end

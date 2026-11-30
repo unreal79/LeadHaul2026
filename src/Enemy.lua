@@ -18,24 +18,8 @@ local enemyCrowdYieldTime = .7 -- Time an enemy yields before retrying to move p
 local enemyCrowdRetryTime = 1.2 -- Time to wait before retrying movement after yielding
 local enemyActivityViewDistance = 12 -- Maximum distance at which enemies notice new activity
 local enemySearchArrivalDistance = .6 -- Distance at which an activity location has been reached
-local activityPlayerVisibilityTicks = setmetatable({}, {__mode = "k"})
-local activityPlayerVisibilityValues = setmetatable({}, {__mode = "k"})
-
-
---- Returns player visibility for an activity event, caching it for one simulation tick.
-local function getCachedActivityPlayerVisibility(enemy)
-    local tick = g3d.interpolationTick
-
-    if activityPlayerVisibilityTicks[enemy] == tick then
-        return activityPlayerVisibilityValues[enemy]
-    end
-
-    local visible = enemy:canSeePlayer()
-    activityPlayerVisibilityTicks[enemy] = tick
-    activityPlayerVisibilityValues[enemy] = visible
-
-    return visible
-end
+local playerVisibilityCache = setmetatable({}, {__mode = "k"})
+local playerShootingCache = setmetatable({}, {__mode = "k"})
 
 
 --- Replaces a direct enemy move with lane steering and timed yielding near crowded enemies.
@@ -402,47 +386,78 @@ function Enemy.wakeUp(self)
 end
 
 
---- Returns true when one player visibility point is unobstructed, even through glass and bars.
+--- Returns true when one collision-body visibility point is unobstructed, through glass and bars.
 function Enemy.canSeePlayerPoint(self, x,y,z)
-    local pointDist = math.dist3D(self.x,self.y,self.z, x,y,z)
-    if pointDist <= .0001 then return true end
+    if math.dist3D(self.x,self.y,self.z, x,y,z) <= .0001 then
+        return true
+    end
 
-    local step = .15
-    local wx,wy,wz = Collision.worldRay(self.x,self.y,self.z, x,y,z, step)
-    local door, dx,dy,dz = Collision.entityRay(self.x,self.y,self.z, x,y,z, step, Door.list)
-    local worldDist = math.dist3D(self.x,self.y,self.z, wx,wy,wz)
-    local doorDist = door and math.dist3D(self.x,self.y,self.z, dx,dy,dz) or 10^9
-
-    return pointDist <= worldDist and pointDist <= doorDist
+    return Collision.isSegmentClear(
+        self.x,self.y,self.z,
+        x,y,z,
+        Door.list
+    )
 end
 
 
---- Returns true when the center or any perimeter point of the player is visible.
+--- Returns and caches whether the collision center or any perimeter point is visible this tick.
 function Enemy.canSeePlayer(self)
+    local tick = g3d.interpolationTick
+    local transformVersion = CollisionBox.transformVersion
+    local cache = playerVisibilityCache[self]
+
+    if cache and cache.tick == tick and cache.transformVersion == transformVersion then
+        return cache.visible
+    end
+
+    local visible = false
     for i = 1, Player:getVisibilityPointCount() do
         local x,y,z = Player:getVisibilityPoint(i)
+
         if self:canSeePlayerPoint(x,y,z) then
-            return true
+            visible = true
+            break
         end
     end
 
-    return false
+    if not cache then
+        cache = {}
+        playerVisibilityCache[self] = cache
+    end
+    cache.tick = tick
+    cache.transformVersion = transformVersion
+    cache.visible = visible
+
+    return visible
 end
 
 
---- Returns true when the enemy has a clear firing lane to the player; glass blocks shots, bars do not.
+--- Returns and caches a clear firing lane to the player; glass blocks shots and bars do not.
 function Enemy.canShootPlayer(self)
-    local step = .15
-    local wx,wy,wz = Collision.worldRay(self.x,self.y,self.z, Player.x,Player.y,Player.z, step)
-    local door, dx,dy,dz = Collision.entityRay(self.x,self.y,self.z, Player.x,Player.y,Player.z, step, Door.list)
-    local glass, gx,gy,gz = Collision.entityRay(self.x,self.y,self.z, Player.x,Player.y,Player.z, step, Glass.list)
+    local tick = g3d.interpolationTick
+    local transformVersion = CollisionBox.transformVersion
+    local cache = playerShootingCache[self]
 
-    local playerDist = self:dist(Player)
-    local worldDist = math.dist(wx,wz, self.x,self.z)
-    local doorDist = door and math.dist(dx,dz, self.x,self.z) or 10^9
-    local glassDist = glass and math.dist(gx,gz, self.x,self.z) or 10^9
+    if cache and cache.tick == tick and cache.transformVersion == transformVersion then
+        return cache.clear
+    end
 
-    return playerDist <= worldDist and playerDist <= doorDist and playerDist <= glassDist
+    local x,y,z = Player.collisionBox.x,Player.collisionBox.y,Player.collisionBox.z
+    local clear = Collision.isSegmentClear(
+        self.x,self.y,self.z,
+        x,y,z,
+        Door.list,Glass.list
+    )
+
+    if not cache then
+        cache = {}
+        playerShootingCache[self] = cache
+    end
+    cache.tick = tick
+    cache.transformVersion = transformVersion
+    cache.clear = clear
+
+    return clear
 end
 
 
@@ -453,13 +468,11 @@ function Enemy.canSeeActivity(self, x,y,z)
     if distance > self.activityViewDistance then return false end
     if distance <= .0001 then return true end
 
-    local step = .15
-    local wx,wy,wz = Collision.worldRay(self.x,self.y,self.z, x,y,z, step)
-    local door, dx,dy,dz = Collision.entityRay(self.x,self.y,self.z, x,y,z, step, Door.list)
-    local worldDistance = math.dist3D(self.x,self.y,self.z, wx,wy,wz)
-    local doorDistance = door and math.dist3D(self.x,self.y,self.z, dx,dy,dz) or 10^9
-
-    return distance <= worldDistance + .01 and distance <= doorDistance + .01
+    return Collision.isSegmentClear(
+        self.x,self.y,self.z,
+        x,y,z,
+        Door.list,nil,.01
+    )
 end
 
 
@@ -483,14 +496,7 @@ end
 function Enemy.beginSearch(self, x,y,z, reason, source)
     if source == self or not self:canSeeActivity(x,y,z) then return false end
 
-    local canSeePlayer
-    if source == Player then
-        canSeePlayer = getCachedActivityPlayerVisibility(self)
-    else
-        canSeePlayer = self:canSeePlayer()
-    end
-
-    if canSeePlayer then return false end
+    if self:canSeePlayer() then return false end
 
     self:setSearchTarget(x,z, reason)
     return true

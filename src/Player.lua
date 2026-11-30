@@ -115,18 +115,20 @@ function Player:new()
 end
 
 
---- Returns the number of player points used for visibility checks.
+--- Returns the number of collision-body points used for visibility checks.
 function Player.getVisibilityPointCount(self)
     return #visibilityPointOffsets
 end
 
 
---- Returns one center or collider-perimeter point used for visibility checks.
+--- Returns the collision-body center or one of its four perimeter visibility points.
 function Player.getVisibilityPoint(self, index)
     local offset = visibilityPointOffsets[index]
     local box = self.collisionBox
 
-    return self.x + offset[1] * box.w, self.y, self.z + offset[2] * box.l
+    return box.x + offset[1] * box.w,
+        box.y,
+        box.z + offset[2] * box.l
 end
 
 
