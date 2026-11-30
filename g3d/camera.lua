@@ -77,8 +77,9 @@ function camera.setRenderInterpolation(alpha)
         camera.renderTarget,
         camera.renderUp
     )
+    camera.renderFov = camera.previousFov + (camera.fov - camera.previousFov) * alpha
     camera.renderProjectionMatrix:setProjectionMatrix(
-        camera.previousFov + (camera.fov - camera.previousFov) * alpha,
+        camera.renderFov,
         camera.nearClip,
         camera.farClip,
         camera.aspectRatio
@@ -117,6 +118,87 @@ function camera.getRenderPosition()
         return camera.renderPosition[1], camera.renderPosition[2], camera.renderPosition[3]
     end
     return camera.position[1], camera.position[2], camera.position[3]
+end
+
+
+-- Returns true when a world-space bounding sphere can intersect the camera frustum.
+function camera.isSphereVisible(x,y,z, radius)
+    radius = max(radius or 0, 0)
+
+    local px,py,pz
+    local tx,ty,tz
+    local ux,uy,uz
+    local fov = camera.fov
+
+    if camera.renderInterpolationEnabled then
+        px,py,pz = camera.renderPosition[1],camera.renderPosition[2],camera.renderPosition[3]
+        tx,ty,tz = camera.renderTarget[1],camera.renderTarget[2],camera.renderTarget[3]
+        ux,uy,uz = camera.renderUp[1],camera.renderUp[2],camera.renderUp[3]
+        fov = camera.renderFov or fov
+    else
+        px,py,pz = camera.position[1],camera.position[2],camera.position[3]
+        tx,ty,tz = camera.target[1],camera.target[2],camera.target[3]
+        ux,uy,uz = camera.up[1],camera.up[2],camera.up[3]
+    end
+
+    local cache = camera.frustumCache
+    if not cache or cache.px ~= px or cache.py ~= py or cache.pz ~= pz or
+            cache.tx ~= tx or cache.ty ~= ty or cache.tz ~= tz or
+            cache.ux ~= ux or cache.uy ~= uy or cache.uz ~= uz or cache.fov ~= fov then
+        local fx,fy,fz = tx - px,ty - py,tz - pz
+        local forwardLength = math.sqrt(fx * fx + fy * fy + fz * fz)
+
+        if forwardLength <= .000001 then
+            return true
+        end
+
+        fx,fy,fz = fx / forwardLength,fy / forwardLength,fz / forwardLength
+        local rx,ry,rz = fy * uz - fz * uy, fz * ux - fx * uz, fx * uy - fy * ux
+        local rightLength = math.sqrt(rx * rx + ry * ry + rz * rz)
+
+        if rightLength <= .000001 then
+            return true
+        end
+
+        rx,ry,rz = rx / rightLength,ry / rightLength,rz / rightLength
+        local upx,upy,upz = ry * fz - rz * fy,rz * fx - rx * fz,rx * fy - ry * fx
+        local tanY = tan(fov * .5)
+        local tanX = tanY * camera.aspectRatio
+
+        cache = {
+            px = px, py = py, pz = pz,
+            tx = tx, ty = ty, tz = tz,
+            ux = ux, uy = uy, uz = uz,
+            fov = fov,
+            fx = fx, fy = fy, fz = fz,
+            rx = rx, ry = ry, rz = rz,
+            upx = upx, upy = upy, upz = upz,
+            tanX = tanX,
+            tanY = tanY,
+            radiusX = math.sqrt(1 + tanX * tanX),
+            radiusY = math.sqrt(1 + tanY * tanY),
+        }
+        camera.frustumCache = cache
+    end
+
+    local dx,dy,dz = x - cache.px,y - cache.py,z - cache.pz
+    local depth = dx * cache.fx + dy * cache.fy + dz * cache.fz
+
+    if depth + radius < camera.nearClip or depth - radius > camera.farClip then
+        return false
+    end
+
+    local horizontal = dx * cache.rx + dy * cache.ry + dz * cache.rz
+    if abs(horizontal) - radius * cache.radiusX > depth * cache.tanX then
+        return false
+    end
+
+    local vertical = dx * cache.upx + dy * cache.upy + dz * cache.upz
+    if abs(vertical) - radius * cache.radiusY > depth * cache.tanY then
+        return false
+    end
+
+    return true
 end
 
 

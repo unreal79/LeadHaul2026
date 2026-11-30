@@ -216,6 +216,7 @@ function World.build(self, map)
     end
 
     self.model = g3d.newModel(verts, texture)
+    self.model.frustumCullingEnabled = false
     self.model.fillColor = self.fillColor
     self.model.normalMap = self.normalMap
     self.model.normalMapStrength = NORMAL_MAP_STRENGTH

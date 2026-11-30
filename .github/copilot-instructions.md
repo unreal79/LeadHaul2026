@@ -53,7 +53,7 @@ Each file is a self-contained module loaded by the file-priority system in `main
 | `Input.lua` | Frame-buffered keyboard/mouse events and `PrintScreen` capture copied to the Windows clipboard through `set_clipboard_image()` |
 | `Interactable.lua` | Levers and end-switches that set flags or trigger level completion |
 | `Juice.lua` | Camera juice effects: screen shake, tilt rotation, zoom scale |
-| `Lighting.lua` | Dynamic point light manager that uploads scene lights to the shared g3d shader |
+| `Lighting.lua` | Dynamic point light manager: frustum-filters light spheres and uploads the active light prefix to the shared g3d shader |
 | `Localization.lua` | EN/RU player-facing translations and `get_localized()` formatting helper |
 | `Menu.lua` | Menu system: manages menus keyed by game state, updates and draws the active one |
 | `MenuButton.lua` | 9-slice button widget with hover state and click callback |
@@ -78,11 +78,12 @@ Each file is a self-contained module loaded by the file-priority system in `main
 | `Settings.lua` | Independent JSON profile for fullscreen, V-sync, max FPS, master/music audio, sensitivity, field of view, language, visual toggles, and SSAO preset |
 | `SecretArea.lua` | Secret area triggers that track player proximity and update the secrets counter |
 | `Sound.lua` | 3-D positional sound wrapper around Love2D audio sources |
-| `Sprite.lua` | Billboard sprites that always face the camera, with hit-flash support |
+| `Sprite.lua` | Camera-facing billboards drawn in contiguous texture batches through the shared g3d shader, with frustum culling and per-vertex hit tint |
 | `SSAO.lua` | Screen-space ambient occlusion: view-space depth prepass, hemisphere sampling, poisson denoise, temporal accumulation, artist controls |
 | `Trail.lua` | Creates a chain of particles along a line segment (bullet trail) |
 | `ViewModel.lua` | First-person weapon view model with sway, kick, charge, and bob animations; rendered after world bloom/SSAO and before FXAA |
 | `Wind.lua` | Pixel-based wind map that pushes players and enemies |
+| `FlatShadow.lua` | Frustum-filters and draws all ground shadows in one dynamic mesh with per-vertex opacity |
 | `World.lua` | Level loading, static world mesh construction, atlas loading, and optional world-only normal mapping |
 | `WorldSpawner.lua` | Maps pixel colours on level images to constructor calls for objects and enemies |
 
@@ -329,11 +330,12 @@ Workflow to link a lever to a door:
 ### g3d library (version 1.6.0, in `g3d/`, patched)
 
 - Entry point: `g3d = require "g3d"`
-- `g3d.newModel(verts, texture, translation, rotation, scale)` — create a 3D model
-- `model:draw([shader])` — draws model; sends `modelMatrix`, `viewMatrix`, `projectionMatrix`, `isCanvasEnabled`, `fillColor` and optional per-model normal-map uniforms
+- `g3d.newModel(verts, texture, translation, rotation, scale)` — create a 3D model and cache a conservative local bounding sphere
+- `model:draw([shader])` — draws model after conservative sphere-frustum culling; sends `modelMatrix`, `viewMatrix`, `projectionMatrix`, `isCanvasEnabled`, `fillColor` and optional per-model normal-map uniforms
+- `model.frustumCullingEnabled = false` — required for meshes whose GPU vertex storage is updated independently of the model's original CPU vertices
 - `model.fillColor = {r, g, b, a}` — color overlay; `a=0` means normal rendering, `a>0` adds tint (used for hit flash, world tint, etc.)
 - `model.normalMap` plus `model.normalMapEnabled` opt a model into normal mapping; all other models retain the original lighting path
-- `g3d.camera` — singleton camera; call `camera.lookInDirection(x,y,z, dir, pitch)` or `camera.lookAt(...)` to move it
+- `g3d.camera` — singleton camera; call `camera.lookInDirection(x,y,z, dir, pitch)` or `camera.lookAt(...)` to move it; `camera.isSphereVisible(x,y,z,radius)` performs conservative culling against the active render frustum
 - `camera.updateViewMatrix()` / `camera.updateProjectionMatrix()` — resend matrices to default shader only; per-model matrices are sent in `model:draw()`
 - `model:clone()`, `model:setTexture(tex)`, `model:compress()` available
 
@@ -344,7 +346,7 @@ Workflow to link a lever to a door:
 - Normal mapping lives in `g3d/g3d.glsl`; `World.model` is the only model with `normalMap` and `normalMapEnabled` set.
 - `MeshBuilder` stores one unit axis normal per vertex. The shader reconstructs tangent/bitangent analytically from that normal, so the 90-degree world grid needs no tangent attributes, derivatives, or extra per-vertex vectors.
 - When **F8** is off, the world uses the original g3d light response (`lightFactor = 1`). When it is on, the shared shader performs one normal-map sample and modulates each active light relative to the flat face normal, so bloom no longer appears to toggle with F8.
-- The light loop skips unused radius-zero slots. Doors, push-walls, bars, sprites, projectiles, props, and view models leave `normalMappingEnabled` false, so they keep the original path without normal-map texture sampling.
+- The light loop stops after `activeLightCount`; `Lighting.lua` keeps only active, frustum-visible light spheres in that contiguous prefix. Doors, push-walls, bars, sprites, projectiles, props, and view models leave `normalMappingEnabled` false, so they keep the original path without normal-map texture sampling.
 
 ### g3d compatibility notes
 
@@ -360,6 +362,8 @@ Workflow to link a lever to a door:
 - Pixel shader discards `texcolor.a < 0.001` and applies `fillColor` overlay
 - Optional `normalMap` sampling is gated by the per-model `normalMappingEnabled` uniform and is currently enabled only for `World.model`
 - `extern vec4 fillColor` — use `shader:hasUniform("fillColor")` before sending in custom shaders
+- `extern bool spriteBatchEnabled` — switches `worldPosition` and fill tint from per-model transforms/uniforms to pretransformed `VertexPosition` / per-vertex `VertexFillColor`
+- `extern int activeLightCount` — bounds the point-light loop without recompiling or changing the 32-slot arrays
 - `uniform bool isCanvasEnabled` — flips Y when rendering to a canvas
 
 ### Love2D GLSL conventions

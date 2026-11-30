@@ -87,6 +87,7 @@ function BulletHoleDecalClass:new()
     inst.texture = img_bullet_hole
     inst.texture:setFilter("nearest", "nearest")
     inst.model = g3d.newModel(placeholderVerts, inst.texture)
+    inst.model.frustumCullingEnabled = false
     inst.model.mesh:release()
     inst.model.mesh = lg.newMesh(
         inst.model.vertexFormat,

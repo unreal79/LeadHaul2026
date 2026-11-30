@@ -1,19 +1,20 @@
-// Low-cost radial alpha for a world-space floor ellipse.
+// Low-cost radial alpha for batched world-space floor ellipses.
 
 uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
-uniform mat4 modelMatrix;
 uniform bool isCanvasEnabled;
 
-extern float shadowOpacity = 0.2;
-
 varying vec2 shadowUv;
+varying float shadowOpacity;
 
 #ifdef VERTEX
+    attribute float ShadowOpacity;
+
     vec4 position(mat4 transformProjection, vec4 vertexPosition) {
         shadowUv = VertexTexCoord.xy;
+        shadowOpacity = ShadowOpacity;
 
-        vec4 projected = projectionMatrix * viewMatrix * modelMatrix * vertexPosition;
+        vec4 projected = projectionMatrix * viewMatrix * vertexPosition;
         if (isCanvasEnabled) {
             projected.y *= -1.0;
         }

@@ -19,6 +19,11 @@ end
 function LightingClass:new(ambient_color)
     local inst = Class:init(LightingClass)
     inst.ambientColor = ambient_color or AMBIENT_COLOR
+    inst.disabledAmbientColor = {
+        inst.ambientColor[1] * 4,
+        inst.ambientColor[2] * 4,
+        inst.ambientColor[3] * 4,
+    }
     return inst
 end
 
@@ -35,7 +40,8 @@ local function gatherLights()
 
     -- Props emit static warm decorative light
     for _, prop in pairs(Prop.list) do
-        if prop.lightRadius and prop.lightRadius > 0 then
+        if prop.lightRadius and prop.lightRadius > 0 and
+                g3d.camera.isSphereVisible(prop.x,prop.y,prop.z, prop.lightRadius) then
             local dx = prop.x - player_x
             local dz = prop.z - player_z
             lights[#lights + 1] = {
@@ -53,23 +59,28 @@ local function gatherLights()
         if proj.sprite and proj.sprite.model then
             x,y,z = proj.sprite.model:getRenderTranslation()
         end
-        local dx = x - player_x
-        local dz = z - player_z
-        lights[#lights + 1] = {
-            x = x, y = y, z = z,
-            color  = proj.lightColor,
-            radius = proj.lightRadius,
-            dist2  = dx*dx + dz*dz,
-        }
+        if proj.lightRadius and proj.lightRadius > 0 and
+                g3d.camera.isSphereVisible(x,y,z, proj.lightRadius) then
+            local dx = x - player_x
+            local dz = z - player_z
+            lights[#lights + 1] = {
+                x = x, y = y, z = z,
+                color  = proj.lightColor,
+                radius = proj.lightRadius,
+                dist2  = dx*dx + dz*dz,
+            }
+        end
     end
 
     -- Player: weak carried light (lantern / muzzle glow)
-    lights[#lights + 1] = {
-        x = player_x, y = player_y, z = player_z,
-        color  = Player.lightColor,
-        radius = Player.lightRadius,
-        dist2  = 0,
-    }
+    if Player.lightRadius and Player.lightRadius > 0 then
+        lights[#lights + 1] = {
+            x = player_x, y = player_y, z = player_z,
+            color  = Player.lightColor,
+            radius = Player.lightRadius,
+            dist2  = 0,
+        }
+    end
 
     -- Keep only the MAX_LIGHTS closest lights (sorting is O(n log n), fast for <200 lights)
     table.sort(lights, function(a, b)
@@ -91,25 +102,23 @@ function LightingClass.update(self)
         lights = {}
         count = 0
     end
-    for i = 1, MAX_LIGHTS do
-        if i <= count then
-            local l = lights[i]
-            _position[i] = {l.x, l.y, l.z}
-            _color[i] = l.color
-            _radii[i] = l.radius
-        else
-            _position[i] = {0, 0, 0}
-            _color[i] = {0, 0, 0}
-            _radii[i] = 0
-        end
+    for i = 1, count do
+        local light = lights[i]
+        local position = _position[i]
+        local color = _color[i]
+
+        position[1],position[2],position[3] = light.x,light.y,light.z
+        color[1],color[2],color[3] = light.color[1],light.color[2],light.color[3]
+        _radii[i] = light.radius
     end
 
     if self.shader:hasUniform("lightPositions") then
         self.shader:send("lightPositions", unpack(_position))
         self.shader:send("lightColors", unpack(_color))
         self.shader:send("lightRadii", unpack(_radii))
-        self.shader:send("ambientLight", lighting_enabled and self.ambientColor or
-                {self.ambientColor[1] * 4, self.ambientColor[2] * 4, self.ambientColor[3] * 4})
+        self.shader:send("activeLightCount", count)
+        self.shader:send("ambientLight",
+            lighting_enabled and self.ambientColor or self.disabledAmbientColor)
     end
 end
 
@@ -123,6 +132,7 @@ function file:init()
         Lighting.shader:send("lightPositions", unpack(_position))
         Lighting.shader:send("lightColors", unpack(_color))
         Lighting.shader:send("lightRadii", unpack(_radii))
+        Lighting.shader:send("activeLightCount", 0)
         Lighting.shader:send("ambientLight", Lighting.ambientColor)
         Lighting.shader:send("fogColor", FOG_COLOR)
         Lighting.shader:send("fogNear", FOG_NEAR)

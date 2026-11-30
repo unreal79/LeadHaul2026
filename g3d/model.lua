@@ -27,6 +27,36 @@ local function lerpAngle(from, to, alpha)
     return from + difference * alpha
 end
 
+
+local function getVertexBounds(verts)
+    if not verts or #verts == 0 then
+        return 0,0,0, 0
+    end
+
+    local minX,minY,minZ = math.huge,math.huge,math.huge
+    local maxX,maxY,maxZ = -math.huge,-math.huge,-math.huge
+
+    for i = 1, #verts do
+        local vertex = verts[i]
+        local x,y,z = vertex[1],vertex[2],vertex[3]
+
+        minX,maxX = min(minX, x),max(maxX, x)
+        minY,maxY = min(minY, y),max(maxY, y)
+        minZ,maxZ = min(minZ, z),max(maxZ, z)
+    end
+
+    local centerX = (minX + maxX) * .5
+    local centerY = (minY + maxY) * .5
+    local centerZ = (minZ + maxZ) * .5
+    local extentX = maxX - centerX
+    local extentY = maxY - centerY
+    local extentZ = maxZ - centerZ
+    local radius = math.sqrt(
+        extentX * extentX + extentY * extentY + extentZ * extentZ)
+
+    return centerX,centerY,centerZ, radius
+end
+
 ----------------------------------------------------------------------------------------------------
 -- define a model class
 ----------------------------------------------------------------------------------------------------
@@ -73,6 +103,9 @@ local function newModel(verts, texture, translation, rotation, scale)
     self.normalMap = nil
     self.normalMapEnabled = false
     self.normalMapStrength = NORMAL_MAP_STRENGTH
+    self.boundsCenterX,self.boundsCenterY,self.boundsCenterZ,self.boundsRadius =
+        getVertexBounds(self.verts)
+    self.frustumCullingEnabled = true
     if type(scale) == "number" then scale = {scale, scale, scale} end
     self:setTransform(translation or {0,0,0}, rotation or {0,0,0}, scale or {1,1,1})
 
@@ -280,11 +313,43 @@ function model:lookAt(target, up)
 end
 
 
+-- Returns true when this model's bounding sphere intersects the active camera frustum.
+function model:isFrustumVisible(interpolate)
+    if not self.frustumCullingEnabled or self.boundsRadius <= 0 then
+        return true
+    end
+
+    local matrix = self:getRenderMatrix(interpolate)
+    local centerX = matrix[1] * self.boundsCenterX + matrix[2] * self.boundsCenterY +
+        matrix[3] * self.boundsCenterZ + matrix[4]
+    local centerY = matrix[5] * self.boundsCenterX + matrix[6] * self.boundsCenterY +
+        matrix[7] * self.boundsCenterZ + matrix[8]
+    local centerZ = matrix[9] * self.boundsCenterX + matrix[10] * self.boundsCenterY +
+        matrix[11] * self.boundsCenterZ + matrix[12]
+    local scaleX = math.sqrt(
+        matrix[1] * matrix[1] + matrix[5] * matrix[5] + matrix[9] * matrix[9])
+    local scaleY = math.sqrt(
+        matrix[2] * matrix[2] + matrix[6] * matrix[6] + matrix[10] * matrix[10])
+    local scaleZ = math.sqrt(
+        matrix[3] * matrix[3] + matrix[7] * matrix[7] + matrix[11] * matrix[11])
+    local radius = self.boundsRadius * max(scaleX, scaleY, scaleZ)
+
+    return camera.isSphereVisible(centerX,centerY,centerZ, radius)
+end
+
+
 -- draw the model
 function model:draw(shader, interpolate)
+    if not self:isFrustumVisible(interpolate) then
+        return false
+    end
+
     local shader = shader or self.shader
     local previousShader = love.graphics.getShader()
     love.graphics.setShader(shader)
+    if shader:hasUniform("spriteBatchEnabled") then
+        shader:send("spriteBatchEnabled", false)
+    end
     shader:send("modelMatrix", self:getRenderMatrix(interpolate))
     shader:send("viewMatrix", camera.getRenderViewMatrix())
     shader:send("projectionMatrix", camera.getRenderProjectionMatrix())
@@ -391,6 +456,7 @@ function model:clone()
     clone.normalMap = self.normalMap
     clone.normalMapEnabled = self.normalMapEnabled
     clone.normalMapStrength = self.normalMapStrength
+    clone.frustumCullingEnabled = self.frustumCullingEnabled
 
     return clone
 end

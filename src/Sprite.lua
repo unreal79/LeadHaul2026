@@ -14,6 +14,16 @@ local verts = {
 
 local img_error = lg.newImage("assets/error.png")
 
+local batchVertexFormat = {
+    {"VertexPosition", "float", 3},
+    {"VertexTexCoord", "float", 2},
+    {"VertexNormal", "float", 3},
+    {"VertexColor", "byte", 4},
+    {"VertexFillColor", "float", 4},
+}
+local batchMeshes = {}
+local batchVertices = {}
+
 
 --- Creates a billboard sprite at the given position.
 function Sprite:new(img, x,y,z, scale, center)
@@ -161,12 +171,98 @@ function file:update()
 end
 
 
-function file:draw()
-    for i, s in pairs(Sprite.list) do
-        if not s.hidden then
-            s.model:draw()
-        end
+--- Appends one sprite quad transformed into world space for batched drawing.
+local function appendBatchModel(model, vertices)
+    local matrix = model:getRenderMatrix()
+    local fillColor = model.fillColor or {1,1,1,0}
+
+    for i = 1, #model.verts do
+        local vertex = model.verts[i]
+        local x,y,z = vertex[1],vertex[2],vertex[3]
+        local worldX = matrix[1] * x + matrix[2] * y + matrix[3] * z + matrix[4]
+        local worldY = matrix[5] * x + matrix[6] * y + matrix[7] * z + matrix[8]
+        local worldZ = matrix[9] * x + matrix[10] * y + matrix[11] * z + matrix[12]
+
+        vertices[#vertices + 1] = {
+            worldX,worldY,worldZ,
+            vertex[4],vertex[5],
+            0,0,0,
+            1,1,1,1,
+            fillColor[1],fillColor[2],fillColor[3],fillColor[4],
+        }
     end
+end
+
+
+--- Uploads and draws one contiguous texture batch through the shared g3d shader.
+local function drawBatch(texture)
+    local vertexCount = #batchVertices
+    if not texture or vertexCount == 0 then return end
+
+    local batch = batchMeshes[texture]
+    if not batch or batch.capacity < vertexCount then
+        if batch then
+            batch.mesh:release()
+        end
+
+        batch = {
+            mesh = lg.newMesh(batchVertexFormat, vertexCount, "triangles", "dynamic"),
+            capacity = vertexCount,
+        }
+        batchMeshes[texture] = batch
+    end
+
+    batch.mesh:setTexture(texture)
+    batch.mesh:setVertices(batchVertices)
+    batch.mesh:setDrawRange(1, vertexCount)
+    lg.draw(batch.mesh)
+end
+
+
+--- Draws visible billboards in contiguous batches while preserving their list order.
+function file:draw()
+    local shader = g3d.shader
+    local previousShader = lg.getShader()
+    local batchTexture = nil
+
+    lg.setShader(shader)
+        shader:send("spriteBatchEnabled", true)
+        shader:send("viewMatrix", g3d.camera.getRenderViewMatrix())
+        shader:send("projectionMatrix", g3d.camera.getRenderProjectionMatrix())
+        shader:send("isCanvasEnabled", lg.getCanvas() ~= nil)
+        shader:send("normalMappingEnabled", false)
+
+        local function flushBatch()
+            drawBatch(batchTexture)
+            for i = #batchVertices, 1, -1 do
+                batchVertices[i] = nil
+            end
+        end
+
+        for i = 1, #Sprite.list do
+            local sprite = Sprite.list[i]
+            local model = sprite.model
+
+            if not sprite.hidden and model:isFrustumVisible() then
+                if not model.verts then
+                    flushBatch()
+                    batchTexture = nil
+                    model:draw()
+                    lg.setShader(shader)
+                    shader:send("spriteBatchEnabled", true)
+                elseif model.texture ~= batchTexture then
+                    flushBatch()
+                    batchTexture = model.texture
+                    appendBatchModel(model, batchVertices)
+                else
+                    appendBatchModel(model, batchVertices)
+                end
+            end
+        end
+
+        flushBatch()
+        shader:send("spriteBatchEnabled", false)
+    lg.setShader(previousShader)
 end
 
 
