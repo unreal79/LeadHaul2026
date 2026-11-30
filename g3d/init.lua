@@ -64,6 +64,13 @@ g3d.shader = newShaderVariant(false, false)
 g3d.normalMapShader = newShaderVariant(false, true)
 g3d.spriteBatchShader = newShaderVariant(true, false)
 g3d.shaders = {g3d.shader, g3d.normalMapShader, g3d.spriteBatchShader}
+g3d.aoOccluderVersion = 0
+
+
+--- Invalidates cached SSAO geometry after an AO occluder changes.
+function g3d.invalidateAOOccluders()
+    g3d.aoOccluderVersion = g3d.aoOccluderVersion + 1
+end
 
 
 --- Sends a uniform to every g3d shader variant that exposes it.

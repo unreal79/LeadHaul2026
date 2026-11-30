@@ -58,7 +58,7 @@ function Prop:new(x,z, u,v)
     inst.lightColor  = {0.4, 0.25, 0.0}
     inst.lightRadius = 2.0
 
-    inst.aoOccluder = true -- Solid surface: SSAO must see it, or the AO behind it shows through.
+    inst:setAOOccluder(true) -- Solid surface: SSAO must see it, or the AO behind it shows through.
 
     table.insert(Prop.list, inst)
 

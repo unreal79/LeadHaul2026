@@ -141,7 +141,7 @@ Each subdirectory contains data-table definitions loaded at startup.  The local 
 - Frame pacing is configured in `Settings.applyFramePacing()`: simulation stays on a fixed 60 Hz Tick update; V-sync owns presentation while enabled, otherwise Tick uses the configured maximum FPS only for presentation. Keep `libs/tick.lua` unchanged and avoid running the two presentation limiters together.
 - Global `hdt` is the clamped per-tick delta derived from `love.update(dt)`; with the current Tick loop it is normally the fixed `Tick.rate` of `1/60` and drives gameplay, timers, animation, and physics. Presentation FPS does not change that rate: during gameplay `love.draw` interpolates models, camera, shadows, and dynamic light positions from `Tick.accum / Tick.rate` without advancing simulation; pause and pause-opened settings render the player's current camera without interpolation, and camera transitions reset the interpolation snapshot.
 - Mouse movement is handled by `Controller.lua`; do not alter sensitivity semantics when changing frame pacing.
-- Objects with GPU/audio resources are reconstructed through their normal constructors. Their plain mutable state is restored afterward, while derived child objects (`Sprite`, `CollisionBox`, `FlatShadow`, sounds, models, and parent links) are rebuilt or finalised by the existing runtime classes.
+- Objects with GPU/audio resources are reconstructed through their normal constructors. Their plain mutable state is restored afterward, while derived child objects (`Sprite`, `CollisionBox`, `FlatShadow`, sounds, models, and parent links) are rebuilt or finalised by the existing runtime classes. AO-capable constructors must call `Entity:setAOOccluder(true)` after assigning the owned model so save/load reconstruction rebuilds the registry.
 - Saved references and arrays use tagged JSON values (`table`, `entity`, `global`, `animation`) because runtime instances contain cycles and resource userdata that the JSON library cannot encode directly.
 - `Enemy.noticeActivity(...)` only reacts to newly created visible corpses and bullet-hole decals; enemies have 360-degree vision and must be within `activityViewDistance` with line-of-sight. A visible player takes priority over investigating incidental activity. Player detection checks the collision-box center and four cardinal points on the collision-box perimeter so partially exposed bodies can be seen around corners; these points do not use the camera or eye height. Visibility and firing-lane results are cached per interpolation/simulation tick and invalidated when `CollisionBox.transformVersion` changes.
 - AI line-of-sight uses `Collision.isSegmentClear`, which combines the existing sampled world, door, and optional glass checks into one pass while preserving the old sampled edge/endpoint semantics and activity tolerance. The shared `Collision.entityRay` remains the original sampled implementation for non-AI hitscan behavior.
@@ -349,6 +349,7 @@ Workflow to link a lever to a door:
 - `model:cloneForTransform(translation, rotation, scale)` — creates an independent matrix/fill-color model backed by the source model's immutable mesh geometry
 - `model:draw([shader])` — draws a model after conservative sphere-frustum culling; default models use `g3d.shader`, while normal-mapped models select `g3d.normalMapShader`; explicit custom shaders such as the SSAO/beam passes keep precedence
 - `g3d.spriteBatchShader` is reserved for pretransformed billboard vertices; `g3d.sendUniform(name, ...)` updates every specialised shader that exposes the supplied uniform
+- Registered SSAO models notify `g3d.invalidateAOOccluders()` through `model:notifyChange()`; unchanged translation/rotation/scale values avoid matrix rebuilds and invalidation
 - `model.frustumCullingEnabled = false` — required for meshes whose GPU vertex storage is updated independently of the model's original CPU vertices
 - `model.fillColor = {r, g, b, a}` — color overlay; `a=0` means normal rendering, `a>0` adds tint (used for hit flash, world tint, etc.)
 - `model.normalMap` plus `model.normalMapEnabled` opt a model into normal mapping; all other models retain the original lighting path
@@ -421,7 +422,7 @@ HUD composite in `Hud.drawScreen` only has to sample the finished occlusion buff
 | File | Responsibility |
 | --- | --- |
 | `src/SSAO.lua` | Buffers, passes, temporal history, artist controls |
-| `assets/shaders/ssao_depth.glsl` | Renders `World.model` into an `rgba16f` view-space position buffer |
+| `assets/shaders/ssao_depth.glsl` | Renders the world and pretransformed AO occluder batches into an `rgba16f` view-space position buffer |
 | `assets/shaders/ssao.glsl` | Hemisphere sampling (N8AO `EffectShader`): writes `r = occlusion`, `gba = packed view-space normal` |
 | `assets/shaders/ssao_blur.glsl` | Depth-aware poisson denoise; the final iteration writes temporal alpha and blends directly into history |
 | `assets/shaders/ssao_accumulate.glsl` | Zero-denoise fallback for alpha-blending the raw AO result into history |
@@ -433,8 +434,7 @@ HUD composite in `Hud.drawScreen` only has to sample the finished occlusion buff
 
 ### Pipeline (per frame)
 
-1. `renderPosition` – `World.model:draw(SSAO.depthShader)` into the position buffer (skipped while the
-   view/projection matrices and `World.levelName` are unchanged; the matrices are cached for that check).
+1. `renderPosition` – draws `World.model` with the regular depth shader, then draws registered entity occluders as cached pretransformed meshes grouped by texture with the batch depth shader. The full pass is skipped while camera matrices, level, and occluder version are unchanged.
 2. `renderAO` – `aoSamples` hemisphere samples rotated by blue noise + golden-ratio frame jitter.
 3. `renderBlur` – `denoiseIterations` × `denoiseSamples` poisson taps, ping-ponged (`aoCanvas` ↔ `blurCanvas`).
 4. The final blur writes `alpha = 1/(frame+1)` and blends directly into `historyCanvas`, removing a separate
@@ -467,6 +467,8 @@ Presets only touch the sampling fields — `aoRadius`, `distanceFalloff`, `inten
 - AO buffers are `readable = true` `rgba16f` canvases at `Screen.width * resolutionScale` (default 0.5).
   Depth-format canvases (`depth24stencil8`) are **not** shader-readable in LÖVE, hence the colour prepass.
 - The prepass must use `lg.setCanvas({canvas, depth = true})`; canvases have no depth buffer otherwise.
+- Model-owning entities register with `Entity:setAOOccluder(true)`; do not assign `aoOccluder` directly. The registry drives `Entity.aoOccluders`, and model transforms, frame geometry, texture, hidden state, registration, and destruction advance `g3d.aoOccluderVersion` only when the cached batches may actually change.
+- AO entity vertices are transformed once into reusable dynamic meshes keyed by texture. Camera-only changes redraw these meshes with new view/projection matrices without rescanning `Entity.list` or resubmitting every model's uniforms.
 - Sample positions are projected with `offset.y = 1 - offset.y` because canvas textures are stored flipped.
 - Normals are reconstructed from neighbouring positions and flipped to face the camera (single-sided geometry).
 - `lg.push()` + `lg.origin()` wrap the passes: update-time drawing otherwise inherits the HUD transform

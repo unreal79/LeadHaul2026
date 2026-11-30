@@ -1,7 +1,7 @@
 -- Base class for all world objects; manages position, parent hierarchy, and the global entity list.
 local file = {priority = 0}
 
-Entity = {list = {}}
+Entity = {list = {}, aoOccluders = {}}
 
 
 --- Creates a new entity at the given 3-D position and registers it in the global list.
@@ -67,8 +67,36 @@ function Entity.setParent(self, parent, offsetX,offsetY,offsetZ)
 end
 
 
+--- Registers or unregisters this entity as a model-owning AO occluder.
+function Entity.setAOOccluder(self, enabled)
+    enabled = enabled == true
+    if self.aoOccluder == enabled then
+        return false
+    end
+
+    self.aoOccluder = enabled
+
+    if self.model then
+        self.model.aoOccluder = enabled
+    end
+
+    if enabled then
+        table.insert(Entity.aoOccluders, self)
+    else
+        removeFromTable(Entity.aoOccluders, self)
+    end
+
+    g3d.invalidateAOOccluders()
+    return true
+end
+
+
 --- Removes this entity from the global list.
 function Entity.destroy(self)
+    if self.aoOccluder then
+        self:setAOOccluder(false)
+    end
+
     for i,e in pairs(Entity.list) do
         if e == self then
             table.remove(Entity.list, i)

@@ -93,6 +93,10 @@ local PRESET_PREVIOUS_SCANCODE = "["
 local NOISE_PATH = "assets/textures/blueNoise.png"
 local NOISE_SIZE = 64 -- Blue-noise texture dimensions in pixels.
 local DENOISE_RINGS = 11 -- Number of spiral turns in the denoise sample disk.
+local OCCLUDER_BATCH_VERTEX_FORMAT = {
+    {"VertexPosition", "float", 3},
+    {"VertexTexCoord", "float", 2},
+}
 
 local SSAOClass = {}
 
@@ -217,7 +221,12 @@ function SSAOClass:new()
     inst.builtAOSamples = inst.aoSamples
     inst.builtDenoiseSamples = inst.denoiseSamples
 
-    inst.depthShader = lg.newShader("assets/shaders/ssao_depth.glsl")
+    inst.depthShader = loadShader("assets/shaders/ssao_depth.glsl", {
+        __SSAO_PRETRANSFORMED__ = 0,
+    })
+    inst.batchDepthShader = loadShader("assets/shaders/ssao_depth.glsl", {
+        __SSAO_PRETRANSFORMED__ = 1,
+    })
     inst.aoShader = loadShader("assets/shaders/ssao.glsl", {__AO_SAMPLES__ = inst.aoSamples})
     inst.blurShader = loadShader("assets/shaders/ssao_blur.glsl", {__DENOISE_SAMPLES__ = inst.denoiseSamples})
     inst.accumulateShader = lg.newShader("assets/shaders/ssao_accumulate.glsl")
@@ -236,8 +245,11 @@ function SSAOClass:new()
     inst.positionValid = false
     inst.historyValid = false
     inst.levelName = nil
-    inst.occluderCount = 0
-    inst.occluderMatrices = {}
+    inst.occluderVersion = -1
+    inst.occluderBatches = {}
+    inst.activeOccluderBatches = {}
+    inst.fallbackOccluders = {}
+    inst.occluderBatchValid = false
     inst.lastViewMatrix = newMatrixState()
     inst.lastProjectionMatrix = newMatrixState()
 
@@ -287,8 +299,6 @@ function SSAOClass.invalidate(self)
     self.frame = 0
     self.positionValid = false
     self.historyValid = false
-    self.occluderMatrices = {}
-    self.occluderCount = -1
 end
 
 
@@ -389,11 +399,123 @@ function SSAOClass.checkBuffers(self)
 end
 
 
---- Renders the static world and solid entity geometry into the view-space position buffer.
---- Entities flagged `aoOccluder` (doors, bars, push-walls, enemy and corpse sprites) have to be
---- in this buffer, otherwise the occlusion of the geometry behind them would be composited on
---- top of their pixels. The flag must sit on the entity that owns the `.model`: billboard bodies
---- live on a Sprite child, so it is the sprite that gets flagged, not the parent.
+--- Appends a model's transformed vertices to a pretransformed depth batch.
+local function appendOccluderModel(batch, model)
+    local matrix = model.matrix
+
+    for i = 1, #model.verts do
+        local vertex = model.verts[i]
+        local x,y,z = vertex[1],vertex[2],vertex[3]
+        batch.vertexCount = batch.vertexCount + 1
+
+        local output = batch.vertices[batch.vertexCount]
+        if not output then
+            output = {}
+            batch.vertices[batch.vertexCount] = output
+        end
+
+        output[1] = matrix[1] * x + matrix[2] * y + matrix[3] * z + matrix[4]
+        output[2] = matrix[5] * x + matrix[6] * y + matrix[7] * z + matrix[8]
+        output[3] = matrix[9] * x + matrix[10] * y + matrix[11] * z + matrix[12]
+        output[4] = vertex[4] or 0
+        output[5] = vertex[5] or 0
+    end
+end
+
+
+--- Rebuilds cached world-space occluder batches after geometry or visibility changes.
+function SSAOClass.rebuildOccluderBatches(self)
+    for _, batch in pairs(self.occluderBatches) do
+        batch.active = false
+        batch.vertexCount = 0
+    end
+
+    for i = #self.activeOccluderBatches, 1, -1 do
+        self.activeOccluderBatches[i] = nil
+    end
+    for i = #self.fallbackOccluders, 1, -1 do
+        self.fallbackOccluders[i] = nil
+    end
+
+    for _, entity in ipairs(Entity.aoOccluders) do
+        local model = entity.model
+
+        if model and not entity.hidden then
+            if model.verts and model.texture then
+                local batch = self.occluderBatches[model.texture]
+
+                if not batch then
+                    batch = {
+                        texture = model.texture,
+                        vertices = {},
+                        vertexCount = 0,
+                        capacity = 0,
+                    }
+                    self.occluderBatches[model.texture] = batch
+                end
+
+                if not batch.active then
+                    batch.active = true
+                    self.activeOccluderBatches[#self.activeOccluderBatches + 1] = batch
+                end
+
+                appendOccluderModel(batch, model)
+            elseif model.mesh then
+                self.fallbackOccluders[#self.fallbackOccluders + 1] = model
+            end
+        end
+    end
+
+    for _, batch in ipairs(self.activeOccluderBatches) do
+        if not batch.mesh or batch.capacity < batch.vertexCount then
+            if batch.mesh then
+                batch.mesh:release()
+            end
+
+            batch.mesh = lg.newMesh(
+                OCCLUDER_BATCH_VERTEX_FORMAT,
+                batch.vertexCount,
+                "triangles",
+                "dynamic"
+            )
+            batch.capacity = batch.vertexCount
+        end
+
+        batch.mesh:setTexture(batch.texture)
+        batch.mesh:setVertices(batch.vertices)
+        batch.mesh:setDrawRange(1, batch.vertexCount)
+    end
+
+    self.occluderBatchValid = true
+end
+
+
+--- Draws every cached AO occluder batch with the pretransformed depth shader.
+function SSAOClass.drawOccluderBatches(self)
+    if not self.occluderBatchValid then
+        self:rebuildOccluderBatches()
+    end
+
+    local shader = self.batchDepthShader
+    lg.setShader(shader)
+        shader:send("viewMatrix", g3d.camera.getRenderViewMatrix())
+        shader:send("projectionMatrix", g3d.camera.getRenderProjectionMatrix())
+        shader:send("isCanvasEnabled", true)
+
+        for _, batch in ipairs(self.activeOccluderBatches) do
+            if batch.vertexCount > 0 then
+                lg.draw(batch.mesh)
+            end
+        end
+    lg.setShader()
+
+    for _, model in ipairs(self.fallbackOccluders) do
+        model:draw(self.depthShader)
+    end
+end
+
+
+--- Renders the static world and registered entity geometry into the position buffer.
 function SSAOClass.renderPosition(self)
     lg.setCanvas({self.positionCanvas, depth = true})
     lg.clear(0, 0, 0, 0)
@@ -404,54 +526,24 @@ function SSAOClass.renderPosition(self)
 
     World.model:draw(self.depthShader)
 
-    -- some occluders (bars, moving walls) are thin two-sided meshes, so never cull them here
+    -- Thin bars and push-walls remain two-sided in the SSAO prepass.
     lg.setMeshCullMode("none")
-
-    for _, entity in ipairs(Entity.list) do
-        if entity.aoOccluder and entity.model and not entity.hidden then
-            entity.model:draw(self.depthShader)
-        end
-    end
-
+    self:drawOccluderBatches()
     lg.setMeshCullMode("back")
     lg.setShader()
 end
 
 
---- Returns true when a solid AO occluder moved since the last position prepass.
+--- Returns true when registered AO occluder geometry changed since the last prepass.
 function SSAOClass.occludersMoved(self)
-    local cache = self.occluderMatrices
-    local dirty = false
-    local count = 0
-
-    for _, entity in ipairs(Entity.list) do
-        if entity.aoOccluder and entity.model and entity.model.matrix then
-            count = count + 1
-
-            local matrix = entity.model.matrix
-            local entry = cache[count]
-
-            if not entry then
-                entry = {}
-                cache[count] = entry
-                dirty = true
-            end
-
-            for i = 1, 16 do
-                if entry[i] ~= matrix[i] then
-                    entry[i] = matrix[i]
-                    dirty = true
-                end
-            end
-        end
+    local version = g3d.aoOccluderVersion or 0
+    if self.occluderVersion == version then
+        return false
     end
 
-    if count ~= self.occluderCount then
-        self.occluderCount = count
-        dirty = true
-    end
-
-    return dirty
+    self.occluderVersion = version
+    self.occluderBatchValid = false
+    return true
 end
 
 

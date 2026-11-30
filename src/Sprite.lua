@@ -85,6 +85,8 @@ end
 function Sprite.applySpriteSheet(self, sheet)
     local model = self.model
     local frameModel = sheet.model
+    local geometryChanged = model.mesh ~= frameModel.mesh or
+        model.texture ~= frameModel.texture or model.verts ~= frameModel.verts
 
     self.img = sheet.img
 
@@ -100,6 +102,10 @@ function Sprite.applySpriteSheet(self, sheet)
     model:setScale(self.scaleX, self.scaleY, self.scaleZ)
     self:setDirection()
     self:setHit(self.hitTimer)
+
+    if geometryChanged then
+        model:notifyChange()
+    end
 end
 
 
@@ -129,13 +135,23 @@ end
 
 --- Marks this sprite as hidden so it is skipped during drawing.
 function Sprite.hide(self)
+    if self.hidden then return end
+
     self.hidden = true
+    if self.aoOccluder then
+        g3d.invalidateAOOccluders()
+    end
 end
 
 
 --- Marks this sprite as visible.
 function Sprite.reveal(self)
+    if not self.hidden then return end
+
     self.hidden = false
+    if self.aoOccluder then
+        g3d.invalidateAOOccluders()
+    end
 end
 
 

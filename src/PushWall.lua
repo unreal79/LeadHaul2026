@@ -45,7 +45,7 @@ function PushWall:new(fillColor, x,z, flashMult)
     inst.speed = 1
     inst.interactDist = 1.5
     inst.flashMult = flashMult
-    inst.aoOccluder = true -- Solid surface: SSAO must see it, or the AO behind it shows through.
+    inst:setAOOccluder(true) -- Solid surface: SSAO must see it, or the AO behind it shows through.
 
     table.insert(PushWall.list, inst)
 

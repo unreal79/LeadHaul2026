@@ -135,6 +135,7 @@ function model:makeNormals(isFlipped)
     self.mesh = love.graphics.newMesh(self.vertexFormat, self.verts, "triangles")
     self.mesh:setTexture(self.texture)
     self.meshShared = false
+    self:notifyChange()
 end
 
 
@@ -240,6 +241,11 @@ end
 
 -- move given one 3d vector
 function model:setTranslation(tx,ty,tz)
+    if self.translation[1] == tx and self.translation[2] == ty and
+            self.translation[3] == tz then
+        return
+    end
+
     self:captureInterpolationState()
     self.translation[1] = tx
     self.translation[2] = ty
@@ -251,6 +257,11 @@ end
 -- rotate given one 3d vector
 -- using euler angles
 function model:setRotation(rx,ry,rz)
+    if #self.rotation == 3 and self.rotation[1] == rx and
+            self.rotation[2] == ry and self.rotation[3] == rz then
+        return
+    end
+
     self:captureInterpolationState()
     self.rotation[1] = rx
     self.rotation[2] = ry
@@ -288,17 +299,31 @@ end
 
 -- resize model's matrix based on a given 3d vector
 function model:setScale(sx,sy,sz)
+    sy,sz = sy or sx,sz or sx
+    if self.scale[1] == sx and self.scale[2] == sy and self.scale[3] == sz then
+        return
+    end
+
     self:captureInterpolationState()
     self.scale[1] = sx
-    self.scale[2] = sy or sx
-    self.scale[3] = sz or sx
+    self.scale[2] = sy
+    self.scale[3] = sz
     self:updateMatrix()
+end
+
+
+--- Marks dependent cached geometry dirty after this model changes.
+function model:notifyChange()
+    if self.aoOccluder then
+        g3d.invalidateAOOccluders()
+    end
 end
 
 
 -- update the model's transformation matrix
 function model:updateMatrix()
     self.matrix:setTransformationMatrix(self.translation, self.rotation, self.scale)
+    self:notifyChange()
 end
 
 
@@ -307,11 +332,13 @@ end
 function model:lookAtFrom(pos, target, up)
     local pos = pos or self.translation
     self.matrix:lookAtFrom(pos, target, up or {0,0,1}, self.scale)
+    self:notifyChange()
 end
 
 
 function model:lookAt(target, up)
-    self.matrix:lookAtFrom(self.translation, target, up or {0,0,1}, self.scale)
+    self.matrix:lookAtFrom(self.translation, target, up or {0,-1,0}, self.scale)
+    self:notifyChange()
 end
 
 
@@ -418,6 +445,7 @@ if success then
         self.mesh:setTexture(self.texture)
         self.meshShared = false
         self.verts = nil
+        self:notifyChange()
     end
 end
 
@@ -501,8 +529,11 @@ function model:setTexture(texture)
         self.meshShared = false
     end
 
-    self.texture = texture
-    self.mesh:setTexture(self.texture)
+    if self.texture ~= texture then
+        self.texture = texture
+        self.mesh:setTexture(self.texture)
+        self:notifyChange()
+    end
 end
 
 

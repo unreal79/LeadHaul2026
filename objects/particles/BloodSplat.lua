@@ -21,7 +21,7 @@ function particle.init(self)
     -- Playback state is per particle while immutable frame geometry is shared.
     self.anim = Animation:new(img_bloodSplat, self.anim_play_time)
     self.sprite.model.fillColor = self.blood_color
-    self.sprite.aoOccluder = true -- the geometry lives on its sprite (for SSAO occlusion)
+    self.sprite:setAOOccluder(true) -- the geometry lives on its sprite (for SSAO occlusion)
 end
 
 

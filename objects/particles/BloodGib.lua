@@ -15,7 +15,7 @@ local img_bloodGib = lg.newImage("assets/particles/bloodGib.png")
 function particle.init(self)
     -- Playback state is per particle; Animation shares only immutable frame geometry.
     self.anim = Animation:new(img_bloodGib, 1)
-    self.sprite.aoOccluder = true -- the geometry lives on its sprite (for SSAO occlusion)
+    self.sprite:setAOOccluder(true) -- the geometry lives on its sprite (for SSAO occlusion)
 
     local dir = random() * math.pi * 2
     self.velocity.x = cos(dir)

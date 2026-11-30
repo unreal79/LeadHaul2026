@@ -55,7 +55,7 @@ function Door:new(lock, x,z, endDoor)
     inst.openTimer = 0 -- Current open timer.
     inst.hasBeenOpened = false -- Whether the door has been opened at least once.
 
-    inst.aoOccluder = true -- Solid surface: SSAO must see it, or the AO behind it shows through.
+    inst:setAOOccluder(true) -- Solid surface: SSAO must see it, or the AO behind it shows through.
 
     inst.openSound = Sound:new(openSound, 1, inst.x,-.5,inst.z)
     inst.openSound:fitDuration(1 / inst.speed)

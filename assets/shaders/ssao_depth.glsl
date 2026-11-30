@@ -2,6 +2,8 @@
 // Called from `src/SSAO.lua` via `World.model:draw(SSAO.depthShader)`.
 // Ported from N8AO js (CC0)
 
+#define SSAO_PRETRANSFORMED __SSAO_PRETRANSFORMED__
+
 uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
 uniform mat4 modelMatrix;
@@ -11,7 +13,11 @@ varying vec3 viewPosition;
 
 #ifdef VERTEX
     vec4 position(mat4 transformProjection, vec4 vertexPosition) {
+#if SSAO_PRETRANSFORMED
+        viewPosition = (viewMatrix * vertexPosition).xyz;
+#else
         viewPosition = (viewMatrix * (modelMatrix * vertexPosition)).xyz;
+#endif
 
         vec4 clipPosition = projectionMatrix * vec4(viewPosition, 1.0);
 

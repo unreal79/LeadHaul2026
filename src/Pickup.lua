@@ -22,7 +22,7 @@ function Pickup:new(object, x,y,z)
     inst.sprite = Sprite:new(inst.img, inst.x, inst.y, inst.z)
     inst.sprite:setParent(inst)
     inst.sprite.model.fillColor = {1,1,1, .05}
-    inst.sprite.aoOccluder = true -- Solid surface: SSAO must see it, or the AO behind it shows through.
+    inst.sprite:setAOOccluder(true) -- Solid surface: SSAO must see it, or the AO behind it shows through.
     inst.shadow = FlatShadow:new(
         inst,
         inst.shadowWidth or .8,
