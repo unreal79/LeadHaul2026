@@ -18,16 +18,16 @@ local PRESETS = {
         denoiseIterations = 2, resolutionScale = .5, temporalPersistence = 0.0,
     },
     ["Medium"] = {
-        enabled = true, aoSamples = 16, denoiseSamples = 8, denoiseRadius = 4,
-        denoiseIterations = 2, resolutionScale = .5, temporalPersistence = 0.0,
+        enabled = true, aoSamples = 16, denoiseSamples = 8, denoiseRadius = 6,
+        denoiseIterations = 1, resolutionScale = .5, temporalPersistence = 0.0,
     },
     ["High"] = {
-        enabled = true, aoSamples = 16, denoiseSamples = 8, denoiseRadius = 4,
-        denoiseIterations = 4, resolutionScale = .75, temporalPersistence = .25,
+        enabled = true, aoSamples = 16, denoiseSamples = 16, denoiseRadius = 5,
+        denoiseIterations = 1, resolutionScale = .75, temporalPersistence = .25,
     },
     ["Ultra"] = {
-        enabled = true, aoSamples = 32, denoiseSamples = 16, denoiseRadius = 2,
-        denoiseIterations = 6, resolutionScale = 1, temporalPersistence = .75,
+        enabled = true, aoSamples = 32, denoiseSamples = 16, denoiseRadius = 4,
+        denoiseIterations = 2, resolutionScale = 1, temporalPersistence = .75,
     },
 }
 
@@ -209,6 +209,26 @@ local function copyMatrix(source, destination)
 end
 
 
+--- Sends shader uniforms that remain valid until shaders or buffers are rebuilt.
+local function bindStaticShaderUniforms(instance)
+    if not instance.positionCanvas or not instance.noiseImage then
+        return
+    end
+
+    local aoShader = instance.aoShader
+    aoShader:send("posTex", instance.positionCanvas)
+    aoShader:send("blueNoise", instance.noiseImage)
+    aoShader:send("resolution", instance.bufferResolution)
+    aoShader:send("samples", unpack(instance.samples))
+    aoShader:send("noiseSize", NOISE_SIZE)
+
+    local blurShader = instance.blurShader
+    blurShader:send("blueNoise", instance.noiseImage)
+    blurShader:send("poissonDisk", unpack(instance.denoiseDisk))
+    blurShader:send("noiseSize", NOISE_SIZE)
+end
+
+
 --- Creates the SSAO singleton, its shaders, and its render buffers.
 function SSAOClass:new()
     local inst = Class:init(SSAOClass)
@@ -252,6 +272,10 @@ function SSAOClass:new()
     inst.occluderBatchValid = false
     inst.lastViewMatrix = newMatrixState()
     inst.lastProjectionMatrix = newMatrixState()
+    inst.bufferResolution = {0, 0}
+    inst.projectionScale = {1, 1}
+    inst.sampleScale = {0, 0}
+    inst.biasAdjustment = {0, 0}
 
     inst.width,inst.height = 0,0
     inst:createBuffers()
@@ -278,11 +302,14 @@ end
 
 --- Rebuilds sample-dependent shaders when the sample counts change.
 function SSAOClass.applyConfig(self)
+    local shaderRebuilt = false
+
     if self.builtAOSamples ~= self.aoSamples then
         self.builtAOSamples = self.aoSamples
         self.samples = generateHemisphereSamples(self.aoSamples)
         self.aoShader = loadShader("assets/shaders/ssao.glsl", {__AO_SAMPLES__ = self.aoSamples})
         self:invalidate()
+        shaderRebuilt = true
     end
 
     if self.builtDenoiseSamples ~= self.denoiseSamples then
@@ -290,6 +317,11 @@ function SSAOClass.applyConfig(self)
         self.denoiseDisk = generateDenoiseSamples(self.denoiseSamples, DENOISE_RINGS)
         self.blurShader = loadShader("assets/shaders/ssao_blur.glsl", {__DENOISE_SAMPLES__ = self.denoiseSamples})
         self:invalidate()
+        shaderRebuilt = true
+    end
+
+    if shaderRebuilt then
+        bindStaticShaderUniforms(self)
     end
 end
 
@@ -372,6 +404,7 @@ function SSAOClass.createBuffers(self)
     local height = max(1, floor(Screen.height * self.resolutionScale))
 
     self.width,self.height = width,height
+    self.bufferResolution[1],self.bufferResolution[2] = width,height
 
     self.positionCanvas = newBuffer(width, height)
     self.positionCanvas:setFilter("nearest", "nearest")
@@ -385,6 +418,7 @@ function SSAOClass.createBuffers(self)
     self.historyCanvas:setFilter("linear", "linear")
 
     self.historyValid = false
+    bindStaticShaderUniforms(self)
 end
 
 
@@ -548,9 +582,11 @@ function SSAOClass.occludersMoved(self)
 end
 
 
---- Runs the hemisphere sampling pass and writes occlusion plus view-space normals.
+--- Runs hemisphere sampling and packs occlusion, normal, and view depth into one buffer.
 function SSAOClass.renderAO(self)
     local shader = self.aoShader
+    local biasAdjustment = self.biasAdjustment
+    biasAdjustment[1],biasAdjustment[2] = self.biasOffset,self.biasMultiplier
 
     lg.setCanvas(self.aoCanvas)
     lg.clear(0, 0, 0, 0)
@@ -559,16 +595,11 @@ function SSAOClass.renderAO(self)
     lg.setDepthMode()
     lg.setColor(1, 1, 1, 1)
     lg.setShader(shader)
-        shader:send("posTex", self.positionCanvas)
-        shader:send("blueNoise", self.noiseImage)
         shader:send("projectionMatrix", g3d.camera.projectionMatrix)
-        shader:send("resolution", {self.width, self.height})
-        shader:send("samples", unpack(self.samples))
-        shader:send("biasAdjustment", {self.biasOffset, self.biasMultiplier})
+        shader:send("biasAdjustment", biasAdjustment)
         shader:send("radius", self.aoRadius)
         shader:send("distanceFalloff", self.distanceFalloff)
         shader:send("frame", self.frame)
-        shader:send("noiseSize", NOISE_SIZE)
 
         lg.draw(self.quad, 0, 0, 0, self.width, self.height)
     lg.setShader()
@@ -602,15 +633,19 @@ function SSAOClass.renderBlur(self)
 
     lg.setDepthMode()
     lg.setColor(1, 1, 1, 1)
+    local projectionScale = self.projectionScale
+    projectionScale[1] = 1 / g3d.camera.projectionMatrix[1]
+    projectionScale[2] = 1 / g3d.camera.projectionMatrix[6]
+
+    local sampleScale = self.sampleScale
+    sampleScale[1] = self.denoiseRadius / self.width
+    sampleScale[2] = self.denoiseRadius / self.height
+
     lg.setShader(shader)
-        shader:send("posTex", self.positionCanvas)
-        shader:send("blueNoise", self.noiseImage)
-        shader:send("resolution", {self.width, self.height})
-        shader:send("poissonDisk", unpack(self.denoiseDisk))
-        shader:send("denoiseRadius", self.denoiseRadius)
-        shader:send("worldRadius", self.aoRadius)
-        shader:send("distanceFalloff", self.distanceFalloff)
-        shader:send("noiseSize", NOISE_SIZE)
+        shader:send("projectionScale", projectionScale)
+        shader:send("sampleScale", sampleScale)
+        shader:send("inverseDistance", 1 / max(
+            self.aoRadius * self.distanceFalloff * .2, .00001))
 
         for i = 0, iterations - 1 do
             local finalPass = i == iterations - 1

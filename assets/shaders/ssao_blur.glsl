@@ -1,45 +1,65 @@
-// Depth-aware poisson denoise for the SSAO pass, based on N8AO's PoissonBlur.
+// Fast depth-aware poisson denoise for the SSAO pass, based on N8AO's PoissonBlur.
 // Called from `src/SSAO.lua`.
 // Ported from N8AO js (CC0)
 //
-// Reads an occlusion/normal buffer (r = occlusion, gba = packed normal) and
-// averages neighbouring samples that lie on the same surface.
+// Reads an occlusion buffer whose gb channels contain an octahedral normal and
+// whose alpha channel contains positive view depth. Each tap needs one texture fetch.
 
 #define DENOISE_SAMPLES __DENOISE_SAMPLES__
 
 extern Image aoTex;
-extern Image posTex;
 extern Image blueNoise;
-extern vec2 resolution;
+extern vec2 projectionScale;
+extern vec2 sampleScale;
 extern vec2 poissonDisk[DENOISE_SAMPLES];
-extern float denoiseRadius;       // blur radius in AO-buffer pixels
-extern float worldRadius;         // world-space AO radius
-extern float distanceFalloff;
+extern float inverseDistance;
 extern float index;               // denoise iteration (selects a blue-noise channel)
 extern float noiseSize;
 extern float accumulationAlpha = -1.0;
 
 const float PI2 = 6.28318530718;
+const float DARK_CENTER_WEIGHT = 0.35; // Weight for dark AO center
+const float LIT_CENTER_WEIGHT = 0.75; // Weight for lit AO center
+
+
+vec2 signNotZero(vec2 value) {
+    return mix(vec2(-1.0), vec2(1.0), step(vec2(0.0), value));
+}
+
+
+vec3 decodeOctahedral(vec2 encoded) {
+    vec2 normalXY = encoded * 2.0 - 1.0;
+    vec3 normal = vec3(normalXY, 1.0 - abs(normalXY.x) - abs(normalXY.y));
+
+    if (normal.z < 0.0) {
+        normal.xy = (vec2(1.0) - abs(normal.yx)) * signNotZero(normal.xy);
+    }
+
+    return normalize(normal);
+}
+
+
+vec3 reconstructViewPosition(vec2 uv, float depth) {
+    vec2 ndc = vec2(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0);
+    return vec3(ndc * projectionScale * depth, -depth);
+}
 
 
 vec4 effect(vec4 color, Image tex, vec2 uv, vec2 pixcoord) {
     vec4 data = Texel(aoTex, uv);
-    vec4 centerPos = Texel(posTex, uv);
 
-    if (centerPos.a < 0.001) {
+    if (data.a < 0.001) {
         if (accumulationAlpha >= 0.0) {
             data.a = accumulationAlpha;
         }
         return data;
     }
 
-    float occlusion = data.r;
-    vec3 normal = data.gba * 2.0 - 1.0;
-    vec3 viewPos = centerPos.xyz;
-
+    vec3 normal = decodeOctahedral(data.gb);
+    vec3 viewPos = reconstructViewPosition(uv, data.a);
     vec4 noise = Texel(blueNoise, pixcoord / noiseSize);
 
-    // rotate the disk per iteration so consecutive passes do not overlap
+    // Rotate the disk per iteration so consecutive passes do not overlap.
     float angle;
     if (index == 0.0) {
         angle = noise.w * PI2;
@@ -54,36 +74,29 @@ vec4 effect(vec4 color, Image tex, vec2 uv, vec2 pixcoord) {
     mat2 rotation = mat2(cos(angle), -sin(angle),
                          sin(angle),  cos(angle));
 
-    vec2 texelSize = 1.0 / resolution;
-    float distanceFalloffToUse = worldRadius * distanceFalloff * 0.2;
-    float invDistance = 1.0 / max(distanceFalloffToUse, 0.00001);
-
-    float count = 1.0;
+    float centerWeight = mix(DARK_CENTER_WEIGHT, LIT_CENTER_WEIGHT, data.r);
+    float occlusion = data.r * centerWeight;
+    float count = centerWeight;
 
     for (int i = 0; i < DENOISE_SAMPLES; i++) {
-        vec2 offset = (rotation * poissonDisk[i]) * texelSize * denoiseRadius;
+        vec2 offset = (rotation * poissonDisk[i]) * sampleScale;
+        vec2 sampleUV = uv + offset;
+        vec4 sampleData = Texel(aoTex, sampleUV);
+        vec3 samplePosition = reconstructViewPosition(sampleUV, sampleData.a);
 
-        vec4 sampleData = Texel(aoTex, uv + offset);
-        vec4 samplePos = Texel(posTex, uv + offset);
+        vec2 normalDelta = sampleData.gb - data.gb;
+        float normalWeight = max(0.0, 1.0 - 4.0 * dot(normalDelta, normalDelta));
+        normalWeight *= normalWeight;
 
-        vec3 sampleNormal = sampleData.gba * 2.0 - 1.0;
+        float tangentPlaneDist = abs(dot(samplePosition - viewPos, normal));
+        float depthWeight = 1.0 - min(1.0, tangentPlaneDist * inverseDistance * 0.5);
+        depthWeight *= depthWeight;
 
-        // only average samples that sit on the same surface normal and depth plane
-        float tangentPlaneDist = abs(dot(samplePos.xyz - viewPos, normal));
-        float rangeCheck = step(0.001, samplePos.a)
-            * exp(-tangentPlaneDist * invDistance)
-            * max(dot(normal, sampleNormal), 0.0);
-
-        occlusion += sampleData.r * rangeCheck;
-        count += rangeCheck;
+        float weight = step(0.001, sampleData.a) * depthWeight * normalWeight;
+        occlusion += sampleData.r * weight;
+        count += weight;
     }
 
-    occlusion = clamp(occlusion / count, 0.0, 1.0);
-
-    vec4 result = vec4(occlusion, 0.5 + 0.5 * normal);
-    if (accumulationAlpha >= 0.0) {
-        result.a = accumulationAlpha;
-    }
-
-    return result;
+    float outputAlpha = accumulationAlpha >= 0.0 ? accumulationAlpha : data.a;
+    return vec4(clamp(occlusion / count, 0.0, 1.0), data.g, data.b, outputAlpha);
 }

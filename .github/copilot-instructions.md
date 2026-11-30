@@ -423,8 +423,8 @@ HUD composite in `Hud.drawScreen` only has to sample the finished occlusion buff
 | --- | --- |
 | `src/SSAO.lua` | Buffers, passes, temporal history, artist controls |
 | `assets/shaders/ssao_depth.glsl` | Renders the world and pretransformed AO occluder batches into an `rgba16f` view-space position buffer |
-| `assets/shaders/ssao.glsl` | Hemisphere sampling (N8AO `EffectShader`): writes `r = occlusion`, `gba = packed view-space normal` |
-| `assets/shaders/ssao_blur.glsl` | Depth-aware poisson denoise; the final iteration writes temporal alpha and blends directly into history |
+| `assets/shaders/ssao.glsl` | Hemisphere sampling: writes `r = occlusion`, `gb = octahedral view normal`, `a = positive view depth` |
+| `assets/shaders/ssao_blur.glsl` | Fast depth-aware poisson denoise; each tap reads the packed AO buffer once, then the final iteration blends directly into history |
 | `assets/shaders/ssao_accumulate.glsl` | Zero-denoise fallback for alpha-blending the raw AO result into history |
 | `assets/shaders/ssao_composite.glsl` | Standalone AO composite retained for compatibility; normal HUD rendering uses `postprocessing.glsl` |
 | `assets/shaders/bloom_extract.glsl` | Threshold extraction and downsample to 25% resolution |
@@ -435,8 +435,8 @@ HUD composite in `Hud.drawScreen` only has to sample the finished occlusion buff
 ### Pipeline (per frame)
 
 1. `renderPosition` – draws `World.model` with the regular depth shader, then draws registered entity occluders as cached pretransformed meshes grouped by texture with the batch depth shader. The full pass is skipped while camera matrices, level, and occluder version are unchanged.
-2. `renderAO` – `aoSamples` hemisphere samples rotated by blue noise + golden-ratio frame jitter.
-3. `renderBlur` – `denoiseIterations` × `denoiseSamples` poisson taps, ping-ponged (`aoCanvas` ↔ `blurCanvas`).
+2. `renderAO` – `aoSamples` hemisphere samples rotated by blue noise + golden-ratio frame jitter. The result packs occlusion, an octahedral normal, and positive view depth into one `rgba16f` texture.
+3. `renderBlur` – depth/normal-aware poisson taps read only that packed texture (one fetch per tap), reconstruct view position from UV + depth, and ping-pong intermediate `rgba16f` buffers when a preset uses multiple passes.
 4. The final blur writes `alpha = 1/(frame+1)` and blends directly into `historyCanvas`, removing a separate
    accumulation full-screen pass. `renderAccumulation` remains the fallback for zero denoise iterations.
 5. `SSAO:isCompositeActive()` reports whether history is valid. `Hud.drawScreen` combines that state with
@@ -446,7 +446,7 @@ HUD composite in `Hud.drawScreen` only has to sample the finished occlusion buff
 
 ### Quality presets
 
-`DEFAULT_CONFIG` holds the artist defaults; `PRESETS` mirrors N8AO's `setQualityMode()` table.
+`DEFAULT_CONFIG` holds the artist defaults; `PRESETS` is derived from N8AO and tuned to the packed-buffer blur implementation.
 Switch with `]` (higher) / `[` (lower) — handled by `Input:isScancodePressed` in `src/Input.lua`, so the
 binding works on a non-latin layout and ignores auto-repeat. `SSAO:setPreset(name)` / `SSAO:cyclePreset(n)`
 are the API entry points; `SSAO.presetName` / `SSAO.presetIndex` report the active mode.
@@ -456,14 +456,15 @@ are the API entry points; `SSAO.presetName` / `SSAO.presetIndex` report the acti
 | `AO Off` | — (`enabled = false`) | — | — | — | — | 0 |
 | `Very Low` | 8 | 4 | 16 | 2 | 0.25 | 0 |
 | `Low` | 8 | 4 | 8 | 2 | 0.5 | 0 |
-| `Medium` (default) | 16 | 8 | 4 | 2 | 0.5 | 0.25 |
-| `High` | 16 | 8 | 4 | 4 | 0.75 | 0.5 |
-| `Ultra` | 32 | 16 | 2 | 6 | 1.0 | 0.75 |
+| `Medium` (default) | 16 | 8 | 6 | 1 | 0.5 | 0 |
+| `High` | 16 | 16 | 5 | 1 | 0.75 | 0.25 |
+| `Ultra` | 32 | 16 | 4 | 2 | 1.0 | 0.75 |
 
 Presets touch sampling and motion-history persistence; `aoRadius`, `distanceFalloff`, `intensity` and
-`color` stay under artist control. Medium and above retain previous AO history while the camera moves,
-reducing single-frame noise progressively at higher presets. AO Off, Very Low, and Low replace the history
-on every moving-camera frame, preserving their previous behavior.
+`color` stay under artist control. High and Ultra retain previous AO history while the camera moves,
+reducing single-frame noise at those levels. Medium replaces the history on every moving-camera frame.
+The blur gives darker AO values a lighter center weight, so its neighbour samples suppress dark-scene
+noise without a separate low-performance cleanup pass.
 
 ### Things to remember
 
@@ -473,7 +474,9 @@ on every moving-camera frame, preserving their previous behavior.
 - Model-owning entities register with `Entity:setAOOccluder(true)`; do not assign `aoOccluder` directly. The registry drives `Entity.aoOccluders`, and model transforms, frame geometry, texture, hidden state, registration, and destruction advance `g3d.aoOccluderVersion` only when the cached batches may actually change.
 - AO entity vertices are transformed once into reusable dynamic meshes keyed by texture. Camera-only changes redraw these meshes with new view/projection matrices without rescanning `Entity.list` or resubmitting every model's uniforms.
 - Sample positions are projected with `offset.y = 1 - offset.y` because canvas textures are stored flipped.
-- Normals are reconstructed from neighbouring positions and flipped to face the camera (single-sided geometry).
+- Normals are reconstructed from neighbouring positions, flipped to face the camera, and octahedrally encoded with positive view depth in the AO buffer; the blur no longer samples the position prepass per tap.
+- Blur edge weights use a cheap quadratic depth rejection instead of `exp`, while `sampleScale` and `inverseDistance` are precomputed on the CPU.
+- Invariant AO/blur uniforms stay bound to the shader until a buffer or sample-count shader is rebuilt; hot-path code only sends frame-varying values.
 - `lg.push()` + `lg.origin()` wrap the passes: update-time drawing otherwise inherits the HUD transform
   left over from the previous frame. Depth/blend/shader state is restored manually.
 - Defines `SSAO.aoRadius` (0.75), `distanceFalloff` (1.0), `intensity` (2.5), `color` (black). N8AO's

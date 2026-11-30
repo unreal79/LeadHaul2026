@@ -2,7 +2,7 @@
 // Called from `src/SSAO.lua`.
 // Ported from N8AO js (CC0)
 //
-// Output: r = occlusion (1 = fully lit / no AO), gba = view-space normal encoded as 0.5 + 0.5 * n.
+// Output: r = occlusion, gb = octahedral view-space normal, a = positive view depth.
 
 #define AO_SAMPLES __AO_SAMPLES__
 #define HARMONIC_NUMBERS vec2(1.618033988749895, 1.324717957244746)
@@ -19,6 +19,23 @@ extern float frame;               // temporal jitter frame
 extern float noiseSize;           // edge length of the blue-noise texture
 
 const float PI2 = 6.28318530718;
+
+
+vec2 signNotZero(vec2 value) {
+    return mix(vec2(-1.0), vec2(1.0), step(vec2(0.0), value));
+}
+
+
+vec2 encodeOctahedral(vec3 normal) {
+    normal /= max(abs(normal.x) + abs(normal.y) + abs(normal.z), 0.000001);
+    vec2 encoded = normal.xy;
+
+    if (normal.z < 0.0) {
+        encoded = (vec2(1.0) - abs(encoded.yx)) * signNotZero(encoded);
+    }
+
+    return encoded * 0.5 + 0.5;
+}
 
 
 mat3 rotationZ(float angle) {
@@ -72,7 +89,7 @@ vec4 effect(vec4 color, Image tex, vec2 uv, vec2 pixcoord) {
 
     if (center.a < 0.001) {
         // background: no geometry, so nothing can be occluded
-        return vec4(1.0, 0.5, 0.5, 0.5);
+        return vec4(1.0, 0.5, 0.5, 0.0);
     }
 
     vec3 viewPos = center.xyz;
@@ -142,5 +159,6 @@ vec4 effect(vec4 color, Image tex, vec2 uv, vec2 pixcoord) {
     float nearFade = smoothstep(radiusToUse * 0.25, radiusToUse, cameraDistance);
     occlusion = mix(1.0, occlusion, nearFade);
 
-    return vec4(occlusion, 0.5 + 0.5 * normal);
+    vec2 packedNormal = encodeOctahedral(normal);
+    return vec4(occlusion, packedNormal.x, packedNormal.y, -viewPos.z);
 }
