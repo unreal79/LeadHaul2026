@@ -414,8 +414,10 @@ The scene is rendered through a **full-screen post-process** chain each frame:
 ## Screen-space ambient occlusion (SSAO)
 
 N8AO-derived SSAO, ported to LÖVE and adapted to a view-space (no inverse-matrix) implementation.
-It runs entirely inside `love.update` (priority 50, after `Player` has positioned the camera), so the
-HUD composite in `Hud.drawScreen` only has to sample the finished occlusion buffer.
+It runs inside `love.update` (priority 50, after `Player` has positioned the camera). `Tick.frame`
+gates the GPU chain to at most one update between presentation frames, so fixed-step catch-up updates
+cannot run SSAO repeatedly before a single `love.draw`. The HUD composite in `Hud.drawScreen` only
+samples the finished occlusion buffer.
 
 ### Files
 
@@ -483,6 +485,7 @@ noise without a separate low-performance cleanup pass.
   reference defaults are 5.0 / 1.0 / 5.0 / black, but this world is one unit per tile, so a 5.0 radius
   occludes everything — raise it only for large open spaces.
 - `SSAO:invalidate()` drops the position buffer and temporal history (after level or geometry changes).
+- `SSAO.update_and_draw()` records the current `Tick.frame` after a successful render; repeated fixed updates before the next `love.draw` return early. Level changes are still detected before that guard so stale AO history cannot survive a level transition.
 - Changing `aoSamples` / `denoiseSamples` recompiles that shader on the spot, so presets are cheap but a
   rapid key-repeat would stutter — hence the auto-repeat filter in `Input:isScancodePressed`.
 - FXAA 3.11 runs in `Hud.drawScreen()` after bloom and SSAO compositing.

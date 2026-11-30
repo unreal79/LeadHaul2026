@@ -261,6 +261,7 @@ function SSAOClass:new()
     inst.quad = lg.newImage(quadData)
 
     inst.frame = 0
+    inst.lastRenderFrame = -1
     inst.cameraMoved = true
     inst.positionValid = false
     inst.historyValid = false
@@ -753,19 +754,24 @@ function SSAOClass.trackCamera(self)
 end
 
 
---- Per-frame AO update: rebuilds the AO buffers when needed and runs the passes.
+--- Per-frame AO update: runs at most once between presentation frames.
 function SSAOClass.update_and_draw(self)
     if not SSAO_enabled or not self.enabled then return end
     if not (g3d and Screen and World and World.model) then return end
 
-    self:applyConfig()
-    self:checkBuffers()
+    local renderFrame = Tick.frame
 
     if self.levelName ~= World.levelName then
         self.levelName = World.levelName
         self:invalidate()
     end
 
+    if self.lastRenderFrame == renderFrame then
+        return
+    end
+
+    self:applyConfig()
+    self:checkBuffers()
     self:trackCamera()
 
     -- a moving door/wall/props changes the occluder geometry, so the prepass has to run again
@@ -775,6 +781,7 @@ function SSAOClass.update_and_draw(self)
     end
 
     self:render()
+    self.lastRenderFrame = renderFrame
 end
 
 
