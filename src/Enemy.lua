@@ -18,6 +18,24 @@ local enemyCrowdYieldTime = .7 -- Time an enemy yields before retrying to move p
 local enemyCrowdRetryTime = 1.2 -- Time to wait before retrying movement after yielding
 local enemyActivityViewDistance = 12 -- Maximum distance at which enemies notice new activity
 local enemySearchArrivalDistance = .6 -- Distance at which an activity location has been reached
+local activityPlayerVisibilityTicks = setmetatable({}, {__mode = "k"})
+local activityPlayerVisibilityValues = setmetatable({}, {__mode = "k"})
+
+
+--- Returns player visibility for an activity event, caching it for one simulation tick.
+local function getCachedActivityPlayerVisibility(enemy)
+    local tick = g3d.interpolationTick
+
+    if activityPlayerVisibilityTicks[enemy] == tick then
+        return activityPlayerVisibilityValues[enemy]
+    end
+
+    local visible = enemy:canSeePlayer()
+    activityPlayerVisibilityTicks[enemy] = tick
+    activityPlayerVisibilityValues[enemy] = visible
+
+    return visible
+end
 
 
 --- Replaces a direct enemy move with lane steering and timed yielding near crowded enemies.
@@ -463,7 +481,16 @@ end
 
 --- Directs the enemy to inspect activity at the supplied world position.
 function Enemy.beginSearch(self, x,y,z, reason, source)
-    if source == self or self:canSeePlayer() or not self:canSeeActivity(x,y,z) then return false end
+    if source == self or not self:canSeeActivity(x,y,z) then return false end
+
+    local canSeePlayer
+    if source == Player then
+        canSeePlayer = getCachedActivityPlayerVisibility(self)
+    else
+        canSeePlayer = self:canSeePlayer()
+    end
+
+    if canSeePlayer then return false end
 
     self:setSearchTarget(x,z, reason)
     return true
