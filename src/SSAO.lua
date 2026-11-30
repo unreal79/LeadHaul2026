@@ -482,50 +482,75 @@ function SSAOClass.renderAO(self)
 end
 
 
---- Runs the depth-aware poisson denoise passes, ping-ponging between two buffers.
-function SSAOClass.renderBlur(self)
-    local shader = self.blurShader
-    local source = self.aoCanvas
-    local target = self.blurCanvas
-    local iterations = max(0, floor(self.denoiseIterations))
-
-    lg.setBlendMode("replace", "premultiplied")
-    lg.setDepthMode()
-    lg.setColor(1, 1, 1, 1)
-
-    for i = 0, iterations - 1 do
-        lg.setCanvas(target)
-        lg.clear(0, 0, 0, 0)
-        lg.setShader(shader)
-            shader:send("aoTex", source)
-            shader:send("posTex", self.positionCanvas)
-            shader:send("blueNoise", self.noiseImage)
-            shader:send("resolution", {self.width, self.height})
-            shader:send("poissonDisk", unpack(self.denoiseDisk))
-            shader:send("denoiseRadius", self.denoiseRadius)
-            shader:send("worldRadius", self.aoRadius)
-            shader:send("distanceFalloff", self.distanceFalloff)
-            shader:send("index", i % 4)
-            shader:send("noiseSize", NOISE_SIZE)
-
-            lg.draw(self.quad, 0, 0, 0, self.width, self.height)
-        lg.setShader()
-
-        source,target = target,source
-    end
-
-    self.blurredCanvas = source
-end
-
-
---- Blends the current occlusion into the temporal history buffer.
-function SSAOClass.renderAccumulation(self)
+--- Returns the temporal blend factor for the current frame.
+function SSAOClass.getAccumulationAlpha(self)
     local alpha = 1 / (self.frame + 1)
 
     if self.temporalPersistence > 0 and self.cameraMoved then
         alpha = min(alpha, 1 - self.temporalPersistence)
     end
 
+    return alpha
+end
+
+
+--- Denoises AO and writes the final pass directly into the temporal history buffer.
+function SSAOClass.renderBlur(self)
+    local shader = self.blurShader
+    local source = self.aoCanvas
+    local target = self.blurCanvas
+    local iterations = max(0, floor(self.denoiseIterations))
+
+    if iterations == 0 then
+        self.blurredCanvas = source
+        self:renderAccumulation()
+        return
+    end
+
+    lg.setDepthMode()
+    lg.setColor(1, 1, 1, 1)
+    lg.setShader(shader)
+        shader:send("posTex", self.positionCanvas)
+        shader:send("blueNoise", self.noiseImage)
+        shader:send("resolution", {self.width, self.height})
+        shader:send("poissonDisk", unpack(self.denoiseDisk))
+        shader:send("denoiseRadius", self.denoiseRadius)
+        shader:send("worldRadius", self.aoRadius)
+        shader:send("distanceFalloff", self.distanceFalloff)
+        shader:send("noiseSize", NOISE_SIZE)
+
+        for i = 0, iterations - 1 do
+            local finalPass = i == iterations - 1
+
+            if finalPass then
+                target = self.historyCanvas
+                lg.setBlendMode("alpha", "alphamultiply")
+                shader:send("accumulationAlpha", self:getAccumulationAlpha())
+            else
+                lg.setBlendMode("replace", "premultiplied")
+                shader:send("accumulationAlpha", -1)
+            end
+
+            lg.setCanvas(target)
+            if finalPass and not self.historyValid then
+                lg.clear(1, 1, 1, 1)
+            end
+
+            shader:send("aoTex", source)
+            shader:send("index", i % 4)
+            lg.draw(self.quad, 0, 0, 0, self.width, self.height)
+
+            source,target = target,source
+        end
+    lg.setShader()
+
+    self.blurredCanvas = self.historyCanvas
+    self.historyValid = true
+end
+
+
+--- Blends the current occlusion into the temporal history buffer without denoising.
+function SSAOClass.renderAccumulation(self)
     lg.setBlendMode("alpha", "alphamultiply")
     lg.setDepthMode()
     lg.setColor(1, 1, 1, 1)
@@ -537,10 +562,11 @@ function SSAOClass.renderAccumulation(self)
 
     lg.setShader(self.accumulateShader)
         self.accumulateShader:send("aoTex", self.blurredCanvas)
-        self.accumulateShader:send("alpha", alpha)
+        self.accumulateShader:send("alpha", self:getAccumulationAlpha())
         lg.draw(self.quad, 0, 0, 0, self.width, self.height)
     lg.setShader()
 
+    self.blurredCanvas = self.historyCanvas
     self.historyValid = true
 end
 
@@ -564,7 +590,6 @@ function SSAOClass.render(self)
 
         self:renderAO()
         self:renderBlur()
-        self:renderAccumulation()
 
         lg.setShader(previousShader)
         lg.setBlendMode(previousBlendMode, previousAlphaMode)
@@ -625,10 +650,15 @@ function SSAOClass.update_and_draw(self)
 end
 
 
+--- Returns true when SSAO has a valid history buffer ready for compositing.
+function SSAOClass.isCompositeActive(self)
+    return SSAO_enabled and self.enabled and self.historyValid and self.blurredCanvas ~= nil
+end
+
+
 --- Composites screen-space ambient occlusion onto an image with the standalone SSAO shader.
 function SSAOClass.drawComposite(self, source)
-    local active = SSAO_enabled and self.enabled and self.historyValid and self.blurredCanvas ~= nil
-    if not active or not source then
+    if not self:isCompositeActive() or not source then
         return false
     end
 

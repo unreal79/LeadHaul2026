@@ -17,6 +17,7 @@ extern float worldRadius;         // world-space AO radius
 extern float distanceFalloff;
 extern float index;               // denoise iteration (selects a blue-noise channel)
 extern float noiseSize;
+extern float accumulationAlpha = -1.0;
 
 const float PI2 = 6.28318530718;
 
@@ -26,6 +27,9 @@ vec4 effect(vec4 color, Image tex, vec2 uv, vec2 pixcoord) {
     vec4 centerPos = Texel(posTex, uv);
 
     if (centerPos.a < 0.001) {
+        if (accumulationAlpha >= 0.0) {
+            data.a = accumulationAlpha;
+        }
         return data;
     }
 
@@ -76,5 +80,10 @@ vec4 effect(vec4 color, Image tex, vec2 uv, vec2 pixcoord) {
 
     occlusion = clamp(occlusion / count, 0.0, 1.0);
 
-    return vec4(occlusion, 0.5 + 0.5 * normal);
+    vec4 result = vec4(occlusion, 0.5 + 0.5 * normal);
+    if (accumulationAlpha >= 0.0) {
+        result.a = accumulationAlpha;
+    }
+
+    return result;
 }

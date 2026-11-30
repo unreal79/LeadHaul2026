@@ -384,11 +384,10 @@ The scene is rendered through a **full-screen post-process** chain each frame:
 1. `lg.setCanvas({Screen.canvas, depth = true})` — render the world and scene content without the first-person view model
 2. `lg.setCanvas()` — restore the default render target
 3. `Hud.drawScreen()` optionally extracts bloom at 25% resolution and runs horizontal/vertical 5-tap blurs
-4. The bloom composite writes the full-resolution result into `postprocessing_canvas`
-5. `SSAO:drawComposite()` optionally applies SSAO into `fxaa_source_canvas`, independently of bloom
-6. `ViewModel.draw()` overlays the weapon, muzzle flash, and melee model with a freshly cleared depth buffer
-7. The FXAA 3.11 shader anti-aliases that source canvas and draws it to the window
-8. HUD and message elements are drawn afterward in HUD coordinates
+4. `assets/shaders/postprocessing.glsl` applies bloom and SSAO independently but composites them together into `fxaa_source_canvas` in one full-resolution pass; when both effects are off, `Hud.drawScreen()` uses a direct blit instead
+5. `ViewModel.draw()` overlays the weapon, muzzle flash, and melee model with a freshly cleared depth buffer
+6. The FXAA 3.11 shader anti-aliases that source canvas and draws it to the window
+7. HUD and message elements are drawn afterward in HUD coordinates
 
 ## Screen-space ambient occlusion (SSAO)
 
@@ -403,12 +402,12 @@ HUD composite in `Hud.drawScreen` only has to sample the finished occlusion buff
 | `src/SSAO.lua` | Buffers, passes, temporal history, artist controls |
 | `assets/shaders/ssao_depth.glsl` | Renders `World.model` into an `rgba16f` view-space position buffer |
 | `assets/shaders/ssao.glsl` | Hemisphere sampling (N8AO `EffectShader`): writes `r = occlusion`, `gba = packed view-space normal` |
-| `assets/shaders/ssao_blur.glsl` | Depth-aware poisson denoise (N8AO `PoissonBlur`), ping-ponged |
-| `assets/shaders/ssao_accumulate.glsl` | Alpha-blended running average into the history canvas |
-| `assets/shaders/ssao_composite.glsl` | Standalone AO composite — `mix(scene, aoColor, 1 - pow(occ, intensity))` |
+| `assets/shaders/ssao_blur.glsl` | Depth-aware poisson denoise; the final iteration writes temporal alpha and blends directly into history |
+| `assets/shaders/ssao_accumulate.glsl` | Zero-denoise fallback for alpha-blending the raw AO result into history |
+| `assets/shaders/ssao_composite.glsl` | Standalone AO composite retained for compatibility; normal HUD rendering uses `postprocessing.glsl` |
 | `assets/shaders/bloom_extract.glsl` | Threshold extraction and downsample to 25% resolution |
 | `assets/shaders/bloom_blur.glsl` | Separable 5-tap Gaussian blur for the low-resolution bloom buffers |
-| `assets/shaders/postprocessing.glsl` | Composites preblurred bloom over the full-resolution scene |
+| `assets/shaders/postprocessing.glsl` | Composites preblurred bloom and SSAO over the full-resolution scene in one pass, with independent enable uniforms |
 | `assets/textures/blueNoise.png` | 64×64 RGBA blue noise (one decorrelated channel per denoise iteration); rebake with `python misc/make_blue_noise.py` |
 
 ### Pipeline (per frame)
@@ -417,11 +416,12 @@ HUD composite in `Hud.drawScreen` only has to sample the finished occlusion buff
    view/projection matrices and `World.levelName` are unchanged; the matrices are cached for that check).
 2. `renderAO` – `aoSamples` hemisphere samples rotated by blue noise + golden-ratio frame jitter.
 3. `renderBlur` – `denoiseIterations` × `denoiseSamples` poisson taps, ping-ponged (`aoCanvas` ↔ `blurCanvas`).
-4. `renderAccumulation` – `alpha = 1/(frame+1)` blend into `historyCanvas`; `frame` resets whenever the
-   camera moves, so the accumulation only stabilises static views and never ghosts.
-5. `Hud.drawScreen` calls `SSAO:drawComposite(source)` into `fxaa_source_canvas`; the method returns
-   `false` when AO is inactive, allowing HUD to copy the scene or bloom output unchanged. The first-person
-   view model is drawn afterward, so the world-only AO buffer never composites onto weapon pixels.
+4. The final blur writes `alpha = 1/(frame+1)` and blends directly into `historyCanvas`, removing a separate
+   accumulation full-screen pass. `renderAccumulation` remains the fallback for zero denoise iterations.
+5. `SSAO:isCompositeActive()` reports whether history is valid. `Hud.drawScreen` combines that state with
+   `bloom_enabled` in `postprocessing.glsl`, so bloom and SSAO can be disabled independently without stale
+   history or an unused bloom pass affecting the output. The first-person view model is drawn afterward,
+   so the world-only AO buffer never composites onto weapon pixels.
 
 ### Quality presets
 

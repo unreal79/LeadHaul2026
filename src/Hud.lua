@@ -9,7 +9,6 @@ local shader_postprocessing = lg.newShader("assets/shaders/postprocessing.glsl")
 local shader_fxaa = lg.newShader("assets/shaders/FXAA_311.glsl")
 local bloom_canvas_a = nil
 local bloom_canvas_b = nil
-local postprocessing_canvas = nil
 local fxaa_source_canvas = nil
 
 local BLOOM_THRESHOLD = 0.5
@@ -89,14 +88,6 @@ function Hud.drawScreen(self)
     -- lg.setDepthMode()
     local w, h = lg.getDimensions()
 
-    if bloom_enabled and (not postprocessing_canvas
-            or postprocessing_canvas:getWidth() ~= Screen.width
-            or postprocessing_canvas:getHeight() ~= Screen.height) then
-        postprocessing_canvas = lg.newCanvas(Screen.width, Screen.height)
-        postprocessing_canvas:setFilter("linear", "linear")
-        print("Postprocessing canvas created")
-    end
-
     if not fxaa_source_canvas or fxaa_source_canvas:getWidth() ~= Screen.width
             or fxaa_source_canvas:getHeight() ~= Screen.height then
         fxaa_source_canvas = lg.newCanvas(Screen.width, Screen.height)
@@ -126,8 +117,6 @@ function Hud.drawScreen(self)
         shader_fxaa:send("resolution", {sourceWidth, sourceHeight})
     end
 
-    local source = Screen.canvas
-
     lg.push()
         lg.origin()
         lg.setShader()
@@ -135,7 +124,7 @@ function Hud.drawScreen(self)
         lg.setDepthMode()
 
         if bloom_enabled then
-            assert(bloom_canvas_a and bloom_canvas_b and postprocessing_canvas)
+            assert(bloom_canvas_a and bloom_canvas_b)
 
             lg.setCanvas(bloom_canvas_a)
                 lg.clear(0, 0, 0, 1)
@@ -161,16 +150,6 @@ function Hud.drawScreen(self)
                     shader_bloom_blur:send("direction", {0, blurStep / bloomHeight})
                     lg.draw(bloom_canvas_b, 0,0)
                 lg.setShader()
-
-            lg.setCanvas(postprocessing_canvas)
-                lg.clear(0, 0, 0, 1)
-                lg.setShader(shader_postprocessing)
-                    shader_postprocessing:send("bloomTex", bloom_canvas_a)
-                    lg.setColor(1, 1, 1, 1)
-                    lg.draw(Screen.canvas, 0,0)
-                lg.setShader()
-
-            source = postprocessing_canvas
         end
 
         lg.setCanvas({fxaa_source_canvas, depth = true})
@@ -179,8 +158,21 @@ function Hud.drawScreen(self)
             lg.setDepthMode()
             lg.setColor(1, 1, 1, 1)
 
-            if not SSAO:drawComposite(source) then
-                lg.draw(source, 0,0)
+            local ssaoActive = SSAO:isCompositeActive()
+            if bloom_enabled or ssaoActive then
+                lg.setShader(shader_postprocessing)
+                    shader_postprocessing:send("bloomEnabled", bloom_enabled and 1 or 0)
+                    shader_postprocessing:send("bloomTex",
+                            bloom_enabled and bloom_canvas_a or Screen.canvas)
+                    shader_postprocessing:send("ssaoEnabled", ssaoActive and 1 or 0)
+                    shader_postprocessing:send("aoTex", SSAO.historyCanvas)
+                    shader_postprocessing:send("aoIntensity", SSAO.intensity)
+                    shader_postprocessing:send("aoColor", SSAO.color)
+                    shader_postprocessing:send("aoColorMultiply", SSAO.colorMultiply and 1 or 0)
+                    lg.draw(Screen.canvas, 0,0)
+                lg.setShader()
+            else
+                lg.draw(Screen.canvas, 0,0)
             end
 
             lg.setDepthMode("lequal", true)
