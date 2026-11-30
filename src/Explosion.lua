@@ -4,6 +4,7 @@ local file = {priority = 0}
 Explosion = {list = {}}
 
 local explosionSound = la.newSource("assets/audio/explosion.wav", "static")
+local explosionParticleTypes
 
 --- Applies damage to all pawns within the explosion radius.
 local function _damageEntities(self)
@@ -49,7 +50,8 @@ end
 
 --- Spawns a single random fire or smoke particle inside the explosion volume.
 local function _addParticle(self)
-    local particles = {particle_explosionFire, particle_explosionSmoke}
+    explosionParticleTypes = explosionParticleTypes or
+        {particle_explosionFire, particle_explosionSmoke}
     local radius = self.particleRadius
 
     local x = -radius
@@ -62,7 +64,7 @@ local function _addParticle(self)
         z = self.z + random() * rsign() * radius
     end
 
-    local particle = particles[random(1, #particles)]
+    local particle = explosionParticleTypes[random(1, #explosionParticleTypes)]
 
     if y < 0 and y > -1 then
         local p = Particle:new(particle, x,y,z, 0,0,0)

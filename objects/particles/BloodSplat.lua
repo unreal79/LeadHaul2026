@@ -18,8 +18,7 @@ local img_bloodSplat = lg.newImage("assets/particles/bloodSplat.png")
 
 --- Initialises this particle when spawned.
 function particle.init(self)
-    -- Per-instance animation: each splat swaps in the animation's frame model,
-    -- so a shared animation would render every splat on one model.
+    -- Playback state is per particle while immutable frame geometry is shared.
     self.anim = Animation:new(img_bloodSplat, self.anim_play_time)
     self.sprite.model.fillColor = self.blood_color
     self.sprite.aoOccluder = true -- the geometry lives on its sprite (for SSAO occlusion)

@@ -47,6 +47,7 @@ function Prop:new(x,z, u,v)
     inst.sprite = Sprite:new(inst.atlas, inst.x,inst.y,inst.z)
     inst.sprite:setParent(inst)
     inst.sprite:applySpriteSheet({img = inst.atlas, model = inst.model})
+    inst.model = inst.sprite.model
 
     if v == 0 then
         inst.collisionBox = CollisionBox:new(inst.x,inst.y,inst.z, .25,1,.25)

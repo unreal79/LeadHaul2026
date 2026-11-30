@@ -98,6 +98,7 @@ local function newModel(verts, texture, translation, rotation, scale)
     self.texture = texture
     self.mesh = love.graphics.newMesh(self.vertexFormat, self.verts, "triangles")
     self.mesh:setTexture(self.texture)
+    self.meshShared = false
     self.matrix = newMatrix()
     self.fillColor = { 1, 1, 1, 0 } -- alpha=0: normal rendering; alpha>0: additive color overlay
     self.normalMap = nil
@@ -133,6 +134,7 @@ function model:makeNormals(isFlipped)
 
     self.mesh = love.graphics.newMesh(self.vertexFormat, self.verts, "triangles")
     self.mesh:setTexture(self.texture)
+    self.meshShared = false
 end
 
 
@@ -410,10 +412,13 @@ if success then
             datapointer[dataindex].a  = (vert[12] or 1)*255
         end
 
-        self.mesh:release()
+        if not self.meshShared then
+            self.mesh:release()
+        end
         self.mesh = love.graphics.newMesh(self.vertexFormat, #self.verts, "triangles")
         self.mesh:setVertices(data)
         self.mesh:setTexture(self.texture)
+        self.meshShared = false
         self.verts = nil
     end
 end
@@ -444,6 +449,35 @@ function model:capsuleIntersection(...)
 end
 
 
+-- Returns an independent transform model backed by this model's immutable mesh data.
+function model:cloneForTransform(translation, rotation, scale)
+    local clone = setmetatable({}, model)
+    if type(scale) == "number" then scale = {scale, scale, scale} end
+
+    clone.verts = self.verts
+    clone.texture = self.texture
+    clone.mesh = self.mesh
+    clone.matrix = newMatrix()
+    clone.fillColor = {1,1,1,0}
+    clone.normalMap = self.normalMap
+    clone.normalMapEnabled = self.normalMapEnabled
+    clone.normalMapStrength = self.normalMapStrength
+    clone.boundsCenterX = self.boundsCenterX
+    clone.boundsCenterY = self.boundsCenterY
+    clone.boundsCenterZ = self.boundsCenterZ
+    clone.boundsRadius = self.boundsRadius
+    clone.frustumCullingEnabled = self.frustumCullingEnabled
+    clone.meshShared = true
+    clone:setTransform(
+        translation or {0,0,0},
+        rotation or {0,0,0},
+        scale or {1,1,1}
+    )
+
+    return clone
+end
+
+
 -- quick and dirty clone function
 function model:clone()
     local clone = g3d.newModel(
@@ -462,7 +496,13 @@ function model:clone()
 end
 
 
-function model:setTexture( texture )
+function model:setTexture(texture)
+    if self.meshShared and self.verts then
+        self.mesh = love.graphics.newMesh(self.vertexFormat, self.verts, "triangles")
+        self.mesh:setTexture(self.texture)
+        self.meshShared = false
+    end
+
     self.texture = texture
     self.mesh:setTexture(self.texture)
 end

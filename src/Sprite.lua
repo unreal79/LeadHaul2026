@@ -23,6 +23,20 @@ local batchVertexFormat = {
 }
 local batchMeshes = {}
 local batchVertices = {}
+local modelTemplates = setmetatable({}, {__mode = "k"})
+
+
+--- Returns a reusable sprite quad template for the supplied image.
+local function getModelTemplate(img)
+    local template = modelTemplates[img]
+
+    if not template then
+        template = g3d.newModel(verts, img)
+        modelTemplates[img] = template
+    end
+
+    return template
+end
 
 
 --- Creates a billboard sprite at the given position.
@@ -49,8 +63,11 @@ function Sprite:new(img, x,y,z, scale, center)
     Sprite.pitch = tan(-vy)
     local pitch = inst.center and Sprite.pitch or 0
 
-    inst.model = g3d.newModel(verts, inst.img, {inst.x, inst.y, inst.z},
-            {0, Sprite.dir, pitch}, {inst.scaleX, inst.scaleY, inst.scaleZ})
+    inst.model = getModelTemplate(inst.img):cloneForTransform(
+        {inst.x,inst.y,inst.z},
+        {0,Sprite.dir,pitch},
+        {inst.scaleX,inst.scaleY,inst.scaleZ}
+    )
 
     table.insert(Sprite.list, inst)
 
@@ -64,25 +81,25 @@ function Sprite.applyAnimation(self, anim)
 end
 
 
---- Swaps the underlying g3d model to the given sprite-sheet model.
+--- Applies immutable frame geometry to this sprite's independently transformed model.
 function Sprite.applySpriteSheet(self, sheet)
-    local previousModel = self.model
-    local fillColor = previousModel.fillColor
-    local outlineColor = previousModel.outlineColor
+    local model = self.model
+    local frameModel = sheet.model
 
     self.img = sheet.img
-    self.model = sheet.model
-    if self.model ~= previousModel then
-        self.model:copyInterpolationState(previousModel)
+
+    if not model.meshShared and model.mesh ~= frameModel.mesh then
+        model.mesh:release()
     end
-    self.model:setTranslation(self.x, self.y, self.z)
-    self.model:setScale(self.scaleX, self.scaleY, self.scaleZ)
+
+    model.mesh = frameModel.mesh
+    model.meshShared = true
+    model.verts = frameModel.verts
+    model.texture = frameModel.texture
+    model:setTranslation(self.x, self.y, self.z)
+    model:setScale(self.scaleX, self.scaleY, self.scaleZ)
     self:setDirection()
-
     self:setHit(self.hitTimer)
-
-    self.model.fillColor = fillColor
-    self.model.outlineColor = outlineColor
 end
 
 

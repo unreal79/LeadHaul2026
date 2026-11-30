@@ -18,7 +18,7 @@ local img_captainRocket = lg.newImage("assets/projectiles/captainRocket.png")
 
 --- Initialises this projectile when spawned.
 function projectile.init(self)
-    -- Per-instance animation: shared frame models would draw all same-type projectiles on one model.
+    -- Playback state is per projectile while immutable frame geometry is shared.
     self.anim = Animation:new(img_captainRocket, .25)
 end
 

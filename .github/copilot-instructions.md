@@ -32,7 +32,7 @@ Each file is a self-contained module loaded by the file-priority system in `main
 
 | File | Responsibility |
 | ------ | --------------- |
-| `Animation.lua` | Sprite-sheet animations mapped to g3d quad models (one model per frame) |
+| `Animation.lua` | Sprite-sheet playback state with cached immutable g3d frame models and pooled particle playback instances |
 | `Bars.lua` | Metal bar obstacles with two-sided rendering and world collision |
 | `BulletHoleDecal.lua` | Batched wall/floor/ceiling bullet-hole decals and visual-activity notifications |
 | `Canvas.lua` | Utility helpers for creating canvases and reading/writing pixel data |
@@ -64,7 +64,7 @@ Each file is a self-contained module loaded by the file-priority system in `main
 | `MeshBuilder.lua` | Builds wall/floor/ceiling UVs and axis-aligned vertex normals for the static world mesh |
 | `Message.lua` | Timed on-screen text messages at the centre of the screen |
 | `MusicPlayer.lua` | Background music controller: play, stop, switch songs, set volume |
-| `Particle.lua` | Generic particle container for visual effects (fire, blood, hits) |
+| `Particle.lua` | Generic particle container with deferred reuse of particle-owned animation playback state |
 | `Pawn.lua` | Mobile character base with collision box and multi-step environment collision |
 | `Persistence.lua` | Full game-state save/load as versioned JSON, including player, level entities, globals, animations, and references |
 | `Pickup.lua` | Pickup items (weapons, health, keys) with proximity detection |
@@ -86,6 +86,13 @@ Each file is a self-contained module loaded by the file-priority system in `main
 | `FlatShadow.lua` | Frustum-filters and draws all ground shadows in one dynamic mesh with per-vertex opacity |
 | `World.lua` | Level loading, static world mesh construction, atlas loading, and optional world-only normal mapping |
 | `WorldSpawner.lua` | Maps pixel colours on level images to constructor calls for objects and enemies |
+
+### Animation and particle resources
+
+- `Animation` caches immutable frame `mesh`/`verts`/`texture` resources per source `Image`. Timers, loop flags, play time, and selected frame remain per animation instance.
+- `Sprite` owns its transform model. `Sprite.applySpriteSheet` adopts shared frame geometry into that model; never mutate translation, scale, rotation, fill tint, or interpolation state on an `Animation.model` shared as a frame resource. `g3d model:cloneForTransform(...)` is the lightweight path for independent matrices backed by shared geometry.
+- Particle-owned animation playback instances are pooled after the particle's update returns through `Particle.file:update`. Animations supplied externally, including Enemy gib animations, are never released to the particle pool.
+- `Explosion` lazily caches its fire/smoke type table; it does not allocate that two-element table for every spawned particle.
 
 ### Collision broad phase
 
@@ -339,6 +346,7 @@ Workflow to link a lever to a door:
 
 - Entry point: `g3d = require "g3d"`
 - `g3d.newModel(verts, texture, translation, rotation, scale)` — create a 3D model and cache a conservative local bounding sphere
+- `model:cloneForTransform(translation, rotation, scale)` — creates an independent matrix/fill-color model backed by the source model's immutable mesh geometry
 - `model:draw([shader])` — draws model after conservative sphere-frustum culling; sends `modelMatrix`, `viewMatrix`, `projectionMatrix`, `isCanvasEnabled`, `fillColor` and optional per-model normal-map uniforms
 - `model.frustumCullingEnabled = false` — required for meshes whose GPU vertex storage is updated independently of the model's original CPU vertices
 - `model.fillColor = {r, g, b, a}` — color overlay; `a=0` means normal rendering, `a>0` adds tint (used for hit flash, world tint, etc.)
