@@ -451,16 +451,19 @@ Switch with `]` (higher) / `[` (lower) — handled by `Input:isScancodePressed` 
 binding works on a non-latin layout and ignores auto-repeat. `SSAO:setPreset(name)` / `SSAO:cyclePreset(n)`
 are the API entry points; `SSAO.presetName` / `SSAO.presetIndex` report the active mode.
 
-| Preset | AO samples | Denoise samples | Denoise radius | Denoise iterations | Resolution scale |
-| --- | --- | --- | --- | --- | --- |
-| `AO Off` | — (`enabled = false`) | — | — | — | — |
-| `Very Low` | 8 | 4 | 16 | 2 | 0.25 |
-| `Low` | 8 | 4 | 8 | 2 | 0.5 |
-| `Medium` (default) | 16 | 8 | 4 | 2 | 0.5 |
-| `High` | 16 | 8 | 4 | 4 | 0.75 |
-| `Ultra` | 32 | 16 | 2 | 6 | 1.0 |
+| Preset | AO samples | Denoise samples | Denoise radius | Denoise iterations | Resolution scale | Motion history persistence |
+| --- | --- | --- | --- | --- | --- | --- |
+| `AO Off` | — (`enabled = false`) | — | — | — | — | 0 |
+| `Very Low` | 8 | 4 | 16 | 2 | 0.25 | 0 |
+| `Low` | 8 | 4 | 8 | 2 | 0.5 | 0 |
+| `Medium` (default) | 16 | 8 | 4 | 2 | 0.5 | 0.25 |
+| `High` | 16 | 8 | 4 | 4 | 0.75 | 0.5 |
+| `Ultra` | 32 | 16 | 2 | 6 | 1.0 | 0.75 |
 
-Presets only touch the sampling fields — `aoRadius`, `distanceFalloff`, `intensity` and `color` stay under artist control.
+Presets touch sampling and motion-history persistence; `aoRadius`, `distanceFalloff`, `intensity` and
+`color` stay under artist control. Medium and above retain previous AO history while the camera moves,
+reducing single-frame noise progressively at higher presets. AO Off, Very Low, and Low replace the history
+on every moving-camera frame, preserving their previous behavior.
 
 ### Things to remember
 

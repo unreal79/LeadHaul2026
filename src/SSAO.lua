@@ -7,27 +7,27 @@ SSAO = {}
 -- Quality presets
 local PRESETS = {
     ["AO Off"] = {
-        enabled = false,
+        enabled = false, temporalPersistence = 0.0,
     },
     ["Very Low"] = {
         enabled = true, aoSamples = 8, denoiseSamples = 4, denoiseRadius = 16,
-        denoiseIterations = 2, resolutionScale = .25,
+        denoiseIterations = 2, resolutionScale = .25, temporalPersistence = 0.0,
     },
     ["Low"] = {
         enabled = true, aoSamples = 8, denoiseSamples = 4, denoiseRadius = 8,
-        denoiseIterations = 2, resolutionScale = .5,
+        denoiseIterations = 2, resolutionScale = .5, temporalPersistence = 0.0,
     },
     ["Medium"] = {
         enabled = true, aoSamples = 16, denoiseSamples = 8, denoiseRadius = 4,
-        denoiseIterations = 2, resolutionScale = .5,
+        denoiseIterations = 2, resolutionScale = .5, temporalPersistence = 0.0,
     },
     ["High"] = {
         enabled = true, aoSamples = 16, denoiseSamples = 8, denoiseRadius = 4,
-        denoiseIterations = 4, resolutionScale = .75,
+        denoiseIterations = 4, resolutionScale = .75, temporalPersistence = .25,
     },
     ["Ultra"] = {
         enabled = true, aoSamples = 32, denoiseSamples = 16, denoiseRadius = 2,
-        denoiseIterations = 6, resolutionScale = 1,
+        denoiseIterations = 6, resolutionScale = 1, temporalPersistence = .75,
     },
 }
 
@@ -48,7 +48,7 @@ local PRESETS = {
 -- denoiseIterations : number of denoise passes
 -- resolutionScale   : AO buffer size relative to the 3D render canvas
 -- accumulate        : temporal accumulation while the camera is static
--- temporalPersistence: 0 = history is dropped when the camera moves, 1 = never drop it
+-- temporalPersistence: fraction of previous-frame AO retained while the camera moves
 local DEFAULT_CONFIG = {
     enabled             = true,
     aoSamples           = PRESETS["Medium"].aoSamples,
@@ -64,7 +64,7 @@ local DEFAULT_CONFIG = {
     biasOffset          = 0.0,
     biasMultiplier      = 0.0,
     accumulate          = true,
-    temporalPersistence = 0.0,
+    temporalPersistence = PRESETS["Medium"].temporalPersistence,
 }
 
 -- Cycle order for the "[" / "]" hotkeys.
@@ -322,7 +322,8 @@ function SSAOClass.setPreset(self, name, silent)
             .. " (aoSamples=" .. self.aoSamples
             .. ", denoiseSamples=" .. self.denoiseSamples
             .. ", denoiseRadius=" .. self.denoiseRadius
-            .. ", scale=" .. self.resolutionScale .. ")", true)
+            .. ", scale=" .. self.resolutionScale
+            .. ", motionPersistence=" .. self.temporalPersistence .. ")", true)
 
         Settings:setSSAOPreset(name)
     end

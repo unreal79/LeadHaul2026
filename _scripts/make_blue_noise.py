@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image
 
 SIZE = 64
-OUTPUT = "assets/noise/blueNoise.png"
+OUTPUT = "../assets/textures/blueNoise.png"
 
 
 def blue_noise(size, seed):
