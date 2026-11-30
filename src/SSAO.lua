@@ -4,18 +4,18 @@ local file = {priority = 50}
 
 SSAO = {}
 
--- Quality presets
+-- Quality presets (performance: aoSamples × denoiseIterations × resolutionScale²)
 local PRESETS = {
     ["AO Off"] = {
         enabled = false, temporalPersistence = 0.0,
     },
     ["Very Low"] = {
         enabled = true, aoSamples = 8, denoiseSamples = 4, denoiseRadius = 16,
-        denoiseIterations = 2, resolutionScale = .25, temporalPersistence = 0.0,
+        denoiseIterations = 1, resolutionScale = .25, temporalPersistence = 0.0,
     },
     ["Low"] = {
-        enabled = true, aoSamples = 8, denoiseSamples = 4, denoiseRadius = 8,
-        denoiseIterations = 2, resolutionScale = .5, temporalPersistence = 0.0,
+        enabled = true, aoSamples = 8, denoiseSamples = 6, denoiseRadius = 8,
+        denoiseIterations = 1, resolutionScale = .5, temporalPersistence = 0.0,
     },
     ["Medium"] = {
         enabled = true, aoSamples = 16, denoiseSamples = 8, denoiseRadius = 6,
