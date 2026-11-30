@@ -51,7 +51,7 @@ local menu = {
     state = "mainmenu",
 
     elements = {
-        MenuImage:new(lg.newImage("assets/hud/logo.png"), 30,30),
+        MenuImage:new(lg.newImage("assets/hud/logo2026.png"), 30,30),
 
         MenuButton:new(loadRecentSave, t.continue, 45,450),
         MenuButton:new(levelSelect, t.level_select, 45,555),
