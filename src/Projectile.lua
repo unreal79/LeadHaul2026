@@ -157,12 +157,15 @@ function Projectile.collideWithFloorAndCeiling(self)
 end
 
 
---- Checks all collision boxes, deals damage to the appropriate faction.
+--- Checks nearby collision boxes, then deals damage to the appropriate faction.
 function Projectile.collideWithBoxes(self)
     if self.isDestroyed then return end
 
-    for i, box in pairs(CollisionBox.list) do
-        if box ~= self.collisionBox and self.collisionBox:collides(box) then
+    local potential = self.collisionBox:queryPotential()
+    for i = 1, #potential do
+        local box = potential[i]
+
+        if self.collisionBox:collides(box) then
             local parent = box.parent
 
             if parent and parent.isPlayer then

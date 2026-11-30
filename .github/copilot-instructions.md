@@ -37,7 +37,7 @@ Each file is a self-contained module loaded by the file-priority system in `main
 | `BulletHoleDecal.lua` | Batched wall/floor/ceiling bullet-hole decals and visual-activity notifications |
 | `Canvas.lua` | Utility helpers for creating canvases and reading/writing pixel data |
 | `Collision.lua` | Ray-casting helpers against world geometry and entity lists |
-| `CollisionBox.lua` | AABBs for physics and hit detection, plus optional regular-polygon footprint resolved with SAT |
+| `CollisionBox.lua` | AABBs with a spatial-hash broad phase, plus optional regular-polygon footprint resolved with SAT |
 | `Controller.lua` | Keyboard/mouse input abstraction for player and menu control |
 | `Corpse.lua` | Static enemy corpse sprites with squash-and-stretch spawn animation and visual-activity notifications |
 | `Door.lua` | Sliding doors with key-lock support and exit-door variant |
@@ -86,6 +86,13 @@ Each file is a self-contained module loaded by the file-priority system in `main
 | `FlatShadow.lua` | Frustum-filters and draws all ground shadows in one dynamic mesh with per-vertex opacity |
 | `World.lua` | Level loading, static world mesh construction, atlas loading, and optional world-only normal mapping |
 | `WorldSpawner.lua` | Maps pixel colours on level images to constructor calls for objects and enemies |
+
+### Collision broad phase
+
+- `CollisionBox` maintains a 1-unit XZ spatial hash. `Pawn` and `Projectile` use `queryPotential()` to request nearby candidates, then keep the existing AABB/SAT narrow-phase checks unchanged.
+- Moving boxes must use `CollisionBox:setPos` or `CollisionBox:move` so their occupied cells stay current. Direct `w`/`l` changes are resynchronised by `CollisionBox.update`.
+- `queryPotential()` returns a shared scratch list in original `CollisionBox.list` order. Pawn requeries after a successful separation so chained overlaps preserve the old full-list collision order.
+- Replacing `CollisionBox.list` during save/load is detected lazily on the next query and rebuilds the spatial hash.
 
 ### `menu/` module reference
 

@@ -3,6 +3,116 @@ local file = {priority = 10}
 
 CollisionBox = {list = {}}
 
+local BROAD_PHASE_CELL_SIZE = 1
+local broadPhaseGrid = {}
+local broadPhaseDirty = true
+local broadPhaseList
+local potentialBoxes = {}
+local potentialQueryId = 0
+
+
+local function getBroadPhaseBucket(grid, x,z, create)
+    local row = grid[x]
+
+    if not row and create then
+        row = {}
+        grid[x] = row
+    end
+
+    if row and not row[z] and create then
+        row[z] = {}
+    end
+
+    return row and row[z]
+end
+
+
+--- Removes a box from every spatial-hash cell it currently occupies.
+local function removeBroadPhaseEntry(box)
+    local buckets = box.broadPhaseBuckets
+    if not buckets then return end
+
+    for i = 1, #buckets do
+        local bucket = buckets[i]
+
+        for j = #bucket, 1, -1 do
+            if bucket[j] == box then
+                table.remove(bucket, j)
+                break
+            end
+        end
+    end
+
+    box.broadPhaseBuckets = nil
+end
+
+
+--- Inserts a box into every spatial-hash cell covered by its 2-D footprint.
+local function insertBroadPhaseEntry(box)
+    local minX = floor((box.x - box.w) / BROAD_PHASE_CELL_SIZE)
+    local maxX = floor((box.x + box.w) / BROAD_PHASE_CELL_SIZE)
+    local minZ = floor((box.z - box.l) / BROAD_PHASE_CELL_SIZE)
+    local maxZ = floor((box.z + box.l) / BROAD_PHASE_CELL_SIZE)
+    local buckets = {}
+
+    for cellX = minX, maxX do
+        for cellZ = minZ, maxZ do
+            local bucket = getBroadPhaseBucket(broadPhaseGrid, cellX,cellZ, true)
+            bucket[#bucket + 1] = box
+            buckets[#buckets + 1] = bucket
+        end
+    end
+
+    box.broadPhaseBuckets = buckets
+    box.broadPhaseMinX,box.broadPhaseMaxX = minX,maxX
+    box.broadPhaseMinZ,box.broadPhaseMaxZ = minZ,maxZ
+end
+
+
+--- Updates a box's spatial-hash entry when its footprint crossed into new cells.
+local function updateBroadPhaseEntry(box)
+    if broadPhaseDirty or broadPhaseList ~= CollisionBox.list then
+        return
+    end
+
+    local minX = floor((box.x - box.w) / BROAD_PHASE_CELL_SIZE)
+    local maxX = floor((box.x + box.w) / BROAD_PHASE_CELL_SIZE)
+    local minZ = floor((box.z - box.l) / BROAD_PHASE_CELL_SIZE)
+    local maxZ = floor((box.z + box.l) / BROAD_PHASE_CELL_SIZE)
+
+    if box.broadPhaseMinX == minX and box.broadPhaseMaxX == maxX and
+            box.broadPhaseMinZ == minZ and box.broadPhaseMaxZ == maxZ then
+        return
+    end
+
+    removeBroadPhaseEntry(box)
+    insertBroadPhaseEntry(box)
+end
+
+
+--- Rebuilds the spatial hash after creation, destruction, or list replacement.
+local function ensureBroadPhase()
+    if not broadPhaseDirty and broadPhaseList == CollisionBox.list then
+        return
+    end
+
+    broadPhaseGrid = {}
+    broadPhaseList = CollisionBox.list
+
+    for i = 1, #CollisionBox.list do
+        local box = CollisionBox.list[i]
+        box.broadPhaseOrder = i
+        insertBroadPhaseEntry(box)
+    end
+
+    broadPhaseDirty = false
+end
+
+
+local function sortPotentialByListOrder(box1, box2)
+    return box1.broadPhaseOrder < box2.broadPhaseOrder
+end
+
 
 --- Adds a 2-D SAT axis together with the polygon's support radius along it.
 local function addPolygonAxis(axes, verts, ax, az)
@@ -36,8 +146,60 @@ function CollisionBox:new(x,y,z, w,h,l)
     inst.polygon = nil -- Optional regular-polygon cross-section used instead of the full square
 
     table.insert(CollisionBox.list, inst)
+    broadPhaseDirty = true
 
     return inst
+end
+
+
+--- Sets the box position and updates its spatial-hash cells.
+function CollisionBox.setPos(self, x,y,z)
+    Entity.setPos(self, x,y,z)
+    updateBroadPhaseEntry(self)
+end
+
+
+--- Moves the box and updates its spatial-hash cells.
+function CollisionBox.move(self, dx,dy,dz)
+    Entity.move(self, dx,dy,dz)
+    updateBroadPhaseEntry(self)
+end
+
+
+--- Returns nearby boxes in the original CollisionBox list order for narrow-phase tests.
+function CollisionBox.queryPotential(self)
+    ensureBroadPhase()
+    updateBroadPhaseEntry(self)
+
+    for i = #potentialBoxes, 1, -1 do
+        potentialBoxes[i] = nil
+    end
+
+    potentialQueryId = potentialQueryId + 1
+    local minX = floor((self.x - self.w) / BROAD_PHASE_CELL_SIZE)
+    local maxX = floor((self.x + self.w) / BROAD_PHASE_CELL_SIZE)
+    local minZ = floor((self.z - self.l) / BROAD_PHASE_CELL_SIZE)
+    local maxZ = floor((self.z + self.l) / BROAD_PHASE_CELL_SIZE)
+
+    for cellX = minX, maxX do
+        for cellZ = minZ, maxZ do
+            local bucket = getBroadPhaseBucket(broadPhaseGrid, cellX,cellZ, false)
+
+            if bucket then
+                for i = 1, #bucket do
+                    local other = bucket[i]
+
+                    if other ~= self and other.broadPhaseQueryId ~= potentialQueryId then
+                        other.broadPhaseQueryId = potentialQueryId
+                        potentialBoxes[#potentialBoxes + 1] = other
+                    end
+                end
+            end
+        end
+    end
+
+    table.sort(potentialBoxes, sortPotentialByListOrder)
+    return potentialBoxes
 end
 
 
@@ -222,21 +384,25 @@ function CollisionBox.separateFromWorld(self)
 end
 
 
---- Resets the per-frame shot-skip flag.
+--- Resets the shot-skip flag and catches direct footprint changes in spatial broad phase.
 function CollisionBox.update(self)
     self.skipOnShotThisFrame = false
+    updateBroadPhaseEntry(self)
 end
 
 
 --- Sets the filter tag used to categorise this box (e.g. "world").
 function CollisionBox.setCollisionFilter(self, filter)
     self.collisionFilter = filter
+    broadPhaseDirty = true
 end
 
 
 function CollisionBox.destroy(self)
     Entity.destroy(self)
+    removeBroadPhaseEntry(self)
     removeFromTable(CollisionBox.list, self)
+    broadPhaseDirty = true
 end
 
 

@@ -28,23 +28,47 @@ function Pawn.setPos(self, x,y,z)
 end
 
 
---- Resolves overlaps with all world-filter collision boxes and world geometry.
+--- Resolves overlaps with nearby world-filter collision boxes and world geometry.
 function Pawn.collideWithEnvironment(self)
     local box = self.collisionBox
     local isPolygon = box.polygon ~= nil
+    local checkedOrder = 0
 
-    for i, other in pairs(CollisionBox.list) do
-        if other ~= box and other.collisionFilter == "world" then
-            local x,y,z
+    while true do
+        local potential = box:queryPotential()
+        local moved = false
+        local checked = false
 
-            if isPolygon then
-                x,y,z = box:separatePolygon(other)
-            else
-                x,y,z = box:separate(other)
+        for i = 1, #potential do
+            local other = potential[i]
+
+            if other.broadPhaseOrder > checkedOrder then
+                checkedOrder = other.broadPhaseOrder
+                checked = true
+
+                if other.collisionFilter == "world" then
+                    local beforeX,beforeY,beforeZ = box.x,box.y,box.z
+                    local x,y,z
+
+                    if isPolygon then
+                        x,y,z = box:separatePolygon(other)
+                    else
+                        x,y,z = box:separate(other)
+                    end
+
+                    self:setPos(x,y,z)
+                    box:setPos(x,y,z)
+
+                    if box.x ~= beforeX or box.y ~= beforeY or box.z ~= beforeZ then
+                        moved = true
+                        break
+                    end
+                end
             end
+        end
 
-            self:setPos(x,y,z)
-            box:setPos(x,y,z)
+        if not checked or not moved then
+            break
         end
     end
 
