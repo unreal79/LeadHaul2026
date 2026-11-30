@@ -50,7 +50,7 @@ function World:new()
     inst.textureAtlas = pic_webp("assets/worldAtlas.webp")
     inst.normalMap = pic_webp("assets/worldAtlas_normal.webp")
     inst.normalMap:setFilter("nearest", "nearest")
-    g3d.shader:send("normalMap", inst.normalMap)
+    g3d.sendUniform("normalMap", inst.normalMap)
     inst.textureSize = inst.textureAtlas:getWidth()/16
     inst.occlusionArray = {}
     inst.fillColor = {1,1,1, .03}

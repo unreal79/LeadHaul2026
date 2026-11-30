@@ -8,7 +8,7 @@ The game aims to keep 60 frames per second for smooth gameplay even on low-end h
 
 ### Some features
 
-- **Lighting**: Dynamic point lights are managed by `Lighting.lua` and uploaded to the shared g3d shader.
+- **Lighting**: Dynamic point lights are managed by `Lighting.lua` and uploaded to all shared g3d shader variants.
 - **SSAO**: Screen-space ambient occlusion adds contact shadows to the 3D scene. Several presets are available.
 - **Normal mapping**: Surface normals add lighting detail to 3D models without increasing geometric complexity. Normal maps are created with additional script.
 - **FXAA**: Fast approximate anti-aliasing smooths jagged edges in the rendered 3D scene.
@@ -53,7 +53,7 @@ Each file is a self-contained module loaded by the file-priority system in `main
 | `Input.lua` | Frame-buffered keyboard/mouse events and `PrintScreen` capture copied to the Windows clipboard through `set_clipboard_image()` |
 | `Interactable.lua` | Levers and end-switches that set flags or trigger level completion |
 | `Juice.lua` | Camera juice effects: screen shake, tilt rotation, zoom scale |
-| `Lighting.lua` | Dynamic point light manager: frustum-filters light spheres and uploads the active light prefix to the shared g3d shader |
+| `Lighting.lua` | Dynamic point light manager: frustum-filters light spheres and uploads the active light prefix to all g3d shader variants |
 | `Localization.lua` | EN/RU player-facing translations and `get_localized()` formatting helper |
 | `Menu.lua` | Menu system: manages menus keyed by game state, updates and draws the active one |
 | `MenuButton.lua` | 9-slice button widget with hover state and click callback |
@@ -78,7 +78,7 @@ Each file is a self-contained module loaded by the file-priority system in `main
 | `Settings.lua` | Independent JSON profile for fullscreen, V-sync, max FPS, master/music audio, sensitivity, field of view, language, visual toggles, and SSAO preset |
 | `SecretArea.lua` | Secret area triggers that track player proximity and update the secrets counter |
 | `Sound.lua` | 3-D positional sound wrapper around Love2D audio sources |
-| `Sprite.lua` | Camera-facing billboards drawn in contiguous texture batches through the shared g3d shader, with frustum culling and per-vertex hit tint |
+| `Sprite.lua` | Camera-facing billboards drawn in contiguous texture batches through the specialised g3d sprite shader, with frustum culling and per-vertex hit tint |
 | `SSAO.lua` | Screen-space ambient occlusion: view-space depth prepass, hemisphere sampling, poisson denoise, temporal accumulation, artist controls |
 | `Trail.lua` | Creates a chain of particles along a line segment (bullet trail) |
 | `ViewModel.lua` | First-person weapon view model with sway, kick, charge, and bob animations; rendered after world bloom/SSAO and before FXAA |
@@ -347,7 +347,8 @@ Workflow to link a lever to a door:
 - Entry point: `g3d = require "g3d"`
 - `g3d.newModel(verts, texture, translation, rotation, scale)` — create a 3D model and cache a conservative local bounding sphere
 - `model:cloneForTransform(translation, rotation, scale)` — creates an independent matrix/fill-color model backed by the source model's immutable mesh geometry
-- `model:draw([shader])` — draws model after conservative sphere-frustum culling; sends `modelMatrix`, `viewMatrix`, `projectionMatrix`, `isCanvasEnabled`, `fillColor` and optional per-model normal-map uniforms
+- `model:draw([shader])` — draws a model after conservative sphere-frustum culling; default models use `g3d.shader`, while normal-mapped models select `g3d.normalMapShader`; explicit custom shaders such as the SSAO/beam passes keep precedence
+- `g3d.spriteBatchShader` is reserved for pretransformed billboard vertices; `g3d.sendUniform(name, ...)` updates every specialised shader that exposes the supplied uniform
 - `model.frustumCullingEnabled = false` — required for meshes whose GPU vertex storage is updated independently of the model's original CPU vertices
 - `model.fillColor = {r, g, b, a}` — color overlay; `a=0` means normal rendering, `a>0` adds tint (used for hit flash, world tint, etc.)
 - `model.normalMap` plus `model.normalMapEnabled` opt a model into normal mapping; all other models retain the original lighting path
@@ -361,8 +362,8 @@ Workflow to link a lever to a door:
 - `bloom_enabled` and `normal_mapping_enabled` are independent states: **F7** calls `Controller.toggleBloom`, while **F8** calls only `Controller.toggleNormalMapping`.
 - Normal mapping lives in `g3d/g3d.glsl`; `World.model` is the only model with `normalMap` and `normalMapEnabled` set.
 - `MeshBuilder` stores one unit axis normal per vertex. The shader reconstructs tangent/bitangent analytically from that normal, so the 90-degree world grid needs no tangent attributes, derivatives, or extra per-vertex vectors.
-- When **F8** is off, the world uses the original g3d light response (`lightFactor = 1`). When it is on, the shared shader performs one normal-map sample and modulates each active light relative to the flat face normal, so bloom no longer appears to toggle with F8.
-- The light loop stops after `activeLightCount`; `Lighting.lua` keeps only active, frustum-visible light spheres in that contiguous prefix. Doors, push-walls, bars, sprites, projectiles, props, and view models leave `normalMappingEnabled` false, so they keep the original path without normal-map texture sampling.
+- When **F8** is off, the world selects the standard g3d light response (`lightFactor = 1`). When it is on, `model:draw()` selects the compile-time normal-map shader variant, which performs one normal-map sample and modulates each active light relative to the flat face normal, so bloom no longer appears to toggle with F8.
+- The light loop stops after `activeLightCount` and skips lights with zero radial attenuation before normal-map direction work; `Lighting.lua` keeps only active, frustum-visible light spheres in that contiguous prefix. Doors, push-walls, bars, sprites, projectiles, props, and view models use the standard variant without normal-map texture sampling.
 
 ### g3d compatibility notes
 
@@ -376,10 +377,10 @@ Workflow to link a lever to a door:
 - Split into `#ifdef VERTEX` / `#ifdef PIXEL` blocks (both in one file)
 - Vertex varyings exported: `worldPosition`, `viewPosition`, `screenPosition`, `vertexNormal`, `vertexColor`
 - Pixel shader discards `texcolor.a < 0.001` and applies `fillColor` overlay
-- Optional `normalMap` sampling is gated by the per-model `normalMappingEnabled` uniform and is currently enabled only for `World.model`
+- Compile-time `G3D_NORMAL_MAPPING_ENABLED` and `G3D_SPRITE_BATCH_ENABLED` defines remove unused model/sprite branches from the generated shader variants; `World.model` selects the normal-map variant only while enabled
 - `extern vec4 fillColor` — use `shader:hasUniform("fillColor")` before sending in custom shaders
-- `extern bool spriteBatchEnabled` — switches `worldPosition` and fill tint from per-model transforms/uniforms to pretransformed `VertexPosition` / per-vertex `VertexFillColor`
-- `extern int activeLightCount` — bounds the point-light loop without recompiling or changing the 32-slot arrays
+- The sprite variant consumes pretransformed `VertexPosition` and per-vertex `VertexFillColor`; ordinary models continue to use `modelMatrix` and `fillColor`
+- `extern int activeLightCount` — bounds the point-light loop without recompiling or changing the 32-slot arrays; zero-attenuation lights are skipped before normal-map direction calculations
 - `uniform bool isCanvasEnabled` — flips Y when rendering to a canvas
 
 ### Love2D GLSL conventions

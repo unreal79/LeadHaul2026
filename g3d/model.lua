@@ -346,12 +346,14 @@ function model:draw(shader, interpolate)
         return false
     end
 
+    local normalMappingEnabled = self.normalMap ~= nil and self.normalMapEnabled == true
+    if shader == nil and normalMappingEnabled then
+        shader = g3d.normalMapShader
+    end
+
     local shader = shader or self.shader
     local previousShader = love.graphics.getShader()
     love.graphics.setShader(shader)
-    if shader:hasUniform("spriteBatchEnabled") then
-        shader:send("spriteBatchEnabled", false)
-    end
     shader:send("modelMatrix", self:getRenderMatrix(interpolate))
     shader:send("viewMatrix", camera.getRenderViewMatrix())
     shader:send("projectionMatrix", camera.getRenderProjectionMatrix())
@@ -359,12 +361,8 @@ function model:draw(shader, interpolate)
     if shader:hasUniform "fillColor" then
         shader:send("fillColor", self.fillColor or {1,1,1,0})
     end
-    if shader:hasUniform "normalMappingEnabled" then
-        local normalMappingEnabled = self.normalMap ~= nil and self.normalMapEnabled == true
-        shader:send("normalMappingEnabled", normalMappingEnabled)
-        if normalMappingEnabled then
-            shader:send("normalMap", self.normalMap)
-        end
+    if normalMappingEnabled and shader:hasUniform "normalMap" then
+        shader:send("normalMap", self.normalMap)
     end
     love.graphics.draw(self.mesh)
     love.graphics.setShader(previousShader)

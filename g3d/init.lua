@@ -46,7 +46,42 @@ local g3d = {
 package.loaded[g3d.path] = g3d
 
 -- the shader is what does the heavy lifting, displaying 3D meshes on your 2D monitor
-g3d.shader = love.graphics.newShader(g3d.shaderpath)
+local shaderSource = love.filesystem.read(g3d.shaderpath)
+assert(shaderSource, "g3d: unable to read shader " .. g3d.shaderpath)
+
+
+--- Compiles one g3d shader with its sprite-batch and normal-map paths fixed.
+local function newShaderVariant(spriteBatchEnabled, normalMappingEnabled)
+    local defines = "#define G3D_SPRITE_BATCH_ENABLED " ..
+        (spriteBatchEnabled and "1" or "0") .. "\n" ..
+        "#define G3D_NORMAL_MAPPING_ENABLED " ..
+        (normalMappingEnabled and "1" or "0") .. "\n"
+
+    return love.graphics.newShader(defines .. shaderSource)
+end
+
+g3d.shader = newShaderVariant(false, false)
+g3d.normalMapShader = newShaderVariant(false, true)
+g3d.spriteBatchShader = newShaderVariant(true, false)
+g3d.shaders = {g3d.shader, g3d.normalMapShader, g3d.spriteBatchShader}
+
+
+--- Sends a uniform to every g3d shader variant that exposes it.
+function g3d.sendUniform(name, ...)
+    local sent = false
+
+    for i = 1, #g3d.shaders do
+        local shader = g3d.shaders[i]
+        if shader:hasUniform(name) then
+            shader:send(name, ...)
+            sent = true
+        end
+    end
+
+    return sent
+end
+
+
 g3d.newModel = require("g3d.model")
 g3d.camera = require("g3d.camera")
 g3d.collisions = require("g3d.collisions")

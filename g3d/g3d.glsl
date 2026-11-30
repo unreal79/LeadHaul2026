@@ -2,6 +2,14 @@
 // written by groverbuger for g3d
 // MIT license
 
+#ifndef G3D_SPRITE_BATCH_ENABLED
+#define G3D_SPRITE_BATCH_ENABLED 0
+#endif
+
+#ifndef G3D_NORMAL_MAPPING_ENABLED
+#define G3D_NORMAL_MAPPING_ENABLED 0
+#endif
+
 uniform mat4 projectionMatrix; // handled by the camera
 uniform mat4 viewMatrix;       // handled by the camera
 uniform mat4 modelMatrix;      // models send their own model matrices when drawn
@@ -9,7 +17,6 @@ uniform bool isCanvasEnabled;  // detect when this model is being rendered to a 
 
 extern vec3 cameraPosition = vec3(0.0, 0.0, 0.0);
 extern vec4 fillColor; // texture overlay color in rgba; a=0 means no fill, a>0 overlays the color
-extern bool spriteBatchEnabled = false;
 
 // --- fog ---
 extern vec3 fogColor = vec3(0.68, 0.81, 0.91);
@@ -25,9 +32,8 @@ extern float lightRadii[MAX_LIGHTS];    // effective radius in world units (0 = 
 extern int activeLightCount = 0;       // only the contiguous prefix is evaluated per fragment
 extern vec3 ambientLight;               // scene-wide minimum brightness
 
-// optional normal mapping is activated per model, so moving objects keep the original path
+// optional normal mapping is compiled into the world-only shader variant
 extern Image normalMap;
-extern bool normalMappingEnabled = false;
 extern float normalMapStrength = 1.0;
 
 // define some varying vectors that are useful for writing custom fragment shaders
@@ -44,13 +50,19 @@ varying vec4 vertexFillColor;
     attribute vec4 VertexFillColor;
 
     vec4 position(mat4 transformProjection, vec4 vertexPosition) {
-        worldPosition = spriteBatchEnabled ? vertexPosition : modelMatrix * vertexPosition;
+#if G3D_SPRITE_BATCH_ENABLED
+        worldPosition = vertexPosition;
+#else
+        worldPosition = modelMatrix * vertexPosition;
+#endif
         viewPosition = viewMatrix * worldPosition;
         screenPosition = projectionMatrix * viewPosition;
 
         vertexNormal = VertexNormal;
         vertexColor = VertexColor;
+#if G3D_SPRITE_BATCH_ENABLED
         vertexFillColor = VertexFillColor;
+#endif
 
         // for some reason models are flipped vertically when rendering to a canvas
         // so we need to detect when this is being rendered to a canvas, and flip it back
@@ -102,10 +114,11 @@ varying vec4 vertexFillColor;
             discard;
         }
 
+#if G3D_NORMAL_MAPPING_ENABLED
+        vec3 mappedNormal = decodeWorldNormal(texcoord, vertexNormal);
+#else
         vec3 mappedNormal = vertexNormal;
-        if (normalMappingEnabled) {
-            mappedNormal = decodeWorldNormal(texcoord, vertexNormal);
-        }
+#endif
 
         // accumulate point lights using smooth quadratic falloff
         // loop bound is a compile-time constant so the GPU can unroll it
@@ -120,16 +133,20 @@ varying vec4 vertexFillColor;
                 float dist2 = dot(delta, delta);
                 float r2 = lightRadii[i] * lightRadii[i] + 0.0001;
                 float atten = max(0.0, 1.0 - dist2 / r2);
+                if (atten <= 0.0) {
+                    continue;
+                }
+
                 float lightFactor = 1.0;
 
-                if (normalMappingEnabled) {
-                    float invDistance = inversesqrt(max(dist2, 0.0001));
-                    vec3 lightDirection = delta * invDistance;
-                    float faceDiffuse = max(dot(vertexNormal, lightDirection), 0.0);
-                    float mappedDiffuse = max(dot(mappedNormal, lightDirection), 0.0);
-                    lightFactor = (0.25 + mappedDiffuse * 0.75)
-                        / (0.25 + faceDiffuse * 0.75);
-                }
+#if G3D_NORMAL_MAPPING_ENABLED
+                float invDistance = inversesqrt(max(dist2, 0.0001));
+                vec3 lightDirection = delta * invDistance;
+                float faceDiffuse = max(dot(vertexNormal, lightDirection), 0.0);
+                float mappedDiffuse = max(dot(mappedNormal, lightDirection), 0.0);
+                lightFactor = (0.25 + mappedDiffuse * 0.75)
+                    / (0.25 + faceDiffuse * 0.75);
+#endif
 
                 lighting += lightColors[i] * (atten * atten) * lightFactor;
             }
@@ -137,7 +154,11 @@ varying vec4 vertexFillColor;
         texcolor.rgb = min(texcolor.rgb * lighting, vec3(2.0));
 
         // fillColor overlay (hit flash, tinting) is applied on top of lit result
-        vec4 appliedFillColor = spriteBatchEnabled ? vertexFillColor : fillColor;
+#if G3D_SPRITE_BATCH_ENABLED
+        vec4 appliedFillColor = vertexFillColor;
+#else
+        vec4 appliedFillColor = fillColor;
+#endif
         if (appliedFillColor.a > 0.0) {
             texcolor.rgb += appliedFillColor.rgb * appliedFillColor.a;
         }

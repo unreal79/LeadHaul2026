@@ -238,16 +238,14 @@ end
 
 --- Draws visible billboards in contiguous batches while preserving their list order.
 function file:draw()
-    local shader = g3d.shader
+    local shader = g3d.spriteBatchShader
     local previousShader = lg.getShader()
     local batchTexture = nil
 
     lg.setShader(shader)
-        shader:send("spriteBatchEnabled", true)
         shader:send("viewMatrix", g3d.camera.getRenderViewMatrix())
         shader:send("projectionMatrix", g3d.camera.getRenderProjectionMatrix())
         shader:send("isCanvasEnabled", lg.getCanvas() ~= nil)
-        shader:send("normalMappingEnabled", false)
 
         local function flushBatch()
             drawBatch(batchTexture)
@@ -266,7 +264,6 @@ function file:draw()
                     batchTexture = nil
                     model:draw()
                     lg.setShader(shader)
-                    shader:send("spriteBatchEnabled", true)
                 elseif model.texture ~= batchTexture then
                     flushBatch()
                     batchTexture = model.texture
@@ -278,7 +275,6 @@ function file:draw()
         end
 
         flushBatch()
-        shader:send("spriteBatchEnabled", false)
     lg.setShader(previousShader)
 end
 

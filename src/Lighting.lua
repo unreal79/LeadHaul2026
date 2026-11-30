@@ -113,12 +113,13 @@ function LightingClass.update(self)
     end
 
     if self.shader:hasUniform("lightPositions") then
-        self.shader:send("lightPositions", unpack(_position))
-        self.shader:send("lightColors", unpack(_color))
-        self.shader:send("lightRadii", unpack(_radii))
-        self.shader:send("activeLightCount", count)
-        self.shader:send("ambientLight",
+        g3d.sendUniform("lightPositions", unpack(_position))
+        g3d.sendUniform("lightColors", unpack(_color))
+        g3d.sendUniform("lightRadii", unpack(_radii))
+        g3d.sendUniform("activeLightCount", count)
+        g3d.sendUniform("ambientLight",
             lighting_enabled and self.ambientColor or self.disabledAmbientColor)
+        g3d.sendUniform("fogDensity", fog_enabled and FOG_DENSITY or 0)
     end
 end
 
@@ -129,20 +130,19 @@ function file:init()
     Lighting.shader = g3d.shader
 
     if Lighting.shader:hasUniform("lightPositions") then
-        Lighting.shader:send("lightPositions", unpack(_position))
-        Lighting.shader:send("lightColors", unpack(_color))
-        Lighting.shader:send("lightRadii", unpack(_radii))
-        Lighting.shader:send("activeLightCount", 0)
-        Lighting.shader:send("ambientLight", Lighting.ambientColor)
-        Lighting.shader:send("fogColor", FOG_COLOR)
-        Lighting.shader:send("fogNear", FOG_NEAR)
-        Lighting.shader:send("fogFar", FOG_FAR)
-        Lighting.shader:send("fogDensity", FOG_DENSITY)
+        g3d.sendUniform("lightPositions", unpack(_position))
+        g3d.sendUniform("lightColors", unpack(_color))
+        g3d.sendUniform("lightRadii", unpack(_radii))
+        g3d.sendUniform("activeLightCount", 0)
+        g3d.sendUniform("ambientLight", Lighting.ambientColor)
+        g3d.sendUniform("fogColor", FOG_COLOR)
+        g3d.sendUniform("fogNear", FOG_NEAR)
+        g3d.sendUniform("fogFar", FOG_FAR)
+        g3d.sendUniform("fogDensity", FOG_DENSITY)
     else
         error("Light shader does not have required light uniforms")
     end
 end
-
 
 
 return file
