@@ -368,6 +368,7 @@ Workflow to link a lever to a door:
 
 ### g3d compatibility notes
 
+- g3d submodules resolve the singleton with `package.loaded.g3d`; do not use top-level `...` for module paths.
 - Keep `g3d/` aligned with the legacy behavior expected by the project assets and runtime code.
 - OBJ import must preserve the old coordinate convention: X/Y positions are negated and V coordinates are flipped to match the legacy loader output.
 - The project relies on `fillColor` being present on every model and sent to the active shader before drawing.

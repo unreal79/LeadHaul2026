@@ -642,7 +642,11 @@ function print_log(text, console_only, debug)
         local log_directory
 
         if log_mode == "debug" then
-            log_dir = love.filesystem.getSource() .. separator .. "_output"
+            log_dir = love.filesystem.getSourceBaseDirectory()
+            if log_dir == "" then
+                log_dir = love.filesystem.getSource()
+            end
+            log_dir = log_dir .. separator .. "_output"
             log_directory = "_output"
         else
             log_dir = love.filesystem.getSaveDirectory() .. separator .. "logs"

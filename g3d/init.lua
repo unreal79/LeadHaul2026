@@ -40,8 +40,8 @@ local g3d = {
         OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
         SOFTWARE.
     ]],
-    path = ...,
-    shaderpath = (...):gsub("%.", "/") .. "/g3d.glsl",
+    path = "g3d",
+    shaderpath = "g3d/g3d.glsl",
 }
 package.loaded[g3d.path] = g3d
 

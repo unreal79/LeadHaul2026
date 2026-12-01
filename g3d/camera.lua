@@ -1,7 +1,7 @@
 -- written by groverbuger for g3d
 -- MIT license
 
-local g3d = package.loaded[(...):match("^(.*)%.[^.]+$")]
+local g3d = package.loaded.g3d
 local newMatrix = require(g3d.path .. ".matrices")
 
 ----------------------------------------------------------------------------------------------------
