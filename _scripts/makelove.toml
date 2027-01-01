@@ -1,0 +1,22 @@
+# https://github.com/pfirsich/makelove/blob/master/makelove_full.toml
+
+name = "lead_haul_2026"
+default_targets = ["win64"]
+build_directory = "_makelove-build"
+icon_file = "assets/icon.png"
+love_version = "11.5"
+
+love_files = [
+    "+*",
+    "-*/.*",
+    "-./_INFO/*",
+    "-./_makelove-build/*",
+    "-./_output/*",
+    "-./_scripts/*",
+    "-./misc/*",
+]
+
+[windows.exe_metadata]
+ProductName = "Lead Haul 2026"
+ProductVersion = "1.0.0"
+FileDescription = "Lead Haul 2026"

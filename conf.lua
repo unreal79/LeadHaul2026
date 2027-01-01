@@ -1,12 +1,16 @@
 function love.conf(t)
-    DEBUG = true
+    -- DEBUG = true
     if DEBUG == nil then
         DEBUG = false
     end
 
     t.identity = "Lead haul 2026"
     t.title = "Lead Haul 2026"
-    t.console = true
+    if DEBUG then
+        t.console = true
+    else
+        t.console = false
+    end
     t.window.vsync = true
     t.window.depth = 16
     t.window.msaa = 0
