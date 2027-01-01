@@ -68,6 +68,7 @@ ffi.cdef([[
         WORD wMilliseconds;
     } SYSTEMTIME;
     void GetLocalTime(SYSTEMTIME* lpSystemTime);
+    BOOL CreateDirectoryW(const WORD* lpPathName, void* lpSecurityAttributes);
 
     WORD SetThreadUILanguage(WORD LangId);
     WORD GetThreadUILanguage(void);
@@ -642,12 +643,24 @@ function print_log(text, console_only, debug)
         local log_directory
 
         if log_mode == "debug" then
-            log_dir = love.filesystem.getSourceBaseDirectory()
-            if log_dir == "" then
-                log_dir = love.filesystem.getSource()
+            log_dir = love.filesystem.getSource()
+            local source_lower = log_dir:lower()
+            if log_dir == "" or source_lower:match("%.love$") or source_lower:match("%.exe$") then
+                log_dir = love.filesystem.getSourceBaseDirectory()
+                if log_dir == "" then
+                    log_dir = love.filesystem.getSaveDirectory()
+                end
             end
-            log_dir = log_dir .. separator .. "_output"
+            log_dir = log_dir:gsub("\\", "/"):gsub("/+$", "")
+            log_dir = log_dir .. "/_output"
             log_directory = "_output"
+
+            if love.system.getOS() == "Windows" then
+                local output_dir_wide = utf8_to_wide(log_dir)
+                ffi.C.CreateDirectoryW(output_dir_wide, nil)
+            else
+                love.filesystem.createDirectory(log_directory)
+            end
         else
             log_dir = love.filesystem.getSaveDirectory() .. separator .. "logs"
             log_directory = "logs"
@@ -665,8 +678,11 @@ function print_log(text, console_only, debug)
         end
         -- delete oldest log files if more than 10 exist
         local log_files = {}
-        for _, name in ipairs(love.filesystem.getDirectoryItems(log_directory)) do
-            if name:match("%.log$") then log_files[#log_files + 1] = name end
+        local directory_ok, directory_items = pcall(love.filesystem.getDirectoryItems, log_directory)
+        if directory_ok then
+            for _, name in ipairs(directory_items) do
+                if name:match("%.log$") then log_files[#log_files + 1] = name end
+            end
         end
         table.sort(log_files)
         while #log_files > 10 do
