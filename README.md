@@ -4,6 +4,8 @@ Lead Haul 2026 is a 3D-shooter game developed using the LÖVE 2D framework.
 
 OS: Windows 64-bit
 
+![Screenshot Main Menu](_scripts/screenshot_main_menu.webp)
+
 ## Features
 
 - Dynamic lighting with support for multiple light sources
@@ -20,6 +22,8 @@ OS: Windows 64-bit
 - Logging system for debugging and tracking game events
 
 Most of the features listed above could be turned off in settings menu.
+
+![Gameplay](_scripts/gameplay.mp4)
 
 ## Controls
 
